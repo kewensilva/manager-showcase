@@ -17,7 +17,10 @@
       "@manager-showcase/shared/contracts": [
         "./libs/shared/contracts/src/index.ts"
       ],
-      "@manager-showcase/admin/auth": ["./libs/admin/auth/src/index.ts"]
+      "@manager-showcase/admin/auth": ["./libs/admin/auth/src/index.ts"],
+      "@manager-showcase/storefront/templates": [
+        "./libs/storefront/templates/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

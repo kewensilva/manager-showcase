@@ -16,6 +16,7 @@ import { InvitesModule } from '../modules/invites/invites.module';
 import { LeadsModule } from '../modules/leads/leads.module';
 import { MailModule } from '../modules/mail/mail.module';
 import { ProductsModule } from '../modules/products/products.module';
+import { PublicModule } from '../modules/public/public.module';
 import { StorageModule } from '../modules/storage/storage.module';
 
 @Module({
@@ -71,6 +72,7 @@ import { StorageModule } from '../modules/storage/storage.module';
     ProductsModule,
     LeadsModule,
     AdminModule,
+    PublicModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

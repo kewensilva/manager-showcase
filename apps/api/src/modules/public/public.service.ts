@@ -1,0 +1,292 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type {
+  ProductCardView,
+  ProductDetailView,
+  ProductPage,
+  ProductSpecView,
+  SitemapEntry,
+  StorefrontView,
+} from '@manager-showcase/shared/contracts';
+import type { Env } from '../../config/env.schema';
+import { TenantPrismaService } from '../../database/tenant-prisma.service';
+import { Prisma } from '../../generated/prisma/client';
+import {
+  LeadSource,
+  ProductStatus,
+  StorefrontEventType,
+} from '../../generated/prisma/enums';
+import { StorageService } from '../storage/storage.service';
+import { CreatePublicLeadDto, PublicProductsQueryDto } from './dto/public.dto';
+
+/** Status de produto exibidos na vitrine. */
+const VISIBLE = { status: ProductStatus.ACTIVE };
+
+const ORDER_BY: Record<string, Prisma.ProductOrderByWithRelationInput[]> = {
+  recent: [{ featured: 'desc' }, { createdAt: 'desc' }],
+  price_asc: [{ price: { sort: 'asc', nulls: 'last' } }],
+  price_desc: [{ price: { sort: 'desc', nulls: 'last' } }],
+  range_desc: [{ specification: { rangeKm: { sort: 'desc', nulls: 'last' } } }],
+};
+
+const CARD_INCLUDE = {
+  images: { orderBy: { position: 'asc' }, take: 1 },
+  specification: { select: { rangeKm: true, topSpeedKmh: true } },
+} satisfies Prisma.ProductInclude;
+
+type CardRow = Prisma.ProductGetPayload<{ include: typeof CARD_INCLUDE }>;
+
+function asRecord(value: Prisma.JsonValue): Record<string, string> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(
+        Object.entries(value).filter(
+          (entry): entry is [string, string] => typeof entry[1] === 'string',
+        ),
+      )
+    : {};
+}
+
+/**
+ * Dados públicos da vitrine da loja resolvida pelo PublicStorefrontGuard.
+ * Usa o cliente com escopo: toda consulta fica restrita à loja do hostname.
+ */
+@Injectable()
+export class PublicService {
+  constructor(
+    private readonly db: TenantPrismaService,
+    private readonly storage: StorageService,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  async storefront(): Promise<StorefrontView> {
+    const tenant = await this.db.client.tenant.findFirstOrThrow({
+      include: {
+        settings: true,
+        theme: true,
+        storefront: {
+          include: { templateVersion: { include: { template: true } } },
+        },
+        domains: { where: { isPrimary: true }, select: { hostname: true } },
+      },
+    });
+    const { settings, theme, storefront } = tenant;
+    const version = storefront?.templateVersion;
+    if (!version) throw new NotFoundException('Loja não encontrada');
+
+    const name = theme?.displayName ?? tenant.name;
+    return {
+      tenantId: tenant.id,
+      template: { key: version.template.key, version: version.version },
+      store: {
+        name,
+        whatsappNumber: settings?.whatsappNumber ?? null,
+        phone: settings?.phone ?? null,
+        email: settings?.email ?? null,
+        about: settings?.about ?? null,
+        addressLine: settings?.addressLine ?? null,
+        city: settings?.city ?? null,
+        state: settings?.state ?? null,
+        postalCode: settings?.postalCode ?? null,
+        openingHours: asRecord(settings?.openingHours ?? {}),
+        socialLinks: asRecord(settings?.socialLinks ?? {}),
+      },
+      theme: {
+        displayName: name,
+        primaryColor: theme?.primaryColor ?? '#1F6FEB',
+        secondaryColor: theme?.secondaryColor ?? '#0D1117',
+        logoUrl: this.storage.publicUrlFor(theme?.logoKey),
+        bannerUrl: this.storage.publicUrlFor(theme?.bannerKey),
+        faviconUrl: this.storage.publicUrlFor(theme?.faviconKey),
+        settings: (theme?.settings ?? {}) as Record<string, unknown>,
+      },
+      seo: {
+        title: storefront?.seoTitle || name,
+        description:
+          storefront?.seoDescription ||
+          `Motos, scooters e veículos elétricos na ${name}.`,
+        canonicalOrigin: this.originFor(tenant.domains[0]?.hostname),
+      },
+    };
+  }
+
+  async products(query: PublicProductsQueryDto): Promise<ProductPage> {
+    const search = query.search;
+    const where: Prisma.ProductWhereInput = {
+      ...VISIBLE,
+      ...(query.category ? { category: query.category } : {}),
+      ...(query.minPrice !== undefined || query.maxPrice !== undefined
+        ? { price: { gte: query.minPrice, lte: query.maxPrice } }
+        : {}),
+      ...(query.minRangeKm !== undefined
+        ? { specification: { rangeKm: { gte: query.minRangeKm } } }
+        : {}),
+      ...(search
+        ? {
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { brand: { contains: search, mode: 'insensitive' } },
+              { model: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.db.client.product.findMany({
+        where,
+        include: CARD_INCLUDE,
+        orderBy: ORDER_BY[query.sort] ?? ORDER_BY['recent'],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
+      this.db.client.product.count({ where }),
+    ]);
+    return {
+      items: rows.map((row) => this.toCard(row)),
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
+    };
+  }
+
+  async product(slug: string): Promise<ProductDetailView> {
+    const product = await this.db.client.product.findFirst({
+      where: { slug, ...VISIBLE },
+      include: {
+        images: { orderBy: { position: 'asc' } },
+        specification: true,
+      },
+    });
+    if (!product) throw new NotFoundException('Veículo não encontrado');
+
+    const spec = product.specification;
+    const specification: ProductSpecView | null = spec && {
+      batteryKwh: spec.batteryKwh?.toString() ?? null,
+      rangeKm: spec.rangeKm,
+      topSpeedKmh: spec.topSpeedKmh,
+      motorPowerW: spec.motorPowerW,
+      chargingTimeHours: spec.chargingTimeHours?.toString() ?? null,
+      weightKg: spec.weightKg?.toString() ?? null,
+      extra: Array.isArray(spec.extra)
+        ? spec.extra.filter(
+            (item): item is { label: string; value: string } =>
+              !!item &&
+              typeof item === 'object' &&
+              typeof (item as Record<string, unknown>)['label'] === 'string' &&
+              typeof (item as Record<string, unknown>)['value'] === 'string',
+          )
+        : [],
+    };
+
+    return {
+      slug: product.slug,
+      name: product.name,
+      brand: product.brand,
+      model: product.model,
+      year: product.year,
+      category: product.category,
+      condition: product.condition,
+      price: product.price?.toString() ?? null,
+      featured: product.featured,
+      rangeKm: spec?.rangeKm ?? null,
+      topSpeedKmh: spec?.topSpeedKmh ?? null,
+      description: product.description,
+      images: product.images.map((image) => ({
+        url: this.storage.publicUrlFor(image.storageKey) as string,
+        altText: image.altText,
+      })),
+      specification,
+      updatedAt: product.updatedAt.toISOString(),
+    };
+  }
+
+  /**
+   * Registra o contato no tenant da vitrine. Envio com o campo-armadilha
+   * preenchido é descartado em silêncio (o robô recebe sucesso).
+   */
+  async createLead(dto: CreatePublicLeadDto): Promise<void> {
+    if (dto.website) return;
+    const productId = dto.productSlug
+      ? await this.visibleProductId(dto.productSlug)
+      : null;
+    await this.db.client.lead.create({
+      data: {
+        name: dto.name,
+        email: dto.email?.toLowerCase(),
+        phone: dto.phone,
+        message: dto.message,
+        productId,
+        source: productId ? LeadSource.PRODUCT_PAGE : LeadSource.CONTACT_FORM,
+        consentAt: new Date(),
+      } as Prisma.LeadUncheckedCreateInput,
+    });
+  }
+
+  /** Clique no WhatsApp: contado como evento, nunca como lead. */
+  async whatsappClick(productSlug?: string): Promise<void> {
+    const productId = productSlug
+      ? await this.visibleProductId(productSlug)
+      : null;
+    await this.db.client.storefrontEvent.create({
+      data: {
+        type: StorefrontEventType.WHATSAPP_CLICK,
+        productId,
+      } as Prisma.StorefrontEventUncheckedCreateInput,
+    });
+  }
+
+  async sitemap(): Promise<SitemapEntry[]> {
+    const products = await this.db.client.product.findMany({
+      where: VISIBLE,
+      select: { slug: true, updatedAt: true },
+      orderBy: { updatedAt: 'desc' },
+      take: 5000,
+    });
+    const latest = products[0]?.updatedAt ?? new Date();
+    return [
+      { path: '/', updatedAt: latest.toISOString() },
+      { path: '/veiculos', updatedAt: latest.toISOString() },
+      { path: '/contato', updatedAt: latest.toISOString() },
+      ...products.map((p) => ({
+        path: `/veiculos/${p.slug}`,
+        updatedAt: p.updatedAt.toISOString(),
+      })),
+    ];
+  }
+
+  private async visibleProductId(slug: string): Promise<string | null> {
+    const product = await this.db.client.product.findFirst({
+      where: { slug, ...VISIBLE },
+      select: { id: true },
+    });
+    return product?.id ?? null;
+  }
+
+  private toCard(row: CardRow): ProductCardView {
+    const cover = row.images[0];
+    return {
+      slug: row.slug,
+      name: row.name,
+      brand: row.brand,
+      model: row.model,
+      year: row.year,
+      category: row.category,
+      condition: row.condition,
+      price: row.price?.toString() ?? null,
+      featured: row.featured,
+      cover: cover
+        ? {
+            url: this.storage.publicUrlFor(cover.storageKey) as string,
+            altText: cover.altText,
+          }
+        : null,
+      rangeKm: row.specification?.rangeKm ?? null,
+      topSpeedKmh: row.specification?.topSpeedKmh ?? null,
+    };
+  }
+
+  private originFor(hostname: string | undefined): string {
+    const scheme = this.config.get('STOREFRONT_ORIGIN_SCHEME', { infer: true });
+    const port = this.config.get('STOREFRONT_ORIGIN_PORT', { infer: true });
+    return `${scheme}://${hostname ?? 'localhost'}${port ? `:${port}` : ''}`;
+  }
+}

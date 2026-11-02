@@ -17,6 +17,7 @@ export const TENANT_FIELD: Partial<Record<Prisma.ModelName, string>> = {
   StoreSettings: 'tenantId',
   Subscription: 'tenantId',
   AuditLog: 'tenantId',
+  StorefrontEvent: 'tenantId',
 };
 
 /** Erro de programação: consulta de loja fora de um contexto de tenant. */

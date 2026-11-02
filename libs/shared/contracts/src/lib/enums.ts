@@ -110,3 +110,9 @@ export const SubscriptionStatus = {
 } as const;
 export type SubscriptionStatus =
   (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
+
+export const StorefrontEventType = {
+  WHATSAPP_CLICK: 'WHATSAPP_CLICK',
+} as const;
+export type StorefrontEventType =
+  (typeof StorefrontEventType)[keyof typeof StorefrontEventType];

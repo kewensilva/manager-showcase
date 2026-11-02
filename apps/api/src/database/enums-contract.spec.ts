@@ -11,7 +11,10 @@ describe('contrato de enums (Prisma x shared/contracts)', () => {
   );
 
   it('exporta os mesmos enums', () => {
-    const contractNames = Object.keys(contracts).sort();
+    const contractNames = Object.entries(contracts)
+      .filter(([, value]) => typeof value === 'object' && value !== null)
+      .map(([name]) => name)
+      .sort();
     const prismaNames = prismaEntries.map(([name]) => name).sort();
     expect(contractNames).toEqual(prismaNames);
   });

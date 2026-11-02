@@ -8,7 +8,7 @@
 | 1 — Modelagem do banco                     | Concluída |
 | 2 — Autenticação, autorização e isolamento | Concluída |
 | 3 — Master Admin                           | Concluída |
-| 4 — Motor de vitrines (Storefront SSR)     | Pendente  |
+| 4 — Motor de vitrines (Storefront SSR)     | Concluída |
 | 5 — Store Admin                            | Pendente  |
 | 6 — Domínios e publicação                  | Pendente  |
 | 7 — Qualidade e prontidão para produção    | Pendente  |
@@ -144,6 +144,6 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
 
 ## Próximo passo
 
-Iniciar a Fase 4: resolução da loja pelo hostname, API pública da vitrine,
-os três templates em `libs/storefront/templates` com SSR, SEO por loja,
-formulário de lead e WhatsApp.
+Iniciar a Fase 5: painel do lojista (`store-admin`) com CRUD de produtos,
+upload e ordenação de imagens, especificações, gestão de leads,
+configurações comerciais e equipe da loja.

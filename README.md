@@ -6,6 +6,7 @@ SaaS multi-tenant de vitrines para lojas de motos e scooters elétricas.
 - Arquitetura técnica: [`docs/04-architecture/system-overview.md`](docs/04-architecture/system-overview.md)
 - Modelo de dados: [`docs/04-architecture/database-model.md`](docs/04-architecture/database-model.md)
 - Master Admin: [`docs/02-functional/master-admin.md`](docs/02-functional/master-admin.md)
+- Vitrine e multi-domínio: [`docs/02-functional/storefront.md`](docs/02-functional/storefront.md), [`docs/04-architecture/multi-domain.md`](docs/04-architecture/multi-domain.md)
 - Segurança e permissões: [`docs/04-architecture/security.md`](docs/04-architecture/security.md), [`docs/02-functional/user-permissions.md`](docs/02-functional/user-permissions.md)
 - Roadmap: [`docs/05-roadmap/mvp-roadmap.md`](docs/05-roadmap/mvp-roadmap.md)
 
@@ -25,12 +26,12 @@ pnpm prisma:seed       # Super Admin e duas lojas de demonstração
 pnpm dev               # api, master-admin, store-admin e storefront
 ```
 
-| App          | URL                              |
-| ------------ | -------------------------------- |
-| API          | http://localhost:3000/api/health |
-| Master Admin | http://localhost:4200            |
-| Store Admin  | http://localhost:4300            |
-| Storefront   | http://localhost:4000            |
+| App          | URL                                                                   |
+| ------------ | --------------------------------------------------------------------- |
+| API          | http://localhost:3000/api/health                                      |
+| Master Admin | http://localhost:4200                                                 |
+| Store Admin  | http://localhost:4300                                                 |
+| Vitrines     | http://volt-motos.localhost:4000 · http://eco-scooters.localhost:4000 |
 
 ## Comandos úteis
 

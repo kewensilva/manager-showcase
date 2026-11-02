@@ -99,7 +99,11 @@ describe('Isolamento entre lojas (e2e)', () => {
   describe('leads', () => {
     it('lista só leads da própria loja', async () => {
       const res = await asVolt(http.get('/api/store/leads')).expect(200);
-      expect(res.body).toHaveLength(2);
+      const expected = await prisma(app).lead.count({
+        where: { tenantId: voltId },
+      });
+      expect(res.body).toHaveLength(expected);
+      expect(expected).toBeGreaterThan(0);
       for (const lead of res.body) expect(lead.tenantId).toBe(voltId);
     });
 

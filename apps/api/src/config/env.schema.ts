@@ -13,6 +13,9 @@ export const envSchema = z.object({
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
   INVITE_TTL_HOURS: z.coerce.number().int().positive().default(72),
+  // Quem pode informar o IP do visitante via X-Forwarded-For (servidor SSR,
+  // proxy). Valores do Express: "loopback", lista de IPs/sub-redes, número de saltos.
+  TRUST_PROXY: z.string().default('loopback'),
   // Requisições por minuto por IP (geral); rotas de login usam limite próprio.
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
   S3_ENDPOINT: z.url(),
@@ -35,6 +38,9 @@ export const envSchema = z.object({
   MASTER_ADMIN_URL: z.url().default('http://localhost:4200'),
   STORE_ADMIN_URL: z.url().default('http://localhost:4300'),
   PLATFORM_BASE_DOMAIN: z.string().min(1).default('localhost'),
+  // Como montar a URL canônica das vitrines: <esquema>://<domínio principal>[:porta].
+  STOREFRONT_ORIGIN_SCHEME: z.enum(['http', 'https']).default('https'),
+  STOREFRONT_ORIGIN_PORT: z.coerce.number().int().positive().optional(),
   CORS_ORIGINS: z
     .string()
     .default('')

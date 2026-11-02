@@ -1,13 +1,25 @@
-import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { NxWelcome } from './nx-welcome';
+import { NgComponentOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
+import {
+  StoreContext,
+  resolveTemplate,
+} from '@manager-showcase/storefront/templates';
 
+/** Raiz: renderiza o layout do template da loja (que contém o router-outlet). */
 @Component({
-  imports: [NxWelcome, RouterModule],
   selector: 'sf-root',
-  templateUrl: './app.html',
-  styleUrl: './app.scss',
+  imports: [NgComponentOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container *ngComponentOutlet="layout()" />`,
 })
 export class App {
-  protected title = 'storefront';
+  private readonly context = inject(StoreContext);
+  protected readonly layout = computed(
+    () => resolveTemplate(this.context.templateId()).layout,
+  );
 }

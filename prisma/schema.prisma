@@ -99,6 +99,10 @@ enum LeadSource {
   PRODUCT_PAGE
 }
 
+enum StorefrontEventType {
+  WHATSAPP_CLICK
+}
+
 enum SubscriptionStatus {
   TRIAL
   ACTIVE
@@ -222,6 +226,7 @@ model Tenant {
   settings      StoreSettings?
   subscriptions Subscription[]
   auditLogs     AuditLog[]
+  events        StorefrontEvent[]
 
   @@map("tenants")
 }
@@ -350,6 +355,7 @@ model Product {
   images        ProductImage[]
   specification ProductSpecification?
   leads         Lead[]
+  events        StorefrontEvent[]
 
   @@unique([tenantId, slug])
   /// Alvo das FKs compostas dos filhos.
@@ -485,6 +491,23 @@ model Subscription {
 
   @@index([tenantId, status])
   @@map("subscriptions")
+}
+
+/// Interações anônimas na vitrine que não são leads (ex.: clique no WhatsApp).
+/// Não guarda dados pessoais: só tipo, loja, produto e data.
+model StorefrontEvent {
+  id        String              @id @default(uuid(7)) @db.Uuid
+  tenantId  String              @db.Uuid
+  productId String?             @db.Uuid
+  type      StorefrontEventType
+  createdAt DateTime            @default(now())
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([tenantId, type, createdAt])
+  @@index([productId])
+  @@map("storefront_events")
 }
 
 // ─── Auditoria ───────────────────────────────────────────────────────────────

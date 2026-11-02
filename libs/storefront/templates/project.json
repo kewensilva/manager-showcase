@@ -1,0 +1,10 @@
+{
+  "name": "storefront-templates",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/storefront/templates/src",
+  "prefix": "sf",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:storefront"],
+  "// targets": "to see all targets run: nx show project storefront-templates --web",
+  "targets": {}
+}
