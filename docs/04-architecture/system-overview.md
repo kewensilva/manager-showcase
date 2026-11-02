@@ -15,18 +15,18 @@ arquitetura em [`.CLAUDE.md`](../../.CLAUDE.md); fases em
 
 Infra local (`docker-compose.yml`):
 
-| Serviço    | Porta host  | Uso                                                      |
-| ---------- | ----------- | -------------------------------------------------------- |
-| PostgreSQL | 5433        | Banco principal (5432 fica livre para um Postgres local) |
-| MinIO      | 9000 / 9001 | Storage S3-compatible / console                          |
-| Mailpit    | 1025 / 8025 | SMTP de teste / caixa de entrada web                     |
+| Serviço    | Porta host  | Uso                                                                  |
+| ---------- | ----------- | -------------------------------------------------------------------- |
+| PostgreSQL | 5433        | Banco principal (5432 fica livre para um Postgres local)             |
+| RustFS     | 9000 / 9001 | Storage S3-compatible / console (bucket criado pelo `storage-setup`) |
+| Mailpit    | 1025 / 8025 | SMTP de teste / caixa de entrada web                                 |
 
 ## Fluxo de requisição
 
 ```text
 Painéis (Angular) ──┐
 Vitrine (SSR) ──────┼─ HTTP /api ─▶ NestJS ─▶ Prisma (adapter-pg) ─▶ PostgreSQL
-                    │                  └────▶ S3 (MinIO)
+                    │                  └────▶ S3 (RustFS)
 ```
 
 A vitrine SSR repassa o hostname do visitante para a API, que identifica o

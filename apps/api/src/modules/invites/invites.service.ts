@@ -16,6 +16,8 @@ import {
   UserStatus,
 } from '../../generated/prisma/enums';
 import { AuditService } from '../audit/audit.service';
+import { inviteEmail } from '../mail/invite-email';
+import { MailService } from '../mail/mail.service';
 import {
   generateToken,
   hashPassword,
@@ -56,7 +58,37 @@ export class InvitesService {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<Env, true>,
     private readonly audit: AuditService,
+    private readonly mail: MailService,
   ) {}
+
+  /**
+   * Cria o convite e envia o link por e-mail. Convites de loja abrem o painel
+   * do lojista; convites de plataforma, o Master Admin. O token vai no
+   * fragmento (#) da URL, que o navegador não envia a servidores.
+   */
+  async send(input: CreateInviteInput): Promise<{ id: string }> {
+    const { id, token } = await this.create(input);
+    const tenant = input.tenantId
+      ? await this.prisma.tenant.findUnique({
+          where: { id: input.tenantId },
+          select: { name: true },
+        })
+      : null;
+    const baseUrl = input.tenantId
+      ? this.config.get('STORE_ADMIN_URL', { infer: true })
+      : this.config.get('MASTER_ADMIN_URL', { infer: true });
+
+    await this.mail.send(
+      inviteEmail({
+        to: input.email.trim().toLowerCase(),
+        link: `${baseUrl}/convite#token=${token}`,
+        tenantName: tenant?.name ?? null,
+        role: input.role ?? null,
+        expiresInHours: this.config.get('INVITE_TTL_HOURS', { infer: true }),
+      }),
+    );
+    return { id };
+  }
 
   async create(
     input: CreateInviteInput,

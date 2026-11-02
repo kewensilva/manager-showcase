@@ -6,6 +6,28 @@ import { AppModule } from '../src/app/app.module';
 import { configureApp } from '../src/app/configure-app';
 import { PrismaService } from '../src/database/prisma.service';
 import type { SessionView } from '../src/modules/auth/auth.service';
+import { MailMessage, MailService } from '../src/modules/mail/mail.service';
+
+/** Substitui o SMTP nos testes: guarda as mensagens em memória. */
+export class FakeMailService {
+  readonly sent: MailMessage[] = [];
+
+  async send(message: MailMessage): Promise<void> {
+    this.sent.push(message);
+  }
+
+  lastTo(email: string): MailMessage | undefined {
+    return [...this.sent].reverse().find((m) => m.to === email);
+  }
+}
+
+/** Extrai o token do link de convite (`...#token=<token>`). */
+export function inviteTokenFrom(message: MailMessage | undefined): string {
+  if (!message) throw new Error('Nenhum e-mail enviado');
+  const match = /#token=([\w-]+)/.exec(message.text);
+  if (!match) throw new Error('E-mail sem link de convite');
+  return match[1];
+}
 
 export const PASSWORD = process.env['SEED_DEFAULT_PASSWORD'] ?? 'showcase-dev';
 
@@ -17,10 +39,15 @@ export const USERS = {
   ecoAdmin: 'admin@ecoscooters.test',
 } as const;
 
-export async function createApp(): Promise<INestApplication<App>> {
+export async function createApp(
+  mail: FakeMailService = new FakeMailService(),
+): Promise<INestApplication<App>> {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  })
+    .overrideProvider(MailService)
+    .useValue(mail)
+    .compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>({
     logger: false,
   });

@@ -8,12 +8,15 @@ import { LoggerModule } from 'nestjs-pino';
 import type { RequestContext } from '../common/context/request-context';
 import { Env, validateEnv } from '../config/env.schema';
 import { DatabaseModule } from '../database/database.module';
+import { AdminModule } from '../modules/admin/admin.module';
 import { AuditModule } from '../modules/audit/audit.module';
 import { AuthModule } from '../modules/auth/auth.module';
 import { HealthModule } from '../modules/health/health.module';
 import { InvitesModule } from '../modules/invites/invites.module';
 import { LeadsModule } from '../modules/leads/leads.module';
+import { MailModule } from '../modules/mail/mail.module';
 import { ProductsModule } from '../modules/products/products.module';
+import { StorageModule } from '../modules/storage/storage.module';
 
 @Module({
   imports: [
@@ -60,11 +63,14 @@ import { ProductsModule } from '../modules/products/products.module';
     }),
     DatabaseModule,
     AuditModule,
+    MailModule,
+    StorageModule,
     HealthModule,
     AuthModule,
     InvitesModule,
     ProductsModule,
     LeadsModule,
+    AdminModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

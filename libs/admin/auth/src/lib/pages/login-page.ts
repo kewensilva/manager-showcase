@@ -1,0 +1,128 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthStore } from '../auth.store';
+import { errorMessage } from '../http-error';
+import { PanelAudience, sessionFitsAudience } from '../session';
+
+/** Dados de rota esperados pela tela de login. */
+export interface LoginPageData {
+  title: string;
+  subtitle: string;
+  audience: PanelAudience;
+}
+
+@Component({
+  selector: 'auth-login-page',
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './auth-page.scss',
+  template: `
+    <main class="card">
+      <h1>{{ data.title }}</h1>
+      <p class="subtitle">{{ data.subtitle }}</p>
+
+      @if (notice()) {
+        <p class="info" role="status">{{ notice() }}</p>
+      }
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>E-mail</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Senha</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="loading()">
+          {{ loading() ? 'Entrando…' : 'Entrar' }}
+        </button>
+      </form>
+    </main>
+  `,
+})
+export class LoginPage {
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly data = this.route.snapshot.data as LoginPageData;
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(
+    this.route.snapshot.queryParamMap.get('error') === 'forbidden'
+      ? 'Sua conta não tem acesso a este painel.'
+      : null,
+  );
+  protected readonly notice = signal<string | null>(
+    this.route.snapshot.queryParamMap.get('invite') === 'accepted'
+      ? 'Convite aceito. Entre com seu e-mail e senha.'
+      : null,
+  );
+
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    email: [
+      this.route.snapshot.queryParamMap.get('email') ?? '',
+      [Validators.required, Validators.email],
+    ],
+    password: ['', Validators.required],
+  });
+
+  protected async submit(): Promise<void> {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      const { email, password } = this.form.getRawValue();
+      const session = await this.auth.login(email, password);
+      if (!sessionFitsAudience(session, this.data.audience)) {
+        await this.auth.logout();
+        this.error.set('Sua conta não tem acesso a este painel.');
+        return;
+      }
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      await this.router.navigateByUrl(
+        returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
+          ? returnUrl
+          : '/',
+      );
+    } catch (error) {
+      this.error.set(errorMessage(error, 'Não foi possível entrar.'));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+}

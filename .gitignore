@@ -57,3 +57,5 @@ __screenshots__/
 
 # prisma client gerado
 apps/api/src/generated
+vitest.config.*.timestamp*
+.vitest

@@ -12,6 +12,7 @@ const defaults: Record<string, string> = {
   S3_ACCESS_KEY: 'test',
   S3_SECRET_KEY: 'test',
   S3_BUCKET: 'test',
+  S3_PUBLIC_URL: 'http://localhost:9000/test',
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1025',
   SEED_DEFAULT_PASSWORD: 'showcase-dev',

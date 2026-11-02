@@ -20,8 +20,21 @@ export const envSchema = z.object({
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
   S3_BUCKET: z.string().min(1),
+  // URL pública dos objetos (CDN ou bucket público), sem barra final.
+  S3_PUBLIC_URL: z.url(),
+  S3_FORCE_PATH_STYLE: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().int().positive(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  MAIL_FROM: z.string().min(3).default('Showcase <nao-responda@showcase.test>'),
+  // URLs dos painéis, usadas em links de e-mail.
+  MASTER_ADMIN_URL: z.url().default('http://localhost:4200'),
+  STORE_ADMIN_URL: z.url().default('http://localhost:4300'),
+  PLATFORM_BASE_DOMAIN: z.string().min(1).default('localhost'),
   CORS_ORIGINS: z
     .string()
     .default('')

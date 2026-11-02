@@ -5,6 +5,7 @@ SaaS multi-tenant de vitrines para lojas de motos e scooters elétricas.
 - Visão de produto e arquitetura: [`.CLAUDE.md`](.CLAUDE.md)
 - Arquitetura técnica: [`docs/04-architecture/system-overview.md`](docs/04-architecture/system-overview.md)
 - Modelo de dados: [`docs/04-architecture/database-model.md`](docs/04-architecture/database-model.md)
+- Master Admin: [`docs/02-functional/master-admin.md`](docs/02-functional/master-admin.md)
 - Segurança e permissões: [`docs/04-architecture/security.md`](docs/04-architecture/security.md), [`docs/02-functional/user-permissions.md`](docs/02-functional/user-permissions.md)
 - Roadmap: [`docs/05-roadmap/mvp-roadmap.md`](docs/05-roadmap/mvp-roadmap.md)
 
@@ -18,7 +19,7 @@ SaaS multi-tenant de vitrines para lojas de motos e scooters elétricas.
 ```bash
 pnpm install
 cp .env.example .env
-pnpm infra:up          # PostgreSQL (5433), MinIO (9000/9001), Mailpit (8025)
+pnpm infra:up          # PostgreSQL (5433), RustFS S3 (9000/9001), Mailpit (8025)
 pnpm prisma:deploy     # aplica as migrations
 pnpm prisma:seed       # Super Admin e duas lojas de demonstração
 pnpm dev               # api, master-admin, store-admin e storefront

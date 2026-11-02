@@ -7,7 +7,7 @@
 | 0 — Fundação                               | Concluída |
 | 1 — Modelagem do banco                     | Concluída |
 | 2 — Autenticação, autorização e isolamento | Concluída |
-| 3 — Master Admin                           | Pendente  |
+| 3 — Master Admin                           | Concluída |
 | 4 — Motor de vitrines (Storefront SSR)     | Pendente  |
 | 5 — Store Admin                            | Pendente  |
 | 6 — Domínios e publicação                  | Pendente  |
@@ -27,7 +27,7 @@ Decisões tomadas:
 - **Docs + código em paralelo**: cada fase começa escrevendo os docs técnicos que ela depende (seção 17).
 
 Defaults assumidos (ajustáveis): pnpm, Node 22 LTS, Angular 20+ (standalone + signals), NestJS 11,
-Prisma 6, PostgreSQL 16, MinIO como S3 local, Mailpit para e-mail local, Jest/Vitest + Playwright,
+Prisma 6, PostgreSQL 16, RustFS como S3 local (o MinIO saiu do Docker Hub), Mailpit para e-mail local, Jest/Vitest + Playwright,
 GitHub Actions para CI.
 
 ## Estrutura alvo
@@ -45,7 +45,7 @@ manager-showcase/
 │   ├── shared/auth/      # interceptors, guards de rota, serviço de sessão (front)
 │   └── storefront/templates/  # template-a, template-b, template-c
 ├── prisma/               # schema.prisma, migrations, seed
-├── docker/               # compose: postgres, minio, mailpit
+├── docker/               # compose: postgres, storage S3, mailpit
 ├── docs/                 # árvore da seção 17
 └── .CLAUDE.md
 ```
@@ -57,7 +57,7 @@ manager-showcase/
 Docs: `04-architecture/system-overview.md`, `05-roadmap/mvp-roadmap.md` (cópia deste plano).
 
 - `git init`, Nx workspace com pnpm; gerar `api` (@nx/nest), `master-admin`, `store-admin` (@nx/angular), `storefront` (Angular com SSR).
-- `docker-compose.yml`: PostgreSQL, MinIO, Mailpit.
+- `docker-compose.yml`: PostgreSQL, RustFS (S3), Mailpit.
 - Prisma no `api` com `PrismaService` em `src/database/`; config via `@nestjs/config` + validação de env (zod/joi) em `src/config/`.
 - `common/`: filtro global de exceções, `ValidationPipe` global (class-validator), interceptor de logging (pino).
 - Lint, prettier, husky/lint-staged; CI rodando `nx affected -t lint test build`.
@@ -144,6 +144,6 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
 
 ## Próximo passo
 
-Iniciar a Fase 3: rotas `/admin` do Super Admin (lojas, templates, tema,
-assinaturas, convite do proprietário com e-mail via Mailpit, auditoria) e o
-app `master-admin` com login e wizard de cadastro de loja.
+Iniciar a Fase 4: resolução da loja pelo hostname, API pública da vitrine,
+os três templates em `libs/storefront/templates` com SSR, SEO por loja,
+formulário de lead e WhatsApp.
