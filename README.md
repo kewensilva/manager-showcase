@@ -1,0 +1,38 @@
+# Manager Showcase
+
+SaaS multi-tenant de vitrines para lojas de motos e scooters elétricas.
+
+- Visão de produto e arquitetura: [`.CLAUDE.md`](.CLAUDE.md)
+- Arquitetura técnica: [`docs/04-architecture/system-overview.md`](docs/04-architecture/system-overview.md)
+- Roadmap: [`docs/05-roadmap/mvp-roadmap.md`](docs/05-roadmap/mvp-roadmap.md)
+
+## Requisitos
+
+- Node.js 22+ e pnpm 12+
+- Docker com Compose
+
+## Primeiros passos
+
+```bash
+pnpm install
+cp .env.example .env
+pnpm infra:up          # PostgreSQL (5433), MinIO (9000/9001), Mailpit (8025)
+pnpm dev               # api, master-admin, store-admin e storefront
+```
+
+| App          | URL                              |
+| ------------ | -------------------------------- |
+| API          | http://localhost:3000/api/health |
+| Master Admin | http://localhost:4200            |
+| Store Admin  | http://localhost:4300            |
+| Storefront   | http://localhost:4000            |
+
+## Comandos úteis
+
+```bash
+pnpm nx serve api                 # só a API
+pnpm nx run-many -t lint test build
+pnpm prisma:migrate               # cria/aplica migrations
+pnpm prisma:studio
+pnpm nx graph                     # grafo de dependências
+```

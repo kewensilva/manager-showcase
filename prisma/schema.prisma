@@ -1,0 +1,11 @@
+// Modelagem completa das entidades na Fase 1 (docs/04-architecture/database-model.md).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../apps/api/src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
