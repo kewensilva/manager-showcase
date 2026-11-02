@@ -65,3 +65,8 @@ apps/api/build
 apps/storefront/dist
 apps/master-admin/dist
 apps/store-admin/dist
+
+# Playwright
+apps/e2e/.outbox
+apps/e2e/test-results
+apps/e2e/playwright-report

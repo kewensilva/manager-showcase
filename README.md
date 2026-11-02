@@ -40,8 +40,23 @@ pnpm dev               # api, master-admin, store-admin e storefront
 ```bash
 pnpm nx serve api                 # só a API
 pnpm nx run-many -t lint test build
-pnpm test:e2e                     # e2e da API (recria o banco E2E_DATABASE_URL)
 pnpm prisma:migrate               # cria/aplica migrations
 pnpm prisma:studio
 pnpm nx graph                     # grafo de dependências
+```
+
+## Testes de ponta a ponta
+
+```bash
+pnpm test:e2e                     # e2e da API
+pnpm test:browser                 # Playwright: os 3 fluxos no navegador
+```
+
+Os dois **apagam e recriam** o banco de `E2E_DATABASE_URL` (por padrão o
+`showcase_e2e` do docker-compose). Sem Docker, use o Postgres embutido do
+Prisma e passe a URL TCP que ele mostrar:
+
+```bash
+pnpm prisma dev --name e2e --detach
+E2E_DATABASE_URL='postgres://postgres:postgres@localhost:<porta>/template1?sslmode=disable' pnpm test:browser
 ```

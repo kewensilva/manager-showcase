@@ -152,11 +152,11 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
 - Headers de segurança na API e na vitrine; IP do visitante confiável entre
   SSR e API.
 - Remoção do arquivo no storage ao excluir foto.
+- Playwright nos três fluxos (`apps/e2e`), com job próprio no CI.
 
 ## Fase 7 — pendente
 
 - Primeiro deploy real na Vercel e ajustes dos `vercel.json`.
-- Testes Playwright nos três fluxos (os fluxos já têm e2e de API).
 - Rate limit global (Redis/Upstash) e invalidação de cache entre instâncias.
 - Imagens otimizadas (transformação do Supabase Storage).
 - CSP na vitrine (nonce por requisição).

@@ -1,7 +1,18 @@
 # Fluxos principais
 
 Os três fluxos da seção 13 do [`.CLAUDE.md`](../../.CLAUDE.md), como estão
-implementados. Cada um tem teste e2e de ponta a ponta.
+implementados. Cada um tem teste e2e de ponta a ponta na API e um teste de
+navegador (Playwright) em
+[`apps/e2e/src/flows.spec.ts`](../../apps/e2e/src/flows.spec.ts), que roda os
+três em sequência: a loja criada no fluxo 1 recebe o veículo do fluxo 2, que
+recebe o lead do fluxo 3.
+
+```bash
+pnpm test:browser   # sobe API, painéis e vitrine contra E2E_DATABASE_URL
+```
+
+Nos testes de navegador, os e-mails de convite são gravados em
+`apps/e2e/.outbox` (`MAIL_OUTBOX_DIR`), de onde o teste lê o link.
 
 ## 1. Cadastro e publicação de loja
 

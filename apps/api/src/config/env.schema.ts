@@ -44,6 +44,9 @@ export const envSchema = z.object({
     .transform((value) => value === 'true'),
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().int().positive(),
+  // Grava e-mails como JSON nesta pasta em vez de enviar (dev sem Docker e
+  // testes de navegador). Recusado em produção.
+  MAIL_OUTBOX_DIR: optional(z.string()),
   SMTP_USER: optional(z.string()),
   SMTP_PASSWORD: optional(z.string()),
   MAIL_FROM: z.string().min(3).default('Showcase <nao-responda@showcase.test>'),
@@ -96,6 +99,9 @@ export function validateEnv(config: Record<string, unknown>): Env {
     throw new Error(
       `Variáveis de ambiente inválidas:\n${z.prettifyError(result.error)}`,
     );
+  }
+  if (result.data.NODE_ENV === 'production' && result.data.MAIL_OUTBOX_DIR) {
+    throw new Error('MAIL_OUTBOX_DIR não pode ser usado em produção');
   }
   return result.data;
 }
