@@ -5,14 +5,14 @@ Princípios na seção 7 do [`.CLAUDE.md`](../../.CLAUDE.md).
 
 ## Camadas de proteção
 
-| Camada                             | Onde                                                                              | Status              |
-| ---------------------------------- | --------------------------------------------------------------------------------- | ------------------- |
-| 1. Integridade no banco            | FKs compostas `(productId, tenantId)`, índices por tenant                         | Fase 1 ✅           |
-| 2. Resolução do tenant             | `TenantContextGuard`: JWT + `Membership` (painéis) ou hostname validado (vitrine) | Fase 2 / 4          |
-| 3. Escopo automático das consultas | Extensão do Prisma Client que injeta `tenantId` nos modelos da loja               | Fase 2              |
-| 4. Autorização por papel           | Guards `@Roles()`; Super Admin com escopo explícito                               | Fase 2              |
-| 5. Testes de isolamento            | e2e com as duas lojas do seed tentando acesso cruzado                             | Fase 2 em diante    |
-| 6. Row Level Security (opcional)   | Policies PostgreSQL com `current_setting('app.tenant_id')`                        | Avaliar após Fase 2 |
+| Camada                             | Onde                                                                            | Status                               |
+| ---------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------ |
+| 1. Integridade no banco            | FKs compostas `(productId, tenantId)`, índices por tenant                       | Fase 1 ✅                            |
+| 2. Resolução do tenant             | `StoreAccessGuard`: JWT + `Membership` (painéis) ou hostname validado (vitrine) | Painéis: Fase 2 ✅ · Vitrine: Fase 4 |
+| 3. Escopo automático das consultas | Extensão do Prisma Client que injeta `tenantId` nos modelos da loja             | Fase 2 ✅                            |
+| 4. Autorização por papel           | `@StoreAccess(...)` e `@PlatformAdmin()`; Super Admin com escopo explícito      | Fase 2 ✅                            |
+| 5. Testes de isolamento            | e2e com as duas lojas do seed tentando acesso cruzado                           | Fase 2 ✅ (cresce a cada fase)       |
+| 6. Row Level Security (opcional)   | Policies PostgreSQL com `current_setting('app.tenant_id')`                      | Avaliar após Fase 2                  |
 
 ## Modelos com escopo de tenant
 
@@ -65,6 +65,13 @@ usuários, produtos, leads, temas e domínios distintos. A partir da Fase 2, cad
 rota autenticada ganha um teste e2e em que um usuário de uma loja tenta ler e
 alterar dados da outra e recebe 403 ou 404.
 
-Verificação manual feita na Fase 1, direto no banco: uma imagem com o
-`tenantId` de uma loja apontando para produto da outra foi rejeitada pela FK
-composta.
+Testes atuais: [`apps/api/test/isolation.e2e-spec.ts`](../../apps/api/test/isolation.e2e-spec.ts)
+(listagem, leitura por id, alteração, troca de loja, parâmetros forjados,
+cliente Prisma sem contexto). Com o escopo do Prisma desligado para `Product`
+e `Lead`, 10 desses testes falham — os testes detectam vazamento de fato.
+
+Rodar localmente (o banco de `E2E_DATABASE_URL` é apagado e recriado):
+
+```bash
+pnpm test:e2e
+```

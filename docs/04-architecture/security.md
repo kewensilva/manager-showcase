@@ -1,0 +1,111 @@
+# Segurança: autenticação e autorização
+
+Complementa [`multi-tenant.md`](multi-tenant.md) e
+[`user-permissions.md`](../02-functional/user-permissions.md).
+
+## Autenticação
+
+| Item          | Decisão                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------- |
+| Senhas        | Argon2id (`@node-rs/argon2`); mínimo de 10 caracteres                                   |
+| Access token  | JWT HS256, 15 min (`JWT_ACCESS_TTL_SECONDS`), enviado em `Authorization: Bearer`        |
+| Refresh token | Opaco (32 bytes aleatórios), 30 dias (`REFRESH_TOKEN_TTL_DAYS`), cookie `refresh_token` |
+| Cookie        | `HttpOnly`, `SameSite=Strict`, `Path=/api/auth`, `Secure` em produção                   |
+| Armazenamento | Banco guarda só o SHA-256 dos tokens (refresh e convite)                                |
+| Rate limit    | 120 req/min por IP no geral; 10/min em login, refresh e convites                        |
+
+### Conteúdo do access token
+
+```json
+{
+  "sub": "<userId>",
+  "pr": "SUPER_ADMIN",
+  "tid": "<tenantId ativo>",
+  "iat": 0,
+  "exp": 0
+}
+```
+
+`pr` e `tid` são opcionais. O token **declara** a loja ativa, mas não é a fonte
+de autorização: cada rota de loja confere o vínculo no banco.
+
+### Rotação e detecção de roubo
+
+1. Login cria uma **família** de sessão com um refresh token.
+2. Cada `POST /auth/refresh` marca o token atual como rotacionado e emite outro
+   na mesma família (operação atômica: duas chamadas simultâneas não geram duas
+   sessões).
+3. Se um token **já rotacionado** for reapresentado, a família inteira é
+   revogada: o atacante e o usuário legítimo precisam logar de novo.
+4. Logout revoga a família. Usuário bloqueado tem a família revogada no
+   próximo refresh.
+
+### Respostas que não vazam informação
+
+- E-mail inexistente e senha errada retornam a mesma mensagem (401), e o tempo
+  de resposta é igualado com uma verificação Argon2 fictícia.
+- Convite inválido, expirado, usado ou revogado retorna sempre 404 genérico.
+- Registro de outra loja retorna 404 (como se não existisse), nunca 403.
+- Erros não tratados viram 500 sem detalhes; erros conhecidos do Prisma são
+  traduzidos (P2025 → 404, P2002/P2003 → 409).
+
+## Autorização
+
+Ordem dos guards em uma rota de loja:
+
+```text
+ThrottlerGuard → JwtAuthGuard (global) → StoreAccessGuard (@StoreAccess)
+```
+
+| Guard / decorator         | Função                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `JwtAuthGuard` (global)   | Exige access token válido; `@Public()` libera a rota                                                                                       |
+| `@StoreAccess(...papéis)` | Confere no banco: vínculo com a loja ativa, usuário `ACTIVE`, loja não `CANCELED`, papel permitido. Só então define o tenant da requisição |
+| `@PlatformAdmin()`        | Confere no banco: usuário `ACTIVE` com `platformRole = SUPER_ADMIN`                                                                        |
+
+Como os guards consultam o banco a cada requisição, bloquear um usuário ou
+remover um vínculo tem efeito imediato, mesmo com access token ainda válido.
+
+## Escopo de dados
+
+- `TenantPrismaService.client`: Prisma Client estendido que injeta o tenant em
+  toda operação dos modelos de loja e **falha** se não houver tenant no
+  contexto. É o padrão para código de loja.
+- `PrismaService`: acesso sem escopo, só para autenticação e código de
+  plataforma.
+- `runInTenant(tenantId, fn)`: executa em nome de uma loja (jobs, Super Admin),
+  depois de o chamador já ter autorizado o acesso.
+- O contexto da requisição (`nestjs-cls`) guarda `userId`, `tenantId`, `ip` e
+  `userAgent`; `tenantId` só é preenchido pelo `StoreAccessGuard`.
+
+## Convites
+
+- Token aleatório no link do e-mail; banco guarda o hash; validade de 72 h
+  (`INVITE_TTL_HOURS`).
+- O token vai no corpo das requisições (`POST /auth/invites/preview` e
+  `/accept`), nunca na URL, para não aparecer em logs.
+- Novo convite para o mesmo e-mail e escopo revoga o anterior.
+- Conta nova define nome e senha ao aceitar. Conta já ativa confirma a senha
+  atual, que não é alterada.
+- Aceite é atômico: um convite não gera dois vínculos.
+
+## Auditoria
+
+`AuditService.record()` grava ator, loja, IP e user agent a partir do contexto.
+`@Audited({ action, entityType })` registra a ação quando o handler termina com
+sucesso. Já auditados: `invite.create`, `invite.accept`,
+`product.status.update`, `lead.status.update`.
+
+## Logs
+
+`Authorization` e `Cookie` são mascarados nos logs HTTP. Tokens de convite não
+aparecem em URLs.
+
+## Pendências
+
+- Trocar `HS256` por chave assimétrica, se outros serviços precisarem validar
+  tokens.
+- `trust proxy` do Express ao publicar atrás de proxy/CDN (IP correto no rate
+  limit e na auditoria) — Fase 7.
+- Política de senha mais forte (lista de senhas vazadas) — Fase 7.
+- Avaliar Row Level Security no PostgreSQL como camada extra.

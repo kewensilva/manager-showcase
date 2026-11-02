@@ -123,8 +123,9 @@ model User {
   updatedAt    DateTime      @updatedAt
 
   memberships    Membership[]
-  invitesCreated InviteToken[] @relation("InviteCreatedBy")
+  invitesCreated InviteToken[]  @relation("InviteCreatedBy")
   auditLogs      AuditLog[]
+  refreshTokens  RefreshToken[]
 
   @@map("users")
 }
@@ -165,6 +166,33 @@ model InviteToken {
 
   @@index([tenantId, email])
   @@map("invite_tokens")
+}
+
+/// Sessão de login. O token em claro fica só no cookie httpOnly do navegador.
+/// Cada refresh gera um novo token na mesma família; reapresentar um token já
+/// rotacionado revoga a família inteira (detecção de roubo).
+model RefreshToken {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @db.Uuid
+  familyId       String    @db.Uuid
+  /// Hash SHA-256 do token.
+  tokenHash      String    @unique
+  /// Loja ativa da sessão (nula para Super Admin sem loja selecionada).
+  activeTenantId String?   @db.Uuid
+  expiresAt      DateTime
+  /// Preenchido quando o token é trocado por um novo no refresh.
+  rotatedAt      DateTime?
+  /// Preenchido no logout, bloqueio do usuário ou detecção de reuso.
+  revokedAt      DateTime?
+  ip             String?
+  userAgent      String?
+  createdAt      DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
 }
 
 // ─── Lojas (tenants) ─────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ SaaS multi-tenant de vitrines para lojas de motos e scooters elétricas.
 - Visão de produto e arquitetura: [`.CLAUDE.md`](.CLAUDE.md)
 - Arquitetura técnica: [`docs/04-architecture/system-overview.md`](docs/04-architecture/system-overview.md)
 - Modelo de dados: [`docs/04-architecture/database-model.md`](docs/04-architecture/database-model.md)
+- Segurança e permissões: [`docs/04-architecture/security.md`](docs/04-architecture/security.md), [`docs/02-functional/user-permissions.md`](docs/02-functional/user-permissions.md)
 - Roadmap: [`docs/05-roadmap/mvp-roadmap.md`](docs/05-roadmap/mvp-roadmap.md)
 
 ## Requisitos
@@ -35,6 +36,7 @@ pnpm dev               # api, master-admin, store-admin e storefront
 ```bash
 pnpm nx serve api                 # só a API
 pnpm nx run-many -t lint test build
+pnpm test:e2e                     # e2e da API (recria o banco E2E_DATABASE_URL)
 pnpm prisma:migrate               # cria/aplica migrations
 pnpm prisma:studio
 pnpm nx graph                     # grafo de dependências

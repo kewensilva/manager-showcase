@@ -6,7 +6,7 @@
 | ------------------------------------------ | --------- |
 | 0 — Fundação                               | Concluída |
 | 1 — Modelagem do banco                     | Concluída |
-| 2 — Autenticação, autorização e isolamento | Pendente  |
+| 2 — Autenticação, autorização e isolamento | Concluída |
 | 3 — Master Admin                           | Pendente  |
 | 4 — Motor de vitrines (Storefront SSR)     | Pendente  |
 | 5 — Store Admin                            | Pendente  |
@@ -78,7 +78,7 @@ Docs: `04-architecture/security.md`, `02-functional/user-permissions.md`.
 
 - Módulos `auth`, `users`, `memberships`: login, refresh com rotação, logout, convite (`InviteToken` com hash + expiração), aceite de convite define senha (argon2).
 - Roles: `SUPER_ADMIN` (global no `User`), `STORE_ADMIN` / `STORE_OPERATOR` (no `Membership`).
-- **Contexto de tenant:** `TenantContextGuard` resolve o tenant a partir do JWT + membership (nunca do body); disponibilizado via `AsyncLocalStorage` (nestjs-cls). Decorators `@Roles()`, `@CurrentTenant()`, `@Public()`.
+- **Contexto de tenant:** `StoreAccessGuard` resolve o tenant a partir do JWT + membership (nunca do body); disponibilizado via `AsyncLocalStorage` (nestjs-cls). Decorators `@StoreAccess()`, `@PlatformAdmin()`, `@CurrentUser()`, `@Public()`.
 - Escopo automático: extensão do Prisma Client (`$extends`) que injeta `where: { tenantId }` nos modelos tenant-scoped; avaliar RLS como camada extra (opcional no MVP).
 - Módulo `audit` com interceptor/serviço para ações administrativas.
 - **Testes:** e2e (supertest) com as 2 lojas do seed provando que Loja A não lê/altera dados da Loja B. Esses testes rodam no CI desde já e crescem a cada fase.
@@ -144,5 +144,6 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
 
 ## Próximo passo
 
-Iniciar a Fase 2: autenticação JWT, memberships, convites, contexto de tenant,
-escopo automático no Prisma e os primeiros testes e2e de isolamento.
+Iniciar a Fase 3: rotas `/admin` do Super Admin (lojas, templates, tema,
+assinaturas, convite do proprietário com e-mail via Mailpit, auditoria) e o
+app `master-admin` com login e wizard de cadastro de loja.

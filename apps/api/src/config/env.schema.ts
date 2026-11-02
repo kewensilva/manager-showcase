@@ -6,9 +6,15 @@ export const envSchema = z.object({
     .default('development'),
   API_PORT: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z
-    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace'])
+    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
   DATABASE_URL: z.url(),
+  JWT_ACCESS_SECRET: z.string().min(32),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  INVITE_TTL_HOURS: z.coerce.number().int().positive().default(72),
+  // Requisições por minuto por IP (geral); rotas de login usam limite próprio.
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
   S3_ENDPOINT: z.url(),
   S3_REGION: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),

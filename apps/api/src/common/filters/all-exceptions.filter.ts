@@ -7,6 +7,15 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { Prisma } from '../../generated/prisma/client';
+
+/** Erros esperados do Prisma traduzidos para HTTP (sem expor detalhes). */
+const PRISMA_ERRORS: Record<string, [HttpStatus, string, string]> = {
+  // Registro não encontrado (inclui registros de outra loja, filtrados pelo escopo).
+  P2025: [HttpStatus.NOT_FOUND, 'Not Found', 'Registro não encontrado'],
+  P2002: [HttpStatus.CONFLICT, 'Conflict', 'Registro duplicado'],
+  P2003: [HttpStatus.CONFLICT, 'Conflict', 'Registro relacionado inválido'],
+};
 
 interface ErrorBody {
   statusCode: number;
@@ -43,6 +52,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         const body = res as { message?: string | string[]; error?: string };
         message = body.message ?? exception.message;
         error = body.error ?? exception.name;
+      }
+    } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      const mapped = PRISMA_ERRORS[exception.code];
+      if (mapped) {
+        [status, error, message] = mapped;
+      } else {
+        this.logger.error(exception);
       }
     } else {
       this.logger.error(exception);
