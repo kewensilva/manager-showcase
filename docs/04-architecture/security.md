@@ -96,7 +96,39 @@ remover um vínculo tem efeito imediato, mesmo com access token ainda válido.
 sucesso. Já auditados: `invite.create`, `invite.accept`,
 `product.status.update`, `lead.status.update`.
 
+## Headers de segurança
+
+- **API** (`helmet`): CSP `default-src 'none'; frame-ancestors 'none'`,
+  HSTS, `nosniff`, `Cross-Origin-Resource-Policy: same-site`.
+- **Vitrine** (`helmet` no `server.ts`): HSTS, `nosniff`, `X-Frame-Options`,
+  `Referrer-Policy: strict-origin-when-cross-origin`. Sem CSP por enquanto: o
+  SSR do Angular injeta estilos e script inline (exigiria nonce por
+  requisição).
+
+## IP do visitante
+
+O rate limit e a auditoria usam `req.ip`. Atrás de proxy, `TRUST_PROXY`
+define de quem aceitar `X-Forwarded-For`. Na Vercel o SSR chama a API pela
+internet e o `X-Forwarded-For` é reescrito; por isso o SSR envia
+`x-client-ip` junto de `x-internal-secret` (`INTERNAL_API_SECRET`). Só com o
+segredo correto a API adota esse IP; cabeçalhos forjados são ignorados.
+
+## LGPD
+
+- Lead exige aceite explícito (`consentAt`).
+- **Exclusão a pedido do titular:** administradores da loja apagam o lead
+  (`DELETE /store/leads/:id`, botão "Excluir dados"). A auditoria guarda só o
+  id, sem dados pessoais.
+- **Retenção:** o job diário/periódico apaga leads com mais de
+  `LEAD_RETENTION_MONTHS` (padrão 24) e eventos anônimos da vitrine com mais
+  de `EVENT_RETENTION_MONTHS` (13), além de sessões e convites vencidos há
+  mais de 30 dias.
+- Cliques no WhatsApp não guardam dados pessoais.
+
 ## Rotas internas
+
+`GET /api/internal/jobs/run` exige `Authorization: Bearer $CRON_SECRET` e
+não existe (404) sem o segredo configurado.
 
 `GET /api/internal/domains/allowed` é pública: responde só se um hostname é
 uma vitrine publicada (informação que qualquer visitante já obtém abrindo o
@@ -112,7 +144,5 @@ aparecem em URLs.
 
 - Trocar `HS256` por chave assimétrica, se outros serviços precisarem validar
   tokens.
-- `trust proxy` do Express ao publicar atrás de proxy/CDN (IP correto no rate
-  limit e na auditoria) — Fase 7.
 - Política de senha mais forte (lista de senhas vazadas) — Fase 7.
 - Avaliar Row Level Security no PostgreSQL como camada extra.

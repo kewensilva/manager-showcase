@@ -64,7 +64,7 @@ Status e efeito na vitrine:
 
 `product.create`, `product.update`, `product.status.update`,
 `product.image.add`, `product.image.reorder`, `product.image.remove`,
-`lead.status.update`, `settings.update`, `invite.create`, `invite.revoke`,
+`lead.status.update`, `lead.delete`, `settings.update`, `invite.create`, `invite.revoke`,
 `membership.role.update`, `membership.remove` — com autor, loja, IP e user agent.
 
 ## Rotas da API
@@ -88,6 +88,6 @@ Status e efeito na vitrine:
 
 ## Pendências
 
-- Variantes otimizadas das fotos (redimensionar/converter com `sharp`) e
-  remoção dos arquivos no storage ao excluir a foto — Fase 7.
-- Exclusão de leads a pedido do titular (LGPD) — Fase 7.
+- Variantes otimizadas das fotos (redimensionar/converter). Na Vercel, a
+  alternativa mais simples é servir as imagens pela transformação do Supabase
+  Storage (`/render/image/…`) em vez de gerar variantes na API.

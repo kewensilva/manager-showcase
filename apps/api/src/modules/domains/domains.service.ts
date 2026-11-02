@@ -255,6 +255,19 @@ export class DomainsService {
       failureReason = 'Não foi possível consultar o DNS agora; tente novamente';
     }
 
+    // TXT ok: o domínio só serve a vitrine depois que a hospedagem o aceita
+    // (SSL). Se ela recusar, fica FAILED e o job tenta de novo.
+    if (!failureReason && domain.status !== DomainStatus.ACTIVE) {
+      try {
+        await this.ssl.provision(domain.hostname);
+      } catch (error) {
+        this.logger.warn(
+          `Provisionamento de ${domain.hostname} falhou: ${String(error)}`,
+        );
+        failureReason = `Domínio verificado, mas a hospedagem não o ativou: ${(error as Error).message}`;
+      }
+    }
+
     const status = failureReason ? DomainStatus.FAILED : DomainStatus.ACTIVE;
     await this.prisma.tenantDomain.update({
       where: { id: domain.id },
@@ -267,9 +280,6 @@ export class DomainsService {
     });
 
     const changed = status !== domain.status;
-    if (status === DomainStatus.ACTIVE && changed) {
-      await this.ssl.provision(domain.hostname);
-    }
     if (source === 'manual' || changed) {
       await this.audit.record({
         action:

@@ -50,4 +50,4 @@ jobs:
       - uses: nrwl/nx-set-shas@v4
 
       - run: pnpm nx format:check
-      - run: pnpm nx affected -t lint test build e2e
+      - run: pnpm nx affected -t lint test build build-serverless e2e

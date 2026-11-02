@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+/** Variável opcional em que vazio (`VAR=` no .env) conta como ausente. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    schema.optional(),
+  );
+
 export const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
@@ -9,6 +16,9 @@ export const envSchema = z.object({
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
   DATABASE_URL: z.url(),
+  // Conexões por instância. Em serverless (Vercel) use 1–3 e o pooler do
+  // Supabase (modo transação, porta 6543) em DATABASE_URL.
+  DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
@@ -16,6 +26,9 @@ export const envSchema = z.object({
   // Quem pode informar o IP do visitante via X-Forwarded-For (servidor SSR,
   // proxy). Valores do Express: "loopback", lista de IPs/sub-redes, número de saltos.
   TRUST_PROXY: z.string().default('loopback'),
+  // Segredo compartilhado com o SSR da vitrine para repassar o IP do
+  // visitante (x-client-ip) quando o X-Forwarded-For não é confiável (Vercel).
+  INTERNAL_API_SECRET: optional(z.string().min(32)),
   // Requisições por minuto por IP (geral); rotas de login usam limite próprio.
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
   S3_ENDPOINT: z.url(),
@@ -31,8 +44,8 @@ export const envSchema = z.object({
     .transform((value) => value === 'true'),
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().int().positive(),
-  SMTP_USER: z.string().optional(),
-  SMTP_PASSWORD: z.string().optional(),
+  SMTP_USER: optional(z.string()),
+  SMTP_PASSWORD: optional(z.string()),
   MAIL_FROM: z.string().min(3).default('Showcase <nao-responda@showcase.test>'),
   // URLs dos painéis, usadas em links de e-mail.
   MASTER_ADMIN_URL: z.url().default('http://localhost:4200'),
@@ -42,9 +55,22 @@ export const envSchema = z.object({
   STOREFRONT_ORIGIN_SCHEME: z.enum(['http', 'https']).default('https'),
   STOREFRONT_ORIGIN_PORT: z.coerce.number().int().positive().optional(),
   // Destino do CNAME que lojas configuram para domínio próprio.
-  STOREFRONT_CNAME_TARGET: z.string().min(1).optional(),
+  STOREFRONT_CNAME_TARGET: optional(z.string().min(1)),
+  // Vercel: domínios próprios são adicionados ao projeto da vitrine, que
+  // emite o SSL. Sem token, nada é enviado (só log).
+  VERCEL_TOKEN: optional(z.string()),
+  VERCEL_STOREFRONT_PROJECT_ID: optional(z.string()),
+  VERCEL_TEAM_ID: optional(z.string()),
   // Reverificação automática de domínios pendentes (cron); desligada em testes.
-  DOMAIN_VERIFICATION_CRON: z.string().default('*/10 * * * *'),
+  // Agenda dos jobs (domínios, limpeza LGPD) no próprio processo. "off" em
+  // serverless: lá o Vercel Cron chama GET /api/internal/jobs/run.
+  JOBS_CRON: z.string().default('*/10 * * * *'),
+  // Segredo da rota de jobs (o Vercel Cron envia "Authorization: Bearer <CRON_SECRET>").
+  // Sem ele a rota fica desligada.
+  CRON_SECRET: optional(z.string().min(16)),
+  // LGPD: por quanto tempo guardar leads e eventos anônimos da vitrine.
+  LEAD_RETENTION_MONTHS: z.coerce.number().int().positive().default(24),
+  EVENT_RETENTION_MONTHS: z.coerce.number().int().positive().default(13),
   // Por quantas horas um domínio pendente continua sendo reverificado.
   DOMAIN_VERIFICATION_WINDOW_HOURS: z.coerce
     .number()

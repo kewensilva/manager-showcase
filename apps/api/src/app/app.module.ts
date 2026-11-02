@@ -15,6 +15,7 @@ import { AuthModule } from '../modules/auth/auth.module';
 import { DomainsModule } from '../modules/domains/domains.module';
 import { HealthModule } from '../modules/health/health.module';
 import { InvitesModule } from '../modules/invites/invites.module';
+import { JobsModule } from '../modules/jobs/jobs.module';
 import { MailModule } from '../modules/mail/mail.module';
 import { PublicModule } from '../modules/public/public.module';
 import { StorageModule } from '../modules/storage/storage.module';
@@ -74,6 +75,7 @@ import { StoreModule } from '../modules/store/store.module';
     StoreModule,
     AdminModule,
     DomainsModule,
+    JobsModule,
     PublicModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -12,6 +12,7 @@ import {
 } from '@manager-showcase/shared/contracts';
 import type { StorefrontRequestContext } from '@manager-showcase/storefront/templates';
 import express, { type Request, type Response } from 'express';
+import helmet from 'helmet';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +31,16 @@ const app = express();
 // Atrás de proxy/CDN, define de quem confiar X-Forwarded-For (IP do visitante).
 app.set('trust proxy', process.env['TRUST_PROXY'] ?? 'loopback');
 app.disable('x-powered-by');
+// Headers de segurança. Sem CSP por enquanto: o SSR do Angular injeta
+// estilos e o script de event replay inline (exigiria nonce por requisição).
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    // Imagens vêm do storage (outra origem).
+    crossOriginEmbedderPolicy: false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  }),
+);
 
 /**
  * Qualquer host é aceito pelo Angular porque lojas usam domínios próprios
@@ -46,11 +57,26 @@ const storeCache = new Map<
   { view: StorefrontView | null; expires: number }
 >();
 
-function apiHeaders(host: string, req: Request): Record<string, string> {
+/**
+ * Segredo compartilhado com a API (INTERNAL_API_SECRET). Com ele, a API
+ * confia no `x-client-ip` mesmo quando o X-Forwarded-For é reescrito no
+ * caminho (Vercel); sem ele, vale só o X-Forwarded-For (TRUST_PROXY).
+ */
+const INTERNAL_API_SECRET = process.env['INTERNAL_API_SECRET'] || undefined;
+
+/** Cabeçalhos com o IP do visitante para rate limit e auditoria na API. */
+function clientIpHeaders(req: Request): Record<string, string> {
+  if (!req.ip) return {};
   return {
-    [STOREFRONT_HOST_HEADER]: host,
-    ...(req.ip ? { 'X-Forwarded-For': req.ip } : {}),
+    'X-Forwarded-For': req.ip,
+    ...(INTERNAL_API_SECRET
+      ? { 'x-client-ip': req.ip, 'x-internal-secret': INTERNAL_API_SECRET }
+      : {}),
   };
+}
+
+function apiHeaders(host: string, req: Request): Record<string, string> {
+  return { [STOREFRONT_HOST_HEADER]: host, ...clientIpHeaders(req) };
 }
 
 async function resolveStore(
@@ -197,6 +223,7 @@ app.use(async (req, res, next) => {
       host,
       apiUrl: API_URL,
       clientIp: req.ip,
+      apiHeaders: clientIpHeaders(req),
     };
     const response = await angularApp.handle(req, context);
     if (!response) return next();

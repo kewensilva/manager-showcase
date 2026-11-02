@@ -1,0 +1,112 @@
+# Deploy: Vercel + Supabase
+
+> **Status:** configurado no código, **ainda não testado na Vercel**. As
+> funções serverless foram exercitadas localmente (mesmo `handler`), mas o
+> primeiro deploy pode exigir ajustes nos `vercel.json`.
+
+## Visão geral
+
+| Peça                   | Onde                      | Projeto/serviço                              |
+| ---------------------- | ------------------------- | -------------------------------------------- |
+| API (NestJS)           | Vercel, função Node       | projeto `api` (`apps/api`)                   |
+| Vitrines (Angular SSR) | Vercel, função Node + CDN | projeto `storefront` (`apps/storefront`)     |
+| Master Admin           | Vercel, estático          | projeto `master-admin` (`apps/master-admin`) |
+| Painel do lojista      | Vercel, estático          | projeto `store-admin` (`apps/store-admin`)   |
+| PostgreSQL             | Supabase                  | banco do projeto (backups diários inclusos)  |
+| Imagens                | Supabase Storage (S3)     | bucket público `showcase`                    |
+| E-mail                 | SMTP externo              | ex.: Resend, Postmark, SES                   |
+
+```text
+admin.plataforma.com.br ──▶ master-admin (estático) ──/api/*──▶ api
+loja.plataforma.com.br  ──▶ store-admin  (estático) ──/api/*──▶ api
+*.plataforma.com.br     ──▶ storefront   (SSR) ───────────────▶ api ──▶ Supabase
+www.lojadocliente.com.br ─┘ (domínio próprio, SSL da Vercel)
+```
+
+Os painéis repassam `/api/*` à API por _rewrite_ da Vercel: para o navegador
+é a mesma origem, então o cookie de sessão (`SameSite=Strict`) funciona sem
+CORS.
+
+## Criar os projetos na Vercel
+
+Para cada app, um projeto apontando para este repositório:
+
+1. **Root Directory**: `apps/<app>` (ex.: `apps/api`).
+2. Ativar **Include files outside the Root Directory in the Build Step**
+   (o monorepo é instalado e compilado a partir da raiz).
+3. Framework: **Other**. Instalação e build vêm de `apps/<app>/vercel.json`.
+4. Nos painéis, trocar `API_HOST` em `apps/{master-admin,store-admin}/vercel.json`
+   pelo domínio da API (ex.: `api.plataforma.com.br`).
+
+### API (`apps/api/vercel.json`)
+
+- Build: `nx build-serverless api` gera `dist/apps/api-serverless/main.js`
+  (`src/serverless.ts`), copiado para `apps/api/build`; `api/index.js` o
+  exporta como função. Todas as rotas são reescritas para ela.
+- Migrations: rodam no build **só em produção** (`VERCEL_ENV=production`),
+  com `DIRECT_URL`.
+- Cron: `GET /api/internal/jobs/run` a cada 10 min (Vercel envia
+  `Authorization: Bearer $CRON_SECRET`). **No plano Hobby a Vercel só permite
+  cron diário** — no Pro, o agendamento de 10 min vale.
+
+### Vitrines (`apps/storefront/vercel.json`)
+
+- Arquivos estáticos (`dist/browser`) saem pela CDN; o resto cai na função
+  `api/ssr.mjs`, que reexporta o `reqHandler` do `server.ts`.
+- Domínios: adicionar `*.plataforma.com.br` ao projeto (exige o DNS do domínio
+  na Vercel para o curinga) e anotar o **ID do projeto** em
+  `VERCEL_STOREFRONT_PROJECT_ID` da API. Domínios próprios são adicionados
+  pela própria API quando verificados.
+
+## Supabase
+
+| Uso                | Variável                          | Valor                                                         |
+| ------------------ | --------------------------------- | ------------------------------------------------------------- |
+| Aplicação          | `DATABASE_URL`                    | _Transaction pooler_ (porta **6543**), com `sslmode=require`  |
+| Migrations         | `DIRECT_URL`                      | Conexão direta (porta **5432**)                               |
+| Pool por instância | `DATABASE_POOL_MAX`               | `2` em serverless                                             |
+| Storage            | `S3_ENDPOINT`                     | `https://<ref>.supabase.co/storage/v1/s3`                     |
+|                    | `S3_REGION`                       | região do projeto (ex.: `sa-east-1`)                          |
+|                    | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | chaves S3 do Storage (Settings › Storage)                     |
+|                    | `S3_BUCKET`                       | `showcase` (bucket **público**)                               |
+|                    | `S3_PUBLIC_URL`                   | `https://<ref>.supabase.co/storage/v1/object/public/showcase` |
+|                    | `S3_FORCE_PATH_STYLE`             | `true`                                                        |
+
+O bucket precisa de CORS liberando `PUT` a partir dos domínios dos painéis
+(upload direto pelo navegador).
+
+Backups: o Supabase faz backup diário (e PITR nos planos pagos). Restaurar
+para um projeto novo e conferir `/api/health` é o teste de recuperação.
+
+## Variáveis de ambiente
+
+**API** (além das de banco e storage acima):
+
+| Variável                                                            | Valor em produção                                          |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `NODE_ENV`                                                          | `production`                                               |
+| `JWT_ACCESS_SECRET`                                                 | aleatório, ≥ 32 caracteres                                 |
+| `CRON_SECRET`                                                       | aleatório, ≥ 16 caracteres (o mesmo configurado na Vercel) |
+| `INTERNAL_API_SECRET`                                               | aleatório, ≥ 32 caracteres (o mesmo na vitrine)            |
+| `JOBS_CRON`                                                         | `off` (o Vercel Cron dispara os jobs)                      |
+| `TRUST_PROXY`                                                       | `true` (atrás da borda da Vercel)                          |
+| `PLATFORM_BASE_DOMAIN`                                              | ex.: `plataforma.com.br`                                   |
+| `STOREFRONT_ORIGIN_SCHEME` / `STOREFRONT_ORIGIN_PORT`               | `https` / vazio                                            |
+| `STOREFRONT_CNAME_TARGET`                                           | `cname.vercel-dns.com`                                     |
+| `VERCEL_TOKEN`, `VERCEL_STOREFRONT_PROJECT_ID`, `VERCEL_TEAM_ID`    | token com acesso ao projeto da vitrine                     |
+| `MASTER_ADMIN_URL` / `STORE_ADMIN_URL`                              | URLs públicas dos painéis (links de convite)               |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | provedor de e-mail                                         |
+| `LOG_LEVEL`                                                         | `info`                                                     |
+
+**Vitrine:** `API_INTERNAL_URL` (`https://api.plataforma.com.br/api`),
+`INTERNAL_API_SECRET` (igual ao da API), `TRUST_PROXY=true`.
+
+## Limitações conhecidas em serverless
+
+- **Rate limit em memória:** cada instância conta separadamente. Para um
+  limite global, trocar o storage do `@nestjs/throttler` por Redis (ex.:
+  Upstash).
+- **Cache da resolução de loja** (30 s) também é por instância; após suspender
+  ou despublicar, instâncias antigas podem servir a vitrine por até 30 s.
+- **Cold start:** a primeira requisição de uma instância inicializa o Nest
+  (~1–2 s).

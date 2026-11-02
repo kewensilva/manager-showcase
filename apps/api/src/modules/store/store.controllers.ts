@@ -41,6 +41,15 @@ export class StoreLeadsController {
     return this.leads.get(id);
   }
 
+  /** Exclusão a pedido do titular (LGPD): só administradores. */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @StoreAccess(MembershipRole.STORE_ADMIN)
+  @Audited({ action: 'lead.delete', entityType: 'Lead' })
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.leads.remove(id);
+  }
+
   @Patch(':id/status')
   @Audited({
     action: 'lead.status.update',

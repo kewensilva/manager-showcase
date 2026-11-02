@@ -234,10 +234,15 @@ export class StoreProductsService {
   }
 
   async removeImage(id: string, imageId: string) {
-    const { count } = await this.db.client.productImage.deleteMany({
+    const image = await this.db.client.productImage.findFirst({
+      where: { id: imageId, productId: id },
+      select: { storageKey: true },
+    });
+    if (!image) throw new NotFoundException('Imagem não encontrada');
+    await this.db.client.productImage.deleteMany({
       where: { id: imageId, productId: id },
     });
-    if (count !== 1) throw new NotFoundException('Imagem não encontrada');
+    await this.storage.deleteObject(image.storageKey);
     // Mantém as posições contíguas (0, 1, 2…).
     const rest = await this.db.client.productImage.findMany({
       where: { productId: id },

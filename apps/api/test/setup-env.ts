@@ -16,8 +16,11 @@ const defaults: Record<string, string> = {
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1025',
   SEED_DEFAULT_PASSWORD: 'showcase-dev',
+  CRON_SECRET: 'e2e-cron-secret-0123456789',
+  INTERNAL_API_SECRET: 'e2e-internal-secret-0123456789abcdef',
   SEED_SUPER_ADMIN_EMAIL: 'admin@showcase.test',
 };
+// Vazio (`VAR=` no .env) também conta como ausente.
 for (const [key, value] of Object.entries(defaults)) {
-  process.env[key] ??= value;
+  if (!process.env[key]) process.env[key] = value;
 }

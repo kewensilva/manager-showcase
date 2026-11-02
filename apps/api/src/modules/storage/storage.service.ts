@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.schema';
 
@@ -33,6 +37,7 @@ export interface PresignedUpload {
  */
 @Injectable()
 export class StorageService {
+  private readonly logger = new Logger(StorageService.name);
   private readonly client: S3Client;
   private readonly bucket: string;
   private readonly publicUrl: string;
@@ -62,6 +67,22 @@ export class StorageService {
 
   publicUrlFor(key: string | null | undefined): string | null {
     return key ? `${this.publicUrl}/${key}` : null;
+  }
+
+  /**
+   * Remove o objeto do bucket. Melhor esforço: falha no storage não desfaz a
+   * operação no banco (fica um arquivo órfão, apenas registrado no log).
+   */
+  async deleteObject(key: string): Promise<void> {
+    try {
+      await this.client.send(
+        new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Não foi possível remover ${key} do storage: ${String(error)}`,
+      );
+    }
   }
 
   async presignImageUpload(

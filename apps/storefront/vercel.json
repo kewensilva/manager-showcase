@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm nx build storefront && rm -rf apps/storefront/dist && cp -r dist/apps/storefront apps/storefront/dist",
+  "outputDirectory": "dist/browser",
+  "functions": {
+    "api/ssr.mjs": { "maxDuration": 15, "includeFiles": "dist/server/**" }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/ssr" }]
+}

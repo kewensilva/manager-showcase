@@ -87,7 +87,7 @@ todas as instâncias (ex.: Redis pub/sub) — fica para quando houver Redis.
    | CNAME | `www.voltmotos.com.br`                  | `STOREFRONT_CNAME_TARGET` (ex.: `vitrines.plataforma.com.br`) |
 
 3. A API confere o TXT quando o Super Admin clica em "Verificar agora" e, de
-   forma automática, a cada 10 minutos (`DOMAIN_VERIFICATION_CRON`) durante
+   forma automática, a cada 10 minutos (`JOBS_CRON` no processo ou Vercel Cron em `/api/internal/jobs/run`) durante
    72 horas (`DOMAIN_VERIFICATION_WINDOW_HOURS`) após o cadastro.
 4. TXT correto → `ACTIVE` e pedido de SSL; ausente, diferente ou DNS
    indisponível → `FAILED` com o motivo, e as tentativas continuam.
@@ -105,20 +105,23 @@ ficam sem autor e só são registradas quando o status muda.
 
 ## SSL
 
-A integração concreta ainda **não foi escolhida** (Caddy on-demand ou
-Cloudflare for SaaS). O código já está preparado:
+Hospedagem na **Vercel** (ver [`deploy.md`](deploy.md)): ao adicionar um
+domínio ao projeto da vitrine, a Vercel emite e renova o certificado.
 
-- `SslProvisioner` (`apps/api/src/modules/domains/ssl-provisioner.ts`):
-  `provision(hostname)` é chamado quando um domínio próprio fica ativo e
-  `release(hostname)` quando é removido. A implementação atual
-  (`NoopSslProvisioner`) só registra no log. Para Cloudflare for SaaS, basta
-  outra implementação que crie/remova o _custom hostname_.
-- `GET /api/internal/domains/allowed?domain=…`: 200 se o domínio é de uma
-  vitrine publicada de loja ativa, 404 caso contrário. É o formato esperado
-  pelo `on_demand_tls { ask … }` do Caddy, que então dispensa o `provision`.
+- `SslProvisioner` (`apps/api/src/modules/domains/ssl-provisioner.ts`) é a
+  interface. Com `VERCEL_TOKEN` e `VERCEL_STOREFRONT_PROJECT_ID`, a API usa o
+  `VercelSslProvisioner`: adiciona o domínio ao projeto quando o TXT confere e
+  remove quando o domínio é excluído. Sem essas variáveis, usa o
+  `NoopSslProvisioner` (só log), como em desenvolvimento.
+- Se a Vercel recusar (ex.: domínio usado em outra conta), o domínio fica
+  `FAILED` com a mensagem dela e o job tenta de novo.
+- O CNAME dos domínios próprios aponta para `cname.vercel-dns.com`
+  (`STOREFRONT_CNAME_TARGET`).
+- `GET /api/internal/domains/allowed?domain=…` continua disponível para
+  emissores sob demanda (ex.: Caddy), caso a hospedagem mude.
 
-Subdomínios da plataforma usam um certificado curinga
-(`*.PLATFORM_BASE_DOMAIN`), emitido na infraestrutura.
+Subdomínios da plataforma usam o domínio curinga `*.PLATFORM_BASE_DOMAIN` no
+projeto da vitrine.
 
 ## Publicação
 
@@ -152,5 +155,5 @@ canônicas usam `STOREFRONT_ORIGIN_SCHEME`/`STOREFRONT_ORIGIN_PORT`
 | API        | `STOREFRONT_ORIGIN_SCHEME` / `STOREFRONT_ORIGIN_PORT` | URL canônica das vitrines                                |
 | API        | `PLATFORM_BASE_DOMAIN`                                | Sufixo dos subdomínios de loja                           |
 | API        | `STOREFRONT_CNAME_TARGET`                             | Destino do CNAME de domínios próprios                    |
-| API        | `DOMAIN_VERIFICATION_CRON`                            | Frequência da reverificação automática                   |
+| API        | `JOBS_CRON`                                           | Agenda dos jobs no processo (`off` em serverless)        |
 | API        | `DOMAIN_VERIFICATION_WINDOW_HOURS`                    | Por quanto tempo um domínio pendente é reverificado      |

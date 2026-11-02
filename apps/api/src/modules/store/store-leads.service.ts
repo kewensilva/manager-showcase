@@ -64,6 +64,14 @@ export class StoreLeadsService {
     return lead;
   }
 
+  /**
+   * Exclusão a pedido do titular (LGPD). Apaga o registro de vez; a auditoria
+   * guarda só o id, sem dados pessoais. Lança P2025 (→ 404) se não for da loja.
+   */
+  async remove(id: string): Promise<void> {
+    await this.db.client.lead.delete({ where: { id } });
+  }
+
   /** Lança P2025 (→ 404) se o lead não existir nesta loja. */
   updateStatus(id: string, status: LeadStatus) {
     return this.db.client.lead.update({

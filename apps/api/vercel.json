@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm nx build-serverless api && rm -rf apps/api/build && cp -r dist/apps/api-serverless apps/api/build && if [ \"$VERCEL_ENV\" = production ]; then pnpm prisma migrate deploy; fi",
+  "outputDirectory": "src/assets",
+  "functions": {
+    "api/index.js": { "maxDuration": 30 }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+  "crons": [{ "path": "/api/internal/jobs/run", "schedule": "*/10 * * * *" }]
+}

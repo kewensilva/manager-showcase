@@ -10,9 +10,28 @@ import type { Observable } from 'rxjs';
 import type { StorefrontRequestContext } from './store-context';
 
 /**
- * Backend HTTP do servidor: chamadas relativas a `/api/` vão direto à API
+ * Caminho `/api/...` (com query) de uma chamada à API da própria vitrine, ou
+ * null. No SSR o Angular transforma `/api/x` em `http://<host da loja>/api/x`
+ * antes de chegar ao backend, então as duas formas são aceitas — a absoluta
+ * só quando o host é o da vitrine resolvida.
+ */
+export function apiPath(url: string, storeHost: string): string | null {
+  if (url.startsWith('/api/')) return url;
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname === storeHost && parsed.pathname.startsWith('/api/')
+      ? `${parsed.pathname}${parsed.search}`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Backend HTTP do servidor: chamadas à API da vitrine vão direto à API
  * interna, com o hostname da vitrine e o IP do visitante. A URL nunca é
- * derivada do Host da requisição, o que evita SSRF por Host forjado.
+ * derivada do Host da requisição, o que evita SSRF por Host forjado e uma
+ * volta desnecessária pela internet.
  *
  * Fica no backend (depois de todos os interceptores) para que o cache de
  * transferência do SSR use a URL relativa como chave — a mesma que o
@@ -27,13 +46,15 @@ export class ServerApiBackend implements HttpBackend {
 
   handle(req: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     const context = this.context;
-    if (!context || !req.url.startsWith('/api/')) return this.fetch.handle(req);
+    const path = context ? apiPath(req.url, context.host) : null;
+    if (!context || !path) return this.fetch.handle(req);
     return this.fetch.handle(
       req.clone({
-        url: `${context.apiUrl}${req.url.slice('/api'.length)}`,
+        url: `${context.apiUrl}${path.slice('/api'.length)}`,
         setHeaders: {
           [STOREFRONT_HOST_HEADER]: context.host,
           ...(context.clientIp ? { 'X-Forwarded-For': context.clientIp } : {}),
+          ...context.apiHeaders,
         },
       }),
     );

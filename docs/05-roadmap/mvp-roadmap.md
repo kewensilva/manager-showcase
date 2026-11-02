@@ -2,16 +2,16 @@
 
 > Plano de desenvolvimento por fases. Atualize o status ao concluir cada fase.
 
-| Fase                                       | Status    |
-| ------------------------------------------ | --------- |
-| 0 — Fundação                               | Concluída |
-| 1 — Modelagem do banco                     | Concluída |
-| 2 — Autenticação, autorização e isolamento | Concluída |
-| 3 — Master Admin                           | Concluída |
-| 4 — Motor de vitrines (Storefront SSR)     | Concluída |
-| 5 — Store Admin                            | Concluída |
-| 6 — Domínios e publicação                  | Concluída |
-| 7 — Qualidade e prontidão para produção    | Pendente  |
+| Fase                                       | Status       |
+| ------------------------------------------ | ------------ |
+| 0 — Fundação                               | Concluída    |
+| 1 — Modelagem do banco                     | Concluída    |
+| 2 — Autenticação, autorização e isolamento | Concluída    |
+| 3 — Master Admin                           | Concluída    |
+| 4 — Motor de vitrines (Storefront SSR)     | Concluída    |
+| 5 — Store Admin                            | Concluída    |
+| 6 — Domínios e publicação                  | Concluída    |
+| 7 — Qualidade e prontidão para produção    | Em andamento |
 
 ## Contexto
 
@@ -142,13 +142,22 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
   na mesma infra — e2e tentando acesso cruzado em toda rota autenticada e pública retorna 403/404.
 - `nx run-many -t lint test build` e e2e verdes no CI.
 
-## Pendente da Fase 6
+## Fase 7 — feito
 
-- Escolher e integrar o emissor de SSL (Caddy on-demand ou Cloudflare for
-  SaaS) atrás da interface `SslProvisioner`.
+- Hospedagem definida: **Vercel + Supabase** ([`deploy.md`](../04-architecture/deploy.md)).
+- SSL de domínios próprios pela API de domínios da Vercel.
+- API e vitrine como funções serverless; configs `vercel.json` dos 4 apps.
+- Jobs por rota protegida (Vercel Cron): domínios e retenção LGPD.
+- Exclusão de lead a pedido do titular; retenção de leads e eventos.
+- Headers de segurança na API e na vitrine; IP do visitante confiável entre
+  SSR e API.
+- Remoção do arquivo no storage ao excluir foto.
 
-## Próximo passo
+## Fase 7 — pendente
 
-Iniciar a Fase 7: Playwright nos três fluxos, headers de segurança, LGPD
-(retenção e exclusão de leads), imagens otimizadas, backups, logs e métricas,
-Dockerfiles de produção e pipeline de deploy.
+- Primeiro deploy real na Vercel e ajustes dos `vercel.json`.
+- Testes Playwright nos três fluxos (os fluxos já têm e2e de API).
+- Rate limit global (Redis/Upstash) e invalidação de cache entre instâncias.
+- Imagens otimizadas (transformação do Supabase Storage).
+- CSP na vitrine (nonce por requisição).
+- Métricas e alertas (ex.: logs da Vercel + monitor de `/api/health`).

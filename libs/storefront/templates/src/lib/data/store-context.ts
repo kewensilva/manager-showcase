@@ -28,6 +28,8 @@ export interface StorefrontRequestContext {
   apiUrl: string;
   /** IP do visitante, repassado à API para rate limit. */
   clientIp?: string;
+  /** Cabeçalhos extras para a API (ex.: segredo interno); só no servidor. */
+  apiHeaders?: Record<string, string>;
 }
 
 const STOREFRONT_KEY = makeStateKey<StorefrontView>('storefront');

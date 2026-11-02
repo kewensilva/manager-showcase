@@ -111,6 +111,17 @@
         "command": "jest -c apps/api/jest.e2e.config.cts",
         "cwd": "{workspaceRoot}"
       }
+    },
+    "build-serverless": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["prisma-generate"],
+      "cache": true,
+      "inputs": ["production", "^production"],
+      "outputs": ["{workspaceRoot}/dist/apps/api-serverless"],
+      "options": {
+        "command": "NODE_ENV=production webpack-cli build --config webpack.serverless.config.js",
+        "cwd": "apps/api"
+      }
     }
   }
 }

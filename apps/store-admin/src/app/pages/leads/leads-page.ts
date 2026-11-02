@@ -15,7 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
-import { errorMessage } from '@manager-showcase/admin/auth';
+import { AuthStore, errorMessage } from '@manager-showcase/admin/auth';
 import { Notify, STATUS_LABELS } from '@manager-showcase/admin/ui';
 import { LeadStatus } from '@manager-showcase/shared/contracts';
 import { Lead, StoreApi } from '../../core/store-api';
@@ -164,6 +164,16 @@ function whatsappLink(lead: Lead): string | null {
                     lead.email
                   }}</a>
                 }
+                @if (isAdmin()) {
+                  <button
+                    mat-button
+                    type="button"
+                    title="Apaga o contato e os dados pessoais de vez (pedido do titular, LGPD)"
+                    (click)="remove(lead)"
+                  >
+                    Excluir dados
+                  </button>
+                }
               </div>
             </article>
           } @empty {
@@ -188,6 +198,9 @@ function whatsappLink(lead: Lead): string | null {
 export class LeadsPage {
   private readonly api = inject(StoreApi);
   private readonly notify = inject(Notify);
+  private readonly auth = inject(AuthStore);
+  protected readonly isAdmin = () =>
+    this.auth.activeTenant()?.role === 'STORE_ADMIN';
   private searchTimer?: ReturnType<typeof setTimeout>;
 
   /** Filtro inicial vindo da URL (?status=NEW). */
@@ -227,6 +240,24 @@ export class LeadsPage {
   protected onPage(event: PageEvent): void {
     this.page.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
+  }
+
+  /** Exclusão a pedido do titular (LGPD). Não há como desfazer. */
+  protected async remove(lead: Lead): Promise<void> {
+    if (
+      !confirm(
+        `Excluir definitivamente o contato de ${lead.name}? Use só a pedido do titular dos dados.`,
+      )
+    ) {
+      return;
+    }
+    try {
+      await this.api.deleteLead(lead.id);
+      this.notify.success('Contato excluído');
+      this.leads.reload();
+    } catch (error) {
+      this.notify.error(error);
+    }
   }
 
   protected async changeStatus(lead: Lead, status: LeadStatus): Promise<void> {

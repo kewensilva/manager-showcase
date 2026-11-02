@@ -8,7 +8,9 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    // `prisma generate` não precisa de conexão; migrate/db exigem a variável.
-    url: process.env.DATABASE_URL ?? '',
+    // Migrations usam a conexão direta (no Supabase, a porta 5432 sem pooler);
+    // a aplicação usa DATABASE_URL, que pode passar pelo pooler.
+    // `prisma generate` não precisa de conexão.
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL || '',
   },
 });

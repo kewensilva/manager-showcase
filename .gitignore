@@ -59,3 +59,9 @@ __screenshots__/
 apps/api/src/generated
 vitest.config.*.timestamp*
 .vitest
+
+# saídas copiadas pelo build da Vercel (apps/*/vercel.json)
+apps/api/build
+apps/storefront/dist
+apps/master-admin/dist
+apps/store-admin/dist

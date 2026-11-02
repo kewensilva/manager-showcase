@@ -276,6 +276,11 @@ export class StoreApi {
     return this.send<Lead>('PATCH', `/leads/${id}/status`, { status });
   }
 
+  /** Exclusão definitiva a pedido do titular (LGPD; só administradores). */
+  deleteLead(id: string) {
+    return this.send('DELETE', `/leads/${id}`);
+  }
+
   // ─── Loja e equipe (administradores) ────────────────────────────────────
 
   settings() {
