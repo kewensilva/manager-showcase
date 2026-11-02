@@ -37,6 +37,8 @@ body {
 /* Utilitários compartilhados pelas páginas */
 .page {
   display: grid;
+  // Sem isto a coluna cresce até o maior conteúdo e a página passa da tela.
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   max-width: 1200px;
   margin: 0 auto;

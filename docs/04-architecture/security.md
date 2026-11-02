@@ -96,6 +96,13 @@ remover um vínculo tem efeito imediato, mesmo com access token ainda válido.
 sucesso. Já auditados: `invite.create`, `invite.accept`,
 `product.status.update`, `lead.status.update`.
 
+## Rotas internas
+
+`GET /api/internal/domains/allowed` é pública: responde só se um hostname é
+uma vitrine publicada (informação que qualquer visitante já obtém abrindo o
+endereço). Serve ao emissor de SSL sob demanda; ver
+[`multi-domain.md`](multi-domain.md).
+
 ## Logs
 
 `Authorization` e `Cookie` são mascarados nos logs HTTP. Tokens de convite não

@@ -18,6 +18,7 @@ import { PlatformAdmin } from '../../common/decorators/platform-admin.decorator'
 import { Audited } from '../audit/audited.decorator';
 import { AdminTenantsService } from './admin-tenants.service';
 import { AdminUsersService } from './admin-users.service';
+import { PublicationService } from './publication.service';
 import { InviteMemberDto, UpdateSubscriptionDto } from './dto/members.dto';
 import {
   ThemeUploadDto,
@@ -47,6 +48,7 @@ export class AdminTenantsController {
   constructor(
     private readonly tenants: AdminTenantsService,
     private readonly users: AdminUsersService,
+    private readonly publication: PublicationService,
   ) {}
 
   @Get()
@@ -95,6 +97,34 @@ export class AdminTenantsController {
     @Body() dto: UpdateStorefrontDto,
   ) {
     return this.tenants.updateStorefront(tenantId, dto);
+  }
+
+  // ─── Publicação ─────────────────────────────────────────────────────────
+
+  /** Requisitos para publicar e status atual da vitrine. */
+  @Get(':tenantId/publication')
+  checklist(@Param('tenantId', ParseUUIDPipe) tenantId: string) {
+    return this.publication.checklist(tenantId);
+  }
+
+  @Post(':tenantId/storefront/publish')
+  @HttpCode(HttpStatus.OK)
+  @Audited({
+    ...tenantAudit('storefront.publish', 'Storefront'),
+    includeBody: false,
+  })
+  publish(@Param('tenantId', ParseUUIDPipe) tenantId: string) {
+    return this.publication.publish(tenantId);
+  }
+
+  @Post(':tenantId/storefront/unpublish')
+  @HttpCode(HttpStatus.OK)
+  @Audited({
+    ...tenantAudit('storefront.unpublish', 'Storefront'),
+    includeBody: false,
+  })
+  unpublish(@Param('tenantId', ParseUUIDPipe) tenantId: string) {
+    return this.publication.unpublish(tenantId);
   }
 
   @Put(':tenantId/theme')

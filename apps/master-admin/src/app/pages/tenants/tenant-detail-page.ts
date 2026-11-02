@@ -8,6 +8,7 @@ import {
   input,
   resource,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -33,6 +34,8 @@ import {
 } from '@manager-showcase/admin/ui';
 import { TemplateForm } from '../../shared/template-form';
 import { ThemeForm } from '../../shared/theme-form';
+import { DomainsPanel } from '../../shared/domains-panel';
+import { PublicationPanel } from '../../shared/publication-panel';
 
 const STATUS_ACTIONS: Record<
   TenantStatus,
@@ -86,6 +89,8 @@ const STATUS_ACTIONS: Record<
     ThemeForm,
     SettingsForm,
     InviteForm,
+    DomainsPanel,
+    PublicationPanel,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -233,27 +238,20 @@ const STATUS_ACTIONS: Record<
               </div>
 
               <div class="panel">
+                <h2>Publicação da vitrine</h2>
+                <ma-publication-panel
+                  [tenantId]="t.id"
+                  [version]="checklistVersion()"
+                  (changed)="tenant.reload()"
+                />
+              </div>
+
+              <div class="panel">
                 <h2>Domínios</h2>
-                @for (d of t.domains; track d.id) {
-                  <div class="row">
-                    <span>
-                      <strong>{{ d.hostname }}</strong>
-                      <span class="muted"
-                        >·
-                        {{
-                          d.type === 'SUBDOMAIN'
-                            ? 'Subdomínio'
-                            : 'Domínio próprio'
-                        }}{{ d.isPrimary ? ' · principal' : '' }}</span
-                      >
-                    </span>
-                    <ui-status kind="domain" [value]="d.status" />
-                  </div>
-                }
-                <p class="muted">
-                  Domínios próprios e publicação da vitrine serão gerenciados
-                  aqui na próxima fase.
-                </p>
+                <ma-domains-panel
+                  [tenantId]="t.id"
+                  (changed)="refreshChecklist()"
+                />
               </div>
             </div>
           </mat-tab>
@@ -489,6 +487,8 @@ export class TenantDetailPage {
     effect(() => {
       const t = this.tenant.value();
       if (!t) return;
+      // Qualquer alteração salva na loja pode mudar o checklist.
+      untracked(() => this.refreshChecklist());
       this.edit = {
         name: t.name,
         legalName: t.legalName ?? '',
@@ -500,6 +500,12 @@ export class TenantDetailPage {
         notes: t.subscription?.notes ?? '',
       };
     });
+  }
+
+  /** Força o checklist de publicação a recarregar. */
+  protected readonly checklistVersion = signal(0);
+  protected refreshChecklist(): void {
+    this.checklistVersion.update((v) => v + 1);
   }
 
   protected readonly saveSettings = (body: Partial<StoreSettings>) =>

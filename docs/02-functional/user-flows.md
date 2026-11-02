@@ -5,17 +5,18 @@ implementados. Cada um tem teste e2e de ponta a ponta.
 
 ## 1. Cadastro e publicação de loja
 
-| Passo                                  | Onde                       | Implementação                                                                |
-| -------------------------------------- | -------------------------- | ---------------------------------------------------------------------------- |
-| 1–2. Cadastrar loja e dados comerciais | Master Admin › Nova loja   | `POST /admin/tenants`, `PUT /admin/tenants/:id/settings`                     |
-| 3. Selecionar template                 | Wizard › Template          | `PUT /admin/tenants/:id/storefront`                                          |
-| 4. Identidade visual                   | Wizard › Identidade visual | `PUT /admin/tenants/:id/theme` (+ upload pré-assinado)                       |
-| 5. Subdomínio                          | automático ao criar        | `<slug>.<PLATFORM_BASE_DOMAIN>`, ativo e principal                           |
-| 5. Domínio próprio                     | —                          | Fase 6                                                                       |
-| 6. Convidar proprietário               | Wizard › Convite           | `POST /admin/tenants/:id/invites` → e-mail → `/convite` no painel do lojista |
-| 7–8. Validar e publicar                | —                          | Fase 6 (hoje: ativar a loja; publicação da vitrine pelo Super Admin)         |
+| Passo                                  | Onde                            | Implementação                                                                    |
+| -------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------- |
+| 1–2. Cadastrar loja e dados comerciais | Master Admin › Nova loja        | `POST /admin/tenants`, `PUT /admin/tenants/:id/settings`                         |
+| 3. Selecionar template                 | Wizard › Template               | `PUT /admin/tenants/:id/storefront`                                              |
+| 4. Identidade visual                   | Wizard › Identidade visual      | `PUT /admin/tenants/:id/theme` (+ upload pré-assinado)                           |
+| 5. Subdomínio                          | automático ao criar             | `<slug>.<PLATFORM_BASE_DOMAIN>`, ativo e principal                               |
+| 5. Domínio próprio                     | Loja › Visão geral › Domínios   | `POST /admin/tenants/:id/domains` → TXT/CNAME → verificação manual ou automática |
+| 6. Convidar proprietário               | Wizard › Convite                | `POST /admin/tenants/:id/invites` → e-mail → `/convite` no painel do lojista     |
+| 7–8. Validar e publicar                | Loja › Visão geral › Publicação | checklist `GET /admin/tenants/:id/publication` → `POST …/storefront/publish`     |
 
-Teste: `apps/api/test/admin.e2e-spec.ts` › "fluxo de cadastro de loja".
+Testes: `apps/api/test/admin.e2e-spec.ts` › "fluxo de cadastro de loja" e
+`apps/api/test/domains.e2e-spec.ts` (domínio próprio e publicação).
 
 ## 2. Cadastro de produto
 

@@ -80,6 +80,23 @@ export interface Domain {
   status: DomainStatus;
   isPrimary: boolean;
   verificationToken: string | null;
+  failureReason?: string | null;
+  lastCheckedAt?: string | null;
+}
+
+/** Domínio com instruções de DNS (só domínios próprios têm `dns`). */
+export interface ManagedDomain extends Domain {
+  dns: {
+    txt: { name: string; value: string };
+    cname: { name: string; value: string };
+  } | null;
+}
+
+export interface Publication {
+  status: StorefrontStatus;
+  publishedAt: string | null;
+  ready: boolean;
+  items: { key: string; label: string; ok: boolean; required: boolean }[];
 }
 
 export interface Plan {
@@ -279,6 +296,51 @@ export class AdminApi {
     },
   ) {
     return this.send('PUT', `/tenants/${id}/storefront`, body);
+  }
+
+  // ─── Domínios e publicação ──────────────────────────────────────────────
+
+  domains(id: string) {
+    return this.get<ManagedDomain[]>(`/tenants/${id}/domains`);
+  }
+
+  addDomain(id: string, hostname: string) {
+    return this.send<ManagedDomain>('POST', `/tenants/${id}/domains`, {
+      hostname,
+    });
+  }
+
+  verifyDomain(id: string, domainId: string) {
+    return this.send<ManagedDomain>(
+      'POST',
+      `/tenants/${id}/domains/${domainId}/verify`,
+    );
+  }
+
+  setPrimaryDomain(id: string, domainId: string) {
+    return this.send<ManagedDomain[]>(
+      'POST',
+      `/tenants/${id}/domains/${domainId}/primary`,
+    );
+  }
+
+  removeDomain(id: string, domainId: string) {
+    return this.send('DELETE', `/tenants/${id}/domains/${domainId}`);
+  }
+
+  publication(id: string) {
+    return this.get<Publication>(`/tenants/${id}/publication`);
+  }
+
+  publish(id: string) {
+    return this.send<Publication>('POST', `/tenants/${id}/storefront/publish`);
+  }
+
+  unpublish(id: string) {
+    return this.send<Publication>(
+      'POST',
+      `/tenants/${id}/storefront/unpublish`,
+    );
   }
 
   updateTheme(id: string, body: ThemeInput) {

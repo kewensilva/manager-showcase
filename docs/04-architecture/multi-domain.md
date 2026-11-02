@@ -1,7 +1,8 @@
 # Multi-domínio: como uma requisição chega à loja certa
 
-Diretrizes na seção 8 do [`.CLAUDE.md`](../../.CLAUDE.md). A verificação de
-domínio próprio e o SSL entram na Fase 6.
+Diretrizes na seção 8 do [`.CLAUDE.md`](../../.CLAUDE.md). Gestão de
+domínios e publicação pelo Super Admin em
+[`master-admin.md`](../02-functional/master-admin.md).
 
 ## Fluxo
 
@@ -69,9 +70,64 @@ função na API e no `server.ts`.
 | HTML do SSR                     | `Vary: Host`                          | sem cache explícito (decidir com o CDN na Fase 7) |
 | Hidratação                      | cache de transferência do Angular     | respostas do SSR reaproveitadas no navegador      |
 
-Consequência: suspender ou despublicar uma loja pode levar até ~30 s para
-refletir na vitrine. Aceitável para o MVP; a Fase 6 pode invalidar o cache ao
-publicar/suspender.
+Consequência: suspender, despublicar ou remover um domínio pode levar até
+~30 s para refletir em cada instância do servidor da vitrine (a API em si
+responde na hora). Aceitável para o MVP. Uma invalidação ativa exigiria avisar
+todas as instâncias (ex.: Redis pub/sub) — fica para quando houver Redis.
+
+## Domínio próprio
+
+1. O Super Admin cadastra o domínio (ex.: `www.voltmotos.com.br`). Ele entra
+   como `PENDING` com um token aleatório.
+2. A loja cria no seu provedor de DNS:
+
+   | Tipo  | Nome                                    | Valor                                                         |
+   | ----- | --------------------------------------- | ------------------------------------------------------------- |
+   | TXT   | `_showcase-verify.www.voltmotos.com.br` | `showcase-verify=<token>`                                     |
+   | CNAME | `www.voltmotos.com.br`                  | `STOREFRONT_CNAME_TARGET` (ex.: `vitrines.plataforma.com.br`) |
+
+3. A API confere o TXT quando o Super Admin clica em "Verificar agora" e, de
+   forma automática, a cada 10 minutos (`DOMAIN_VERIFICATION_CRON`) durante
+   72 horas (`DOMAIN_VERIFICATION_WINDOW_HOURS`) após o cadastro.
+4. TXT correto → `ACTIVE` e pedido de SSL; ausente, diferente ou DNS
+   indisponível → `FAILED` com o motivo, e as tentativas continuam.
+5. Domínio ativo pode virar o **principal** (URL canônica, sitemap). Só um por
+   loja (índice parcial no banco). O principal não pode ser removido; o
+   subdomínio da plataforma não pode ser removido nem verificado.
+
+Regras: o hostname é normalizado (minúsculas, sem protocolo, caminho ou
+porta), precisa ter ao menos um ponto, não pode ser subdomínio da plataforma e
+é único entre todas as lojas.
+
+Toda ação é auditada (`domain.add`, `domain.verify.success`,
+`domain.verify.failure`, `domain.primary.update`, `domain.remove`); as do job
+ficam sem autor e só são registradas quando o status muda.
+
+## SSL
+
+A integração concreta ainda **não foi escolhida** (Caddy on-demand ou
+Cloudflare for SaaS). O código já está preparado:
+
+- `SslProvisioner` (`apps/api/src/modules/domains/ssl-provisioner.ts`):
+  `provision(hostname)` é chamado quando um domínio próprio fica ativo e
+  `release(hostname)` quando é removido. A implementação atual
+  (`NoopSslProvisioner`) só registra no log. Para Cloudflare for SaaS, basta
+  outra implementação que crie/remova o _custom hostname_.
+- `GET /api/internal/domains/allowed?domain=…`: 200 se o domínio é de uma
+  vitrine publicada de loja ativa, 404 caso contrário. É o formato esperado
+  pelo `on_demand_tls { ask … }` do Caddy, que então dispensa o `provision`.
+
+Subdomínios da plataforma usam um certificado curinga
+(`*.PLATFORM_BASE_DOMAIN`), emitido na infraestrutura.
+
+## Publicação
+
+A vitrine só é servida quando o Super Admin a publica. O checklist
+(`GET /admin/tenants/:id/publication`) tem itens obrigatórios — loja ativa,
+template escolhido, domínio principal ativo, algum contato (WhatsApp,
+telefone ou e-mail) — e recomendados — ao menos um veículo ativo, logotipo.
+Publicar com obrigatório faltando é recusado com a lista do que falta.
+Despublicar tira a vitrine do ar em todos os domínios.
 
 ## Desenvolvimento local
 
@@ -95,3 +151,6 @@ canônicas usam `STOREFRONT_ORIGIN_SCHEME`/`STOREFRONT_ORIGIN_PORT`
 | API        | `TRUST_PROXY`                                         | De quem a API aceita `X-Forwarded-For`                   |
 | API        | `STOREFRONT_ORIGIN_SCHEME` / `STOREFRONT_ORIGIN_PORT` | URL canônica das vitrines                                |
 | API        | `PLATFORM_BASE_DOMAIN`                                | Sufixo dos subdomínios de loja                           |
+| API        | `STOREFRONT_CNAME_TARGET`                             | Destino do CNAME de domínios próprios                    |
+| API        | `DOMAIN_VERIFICATION_CRON`                            | Frequência da reverificação automática                   |
+| API        | `DOMAIN_VERIFICATION_WINDOW_HOURS`                    | Por quanto tempo um domínio pendente é reverificado      |

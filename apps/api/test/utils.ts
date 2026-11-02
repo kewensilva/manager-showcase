@@ -6,7 +6,20 @@ import { AppModule } from '../src/app/app.module';
 import { configureApp } from '../src/app/configure-app';
 import { PrismaService } from '../src/database/prisma.service';
 import type { SessionView } from '../src/modules/auth/auth.service';
+import { DnsResolver } from '../src/modules/domains/dns-resolver';
 import { MailMessage, MailService } from '../src/modules/mail/mail.service';
+
+/** DNS em memória: o teste define os registros TXT de cada nome. */
+export class FakeDnsResolver extends DnsResolver {
+  readonly records = new Map<string, string[]>();
+  failing = false;
+
+  async txt(name: string): Promise<string[]> {
+    if (this.failing)
+      throw Object.assign(new Error('timeout'), { code: 'ETIMEOUT' });
+    return this.records.get(name) ?? [];
+  }
+}
 
 /** Substitui o SMTP nos testes: guarda as mensagens em memória. */
 export class FakeMailService {
@@ -41,12 +54,15 @@ export const USERS = {
 
 export async function createApp(
   mail: FakeMailService = new FakeMailService(),
+  dns: FakeDnsResolver = new FakeDnsResolver(),
 ): Promise<INestApplication<App>> {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
   })
     .overrideProvider(MailService)
     .useValue(mail)
+    .overrideProvider(DnsResolver)
+    .useValue(dns)
     .compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>({
     logger: false,

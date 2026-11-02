@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { ClsModule, ClsService } from 'nestjs-cls';
@@ -11,6 +12,7 @@ import { DatabaseModule } from '../database/database.module';
 import { AdminModule } from '../modules/admin/admin.module';
 import { AuditModule } from '../modules/audit/audit.module';
 import { AuthModule } from '../modules/auth/auth.module';
+import { DomainsModule } from '../modules/domains/domains.module';
 import { HealthModule } from '../modules/health/health.module';
 import { InvitesModule } from '../modules/invites/invites.module';
 import { MailModule } from '../modules/mail/mail.module';
@@ -61,6 +63,7 @@ import { StoreModule } from '../modules/store/store.module';
         skipIf: () => config.get('NODE_ENV', { infer: true }) === 'test',
       }),
     }),
+    ScheduleModule.forRoot(),
     DatabaseModule,
     AuditModule,
     MailModule,
@@ -70,6 +73,7 @@ import { StoreModule } from '../modules/store/store.module';
     InvitesModule,
     StoreModule,
     AdminModule,
+    DomainsModule,
     PublicModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

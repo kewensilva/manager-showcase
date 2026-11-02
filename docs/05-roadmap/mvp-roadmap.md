@@ -10,7 +10,7 @@
 | 3 — Master Admin                           | Concluída |
 | 4 — Motor de vitrines (Storefront SSR)     | Concluída |
 | 5 — Store Admin                            | Concluída |
-| 6 — Domínios e publicação                  | Pendente  |
+| 6 — Domínios e publicação                  | Concluída |
 | 7 — Qualidade e prontidão para produção    | Pendente  |
 
 ## Contexto
@@ -142,9 +142,13 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
   na mesma infra — e2e tentando acesso cruzado em toda rota autenticada e pública retorna 403/404.
 - `nx run-many -t lint test build` e e2e verdes no CI.
 
+## Pendente da Fase 6
+
+- Escolher e integrar o emissor de SSL (Caddy on-demand ou Cloudflare for
+  SaaS) atrás da interface `SslProvisioner`.
+
 ## Próximo passo
 
-Iniciar a Fase 6: domínios próprios (token TXT, verificação DNS agendada,
-domínio principal), SSL (Caddy on-demand ou Cloudflare for SaaS), checklist e
-publicação/despublicação da vitrine pelo Master Admin, com invalidação do
-cache de resolução da vitrine.
+Iniciar a Fase 7: Playwright nos três fluxos, headers de segurança, LGPD
+(retenção e exclusão de leads), imagens otimizadas, backups, logs e métricas,
+Dockerfiles de produção e pipeline de deploy.

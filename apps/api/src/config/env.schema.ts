@@ -41,6 +41,16 @@ export const envSchema = z.object({
   // Como montar a URL canônica das vitrines: <esquema>://<domínio principal>[:porta].
   STOREFRONT_ORIGIN_SCHEME: z.enum(['http', 'https']).default('https'),
   STOREFRONT_ORIGIN_PORT: z.coerce.number().int().positive().optional(),
+  // Destino do CNAME que lojas configuram para domínio próprio.
+  STOREFRONT_CNAME_TARGET: z.string().min(1).optional(),
+  // Reverificação automática de domínios pendentes (cron); desligada em testes.
+  DOMAIN_VERIFICATION_CRON: z.string().default('*/10 * * * *'),
+  // Por quantas horas um domínio pendente continua sendo reverificado.
+  DOMAIN_VERIFICATION_WINDOW_HOURS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(72),
   CORS_ORIGINS: z
     .string()
     .default('')

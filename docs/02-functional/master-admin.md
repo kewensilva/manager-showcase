@@ -32,8 +32,13 @@ pode ser abandonado e retomado pela página da loja.
 5. **Convite do proprietário** — e-mail com link para o painel do lojista
    (`STORE_ADMIN_URL/convite#token=…`). Pode ser pulado.
 
-A validação de domínio próprio e a publicação da vitrine (passos 5 e 7–8 da
-seção 13) entram na Fase 6. Na Fase 3 a loja já pode ser ativada.
+Depois do wizard, na página da loja (aba "Visão geral"):
+
+6. **Domínio próprio** (opcional) — cadastrar, configurar TXT e CNAME no
+   provedor de DNS da loja, verificar e, se quiser, torná-lo principal.
+7. **Validar** — o painel "Publicação da vitrine" mostra o checklist.
+8. **Publicar** — liberado quando os itens obrigatórios estão ok. Detalhes em
+   [`multi-domain.md`](../04-architecture/multi-domain.md).
 
 ## Regras
 

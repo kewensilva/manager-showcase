@@ -115,6 +115,13 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   'product.image.reorder': 'Fotos de produto reordenadas',
   'product.image.remove': 'Foto de produto removida',
   'membership.role.update': 'Papel de membro alterado',
+  'domain.add': 'Domínio cadastrado',
+  'domain.verify.success': 'Domínio verificado',
+  'domain.verify.failure': 'Verificação de domínio falhou',
+  'domain.primary.update': 'Domínio principal alterado',
+  'domain.remove': 'Domínio removido',
+  'storefront.publish': 'Vitrine publicada',
+  'storefront.unpublish': 'Vitrine despublicada',
   'lead.status.update': 'Status de lead alterado',
 };
 
