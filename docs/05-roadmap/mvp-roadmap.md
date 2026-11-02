@@ -5,7 +5,7 @@
 | Fase                                       | Status    |
 | ------------------------------------------ | --------- |
 | 0 — Fundação                               | Concluída |
-| 1 — Modelagem do banco                     | Pendente  |
+| 1 — Modelagem do banco                     | Concluída |
 | 2 — Autenticação, autorização e isolamento | Pendente  |
 | 3 — Master Admin                           | Pendente  |
 | 4 — Motor de vitrines (Storefront SSR)     | Pendente  |
@@ -144,5 +144,5 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
 
 ## Próximo passo
 
-Iniciar a Fase 1: modelagem completa em `prisma/schema.prisma`,
-seed com as duas lojas de demonstração e `docs/04-architecture/database-model.md`.
+Iniciar a Fase 2: autenticação JWT, memberships, convites, contexto de tenant,
+escopo automático no Prisma e os primeiros testes e2e de isolamento.
