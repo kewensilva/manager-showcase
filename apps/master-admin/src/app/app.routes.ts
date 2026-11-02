@@ -6,7 +6,6 @@ import {
   guestGuard,
   sessionGuard,
 } from '@manager-showcase/admin/auth';
-import { Shell } from './layout/shell';
 
 export const appRoutes: Route[] = [
   {
@@ -27,7 +26,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: '',
-    component: Shell,
+    loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     canActivate: [sessionGuard('platform')],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },

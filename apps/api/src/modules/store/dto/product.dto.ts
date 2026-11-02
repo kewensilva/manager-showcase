@@ -1,0 +1,291 @@
+import { Transform, Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayUnique,
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
+import {
+  ProductCategory,
+  ProductCondition,
+  ProductStatus,
+} from '../../../generated/prisma/enums';
+import { IMAGE_CONTENT_TYPES } from '../../storage/storage.service';
+import { PaginationQueryDto } from '../../admin/dto/pagination.dto';
+
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+const trimOrNull = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() || null : value;
+
+export class ListStoreProductsQueryDto extends PaginationQueryDto {
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(80)
+  search?: string;
+
+  @IsOptional()
+  @IsEnum(ProductStatus)
+  status?: ProductStatus;
+
+  @IsOptional()
+  @IsEnum(ProductCategory)
+  category?: ProductCategory;
+}
+
+export class SpecExtraDto {
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  label!: string;
+
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  value!: string;
+}
+
+/** Especificações técnicas. `null` limpa o campo. */
+export class SpecificationDto {
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(9999)
+  batteryKwh?: number | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(0)
+  @Max(10000)
+  rangeKm?: number | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(0)
+  @Max(1000)
+  topSpeedKmh?: number | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  motorPowerW?: number | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(999)
+  chargingTimeHours?: number | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(99999)
+  weightKg?: number | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => SpecExtraDto)
+  extra?: SpecExtraDto[];
+}
+
+export class CreateProductDto {
+  @Transform(trim)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name!: string;
+
+  /** Parte final da URL na vitrine. Padrão: gerado a partir do nome. */
+  @IsOptional()
+  @Matches(/^[a-z0-9]+(-[a-z0-9]+)*$/, {
+    message: 'slug deve ter letras minúsculas, números e hífens',
+  })
+  @MaxLength(120)
+  slug?: string;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(60)
+  brand?: string | null;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(60)
+  model?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(1900)
+  @Max(2100)
+  year?: number | null;
+
+  @IsEnum(ProductCategory)
+  category!: ProductCategory;
+
+  @IsOptional()
+  @IsEnum(ProductCondition)
+  condition?: ProductCondition;
+
+  /** Em reais; `null` = preço sob consulta. */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(9_999_999)
+  price?: number | null;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(5000)
+  description?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  featured?: boolean;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SpecificationDto)
+  specification?: SpecificationDto;
+}
+
+export class UpdateProductDto {
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name?: string;
+
+  @IsOptional()
+  @Matches(/^[a-z0-9]+(-[a-z0-9]+)*$/, {
+    message: 'slug deve ter letras minúsculas, números e hífens',
+  })
+  @MaxLength(120)
+  slug?: string;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(60)
+  brand?: string | null;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(60)
+  model?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(1900)
+  @Max(2100)
+  year?: number | null;
+
+  @IsOptional()
+  @IsEnum(ProductCategory)
+  category?: ProductCategory;
+
+  @IsOptional()
+  @IsEnum(ProductCondition)
+  condition?: ProductCondition;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(9_999_999)
+  price?: number | null;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(5000)
+  description?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  featured?: boolean;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SpecificationDto)
+  specification?: SpecificationDto;
+}
+
+export class UpdateProductStatusDto {
+  @IsEnum(ProductStatus)
+  status!: ProductStatus;
+}
+
+export class ProductImageUploadDto {
+  @IsIn(Object.keys(IMAGE_CONTENT_TYPES).filter((t) => t !== 'image/x-icon'))
+  contentType!: string;
+}
+
+export class AddProductImageDto {
+  @IsString()
+  @MaxLength(300)
+  storageKey!: string;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(200)
+  altText?: string | null;
+}
+
+export class UpdateProductImageDto {
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(200)
+  altText!: string | null;
+}
+
+export class ReorderImagesDto {
+  /** Todos os ids das imagens do produto, na nova ordem (o primeiro é a capa). */
+  @IsArray()
+  @ArrayUnique()
+  @ArrayMaxSize(50)
+  @IsUUID('all', { each: true })
+  imageIds!: string[];
+}

@@ -15,10 +15,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { Router, RouterLink } from '@angular/router';
+import type { MembershipRole } from '@manager-showcase/shared/contracts';
 import { AdminApi, Theme } from '../../core/admin-api';
-import { InviteForm } from '../../shared/invite-form';
-import { Notify } from '../../shared/notify';
-import { SettingsForm } from '../../shared/settings-form';
+import {
+  InviteForm,
+  Notify,
+  SettingsForm,
+  StoreSettings,
+} from '@manager-showcase/admin/ui';
 import { TemplateForm } from '../../shared/template-form';
 import { ThemeForm } from '../../shared/theme-form';
 
@@ -124,8 +128,8 @@ import { ThemeForm } from '../../shared/theme-form';
                 <p class="domain muted">
                   Endereço da vitrine: <strong>{{ hostname() }}</strong>
                 </p>
-                <ma-settings-form
-                  [tenantId]="id"
+                <ui-settings-form
+                  [save]="saveSettings"
                   submitLabel="Salvar e continuar"
                   (saved)="next('settings')"
                 />
@@ -165,7 +169,7 @@ import { ThemeForm } from '../../shared/theme-form';
                   O proprietário recebe um e-mail para definir a senha e acessar
                   o painel da loja.
                 </p>
-                <ma-invite-form [tenantId]="id" (invited)="finish()" />
+                <ui-invite-form [send]="sendInvite" (invited)="finish()" />
                 <div class="actions skip">
                   <button mat-button type="button" (click)="finish()">
                     Pular e ir para a loja
@@ -205,6 +209,17 @@ export class TenantCreatePage {
     legalName: [''],
     document: [''],
   });
+
+  protected readonly saveSettings = (body: Partial<StoreSettings>) =>
+    this.api.updateSettings(this.requireTenant(), body);
+  protected readonly sendInvite = (email: string, role: MembershipRole) =>
+    this.api.inviteMember(this.requireTenant(), email, role);
+
+  private requireTenant(): string {
+    const id = this.tenantId();
+    if (!id) throw new Error('Loja ainda não criada');
+    return id;
+  }
 
   protected suggestSlug(): void {
     if (this.slugTouched) return;

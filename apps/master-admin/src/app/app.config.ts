@@ -11,7 +11,7 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { authInterceptor } from '@manager-showcase/admin/auth';
 import { appRoutes } from './app.routes';
-import { PaginatorIntlPt } from './shared/paginator-intl';
+import { PaginatorIntlPt } from '@manager-showcase/admin/ui';
 
 registerLocaleData(localePt);
 

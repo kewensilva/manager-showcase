@@ -16,8 +16,7 @@ import { RouterLink } from '@angular/router';
 import { errorMessage } from '@manager-showcase/admin/auth';
 import { TenantStatus } from '@manager-showcase/shared/contracts';
 import { AdminApi } from '../../core/admin-api';
-import { STATUS_LABELS } from '../../shared/labels';
-import { StatusBadge } from '../../shared/status-badge';
+import { STATUS_LABELS, StatusBadge } from '@manager-showcase/admin/ui';
 
 @Component({
   selector: 'ma-tenants-page',
@@ -101,13 +100,13 @@ import { StatusBadge } from '../../shared/status-badge';
             <ng-container matColumnDef="status">
               <th mat-header-cell *matHeaderCellDef>Status</th>
               <td mat-cell *matCellDef="let t">
-                <ma-status kind="tenant" [value]="t.status" />
+                <ui-status kind="tenant" [value]="t.status" />
               </td>
             </ng-container>
             <ng-container matColumnDef="storefront">
               <th mat-header-cell *matHeaderCellDef>Vitrine</th>
               <td mat-cell *matCellDef="let t">
-                <ma-status kind="storefront" [value]="t.storefrontStatus" />
+                <ui-status kind="storefront" [value]="t.storefrontStatus" />
               </td>
             </ng-container>
             <ng-container matColumnDef="template">

@@ -46,16 +46,22 @@ describe('Isolamento entre lojas (e2e)', () => {
   describe('produtos', () => {
     it('lista só produtos da própria loja', async () => {
       const res = await asVolt(http.get('/api/store/products')).expect(200);
-      expect(res.body).toHaveLength(3);
-      for (const product of res.body) expect(product.tenantId).toBe(voltId);
+      const expected = await prisma(app).product.count({
+        where: { tenantId: voltId, status: { not: ProductStatus.ARCHIVED } },
+      });
+      expect(res.body.total).toBe(expected);
+      expect(res.body.items.length).toBeGreaterThan(0);
+      for (const product of res.body.items)
+        expect(product.tenantId).toBe(voltId);
     });
 
     it('filtro por status continua restrito à loja', async () => {
       const res = await asVolt(
         http.get('/api/store/products').query({ status: ProductStatus.ACTIVE }),
       ).expect(200);
-      expect(res.body.length).toBeGreaterThan(0);
-      for (const product of res.body) expect(product.tenantId).toBe(voltId);
+      expect(res.body.items.length).toBeGreaterThan(0);
+      for (const product of res.body.items)
+        expect(product.tenantId).toBe(voltId);
     });
 
     it('não lê produto de outra loja pelo id', async () => {
@@ -93,6 +99,13 @@ describe('Isolamento entre lojas (e2e)', () => {
       });
       expect(log).toMatchObject({ tenantId: voltId });
       expect(log?.actorUserId).toEqual(expect.any(String));
+
+      // Restaura o rascunho do seed para não afetar outros testes.
+      await asVolt(
+        http
+          .patch(`/api/store/products/${own.id}/status`)
+          .send({ status: ProductStatus.DRAFT }),
+      ).expect(200);
     });
   });
 
@@ -102,9 +115,9 @@ describe('Isolamento entre lojas (e2e)', () => {
       const expected = await prisma(app).lead.count({
         where: { tenantId: voltId },
       });
-      expect(res.body).toHaveLength(expected);
+      expect(res.body.total).toBe(expected);
       expect(expected).toBeGreaterThan(0);
-      for (const lead of res.body) expect(lead.tenantId).toBe(voltId);
+      for (const lead of res.body.items) expect(lead.tenantId).toBe(voltId);
     });
 
     it('não altera lead de outra loja', async () => {
@@ -139,7 +152,8 @@ describe('Isolamento entre lojas (e2e)', () => {
       const res = await asVolt(
         http.get('/api/store/products').set('X-Tenant-Id', ecoId),
       ).expect(200);
-      for (const product of res.body) expect(product.tenantId).toBe(voltId);
+      for (const product of res.body.items)
+        expect(product.tenantId).toBe(voltId);
     });
 
     it('usuário de duas lojas troca a loja ativa e passa a ver só a nova', async () => {
@@ -167,7 +181,7 @@ describe('Isolamento entre lojas (e2e)', () => {
           .get('/api/store/products')
           .set('Authorization', `Bearer ${switched.body.accessToken}`)
           .expect(200);
-        for (const product of products.body) {
+        for (const product of products.body.items) {
           expect(product.tenantId).toBe(ecoId);
         }
 
@@ -208,7 +222,9 @@ describe('Isolamento entre lojas (e2e)', () => {
       const products = await db.runInTenant(ecoId, () =>
         db.client.product.findMany(),
       );
-      expect(products).toHaveLength(3);
+      expect(products).toHaveLength(
+        await prisma(app).product.count({ where: { tenantId: ecoId } }),
+      );
       for (const product of products) expect(product.tenantId).toBe(ecoId);
     });
   });

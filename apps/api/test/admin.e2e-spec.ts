@@ -216,7 +216,7 @@ describe('Master Admin (e2e)', () => {
         .get('/api/store/products')
         .set('Authorization', `Bearer ${owner.token}`)
         .expect(200);
-      expect(products.body).toEqual([]);
+      expect(products.body.items).toEqual([]);
     });
 
     it('ativa, suspende e reativa respeitando as transições', async () => {
@@ -239,19 +239,24 @@ describe('Master Admin (e2e)', () => {
         orderBy: { id: 'asc' },
       });
       const templates = await asAdmin(http.get('/api/admin/templates'));
-      const modern = templates.body.find(
-        (t: { key: string }) => t.key === 'modern',
-      ).versions[0].id;
-      await asAdmin(
-        http
-          .put(`/api/admin/tenants/${voltId}/storefront`)
-          .send({ templateVersionId: modern }),
-      ).expect(200);
+      const versionOf = (key: string) =>
+        templates.body.find((t: { key: string }) => t.key === key).versions[0]
+          .id;
+      const setTemplate = (key: string) =>
+        asAdmin(
+          http
+            .put(`/api/admin/tenants/${voltId}/storefront`)
+            .send({ templateVersionId: versionOf(key) }),
+        ).expect(200);
+
+      await setTemplate('modern');
       const after = await prisma(app).product.findMany({
         where: { tenantId: voltId },
         orderBy: { id: 'asc' },
       });
       expect(after).toEqual(before);
+      // Restaura o template do seed para não afetar outros testes.
+      await setTemplate('classic');
     });
 
     it('audita as ações com ator e loja', async () => {

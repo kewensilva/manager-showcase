@@ -6,6 +6,7 @@ SaaS multi-tenant de vitrines para lojas de motos e scooters elétricas.
 - Arquitetura técnica: [`docs/04-architecture/system-overview.md`](docs/04-architecture/system-overview.md)
 - Modelo de dados: [`docs/04-architecture/database-model.md`](docs/04-architecture/database-model.md)
 - Master Admin: [`docs/02-functional/master-admin.md`](docs/02-functional/master-admin.md)
+- Painel do lojista: [`docs/02-functional/store-admin.md`](docs/02-functional/store-admin.md) · fluxos: [`docs/02-functional/user-flows.md`](docs/02-functional/user-flows.md)
 - Vitrine e multi-domínio: [`docs/02-functional/storefront.md`](docs/02-functional/storefront.md), [`docs/04-architecture/multi-domain.md`](docs/04-architecture/multi-domain.md)
 - Segurança e permissões: [`docs/04-architecture/security.md`](docs/04-architecture/security.md), [`docs/02-functional/user-permissions.md`](docs/02-functional/user-permissions.md)
 - Roadmap: [`docs/05-roadmap/mvp-roadmap.md`](docs/05-roadmap/mvp-roadmap.md)

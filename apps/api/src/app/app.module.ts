@@ -13,11 +13,10 @@ import { AuditModule } from '../modules/audit/audit.module';
 import { AuthModule } from '../modules/auth/auth.module';
 import { HealthModule } from '../modules/health/health.module';
 import { InvitesModule } from '../modules/invites/invites.module';
-import { LeadsModule } from '../modules/leads/leads.module';
 import { MailModule } from '../modules/mail/mail.module';
-import { ProductsModule } from '../modules/products/products.module';
 import { PublicModule } from '../modules/public/public.module';
 import { StorageModule } from '../modules/storage/storage.module';
+import { StoreModule } from '../modules/store/store.module';
 
 @Module({
   imports: [
@@ -69,8 +68,7 @@ import { StorageModule } from '../modules/storage/storage.module';
     HealthModule,
     AuthModule,
     InvitesModule,
-    ProductsModule,
-    LeadsModule,
+    StoreModule,
     AdminModule,
     PublicModule,
   ],

@@ -17,13 +17,20 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '@manager-showcase/admin/auth';
-import type { TenantStatus } from '@manager-showcase/shared/contracts';
+import type {
+  MembershipRole,
+  TenantStatus,
+} from '@manager-showcase/shared/contracts';
 import { AdminApi } from '../../core/admin-api';
-import { InviteForm } from '../../shared/invite-form';
-import { ROLE_LABELS, auditLabel } from '../../shared/labels';
-import { Notify } from '../../shared/notify';
-import { SettingsForm } from '../../shared/settings-form';
-import { StatusBadge } from '../../shared/status-badge';
+import {
+  InviteForm,
+  Notify,
+  ROLE_LABELS,
+  SettingsForm,
+  StatusBadge,
+  StoreSettings,
+  auditLabel,
+} from '@manager-showcase/admin/ui';
 import { TemplateForm } from '../../shared/template-form';
 import { ThemeForm } from '../../shared/theme-form';
 
@@ -136,8 +143,8 @@ const STATUS_ACTIONS: Record<
         <header class="page-header">
           <div class="title">
             <h1>{{ t.name }}</h1>
-            <ma-status kind="tenant" [value]="t.status" />
-            <ma-status kind="storefront" [value]="t.storefront?.status" />
+            <ui-status kind="tenant" [value]="t.status" />
+            <ui-status kind="storefront" [value]="t.storefront?.status" />
           </div>
           <div class="actions">
             @for (action of actions(); track action.to) {
@@ -240,7 +247,7 @@ const STATUS_ACTIONS: Record<
                         }}{{ d.isPrimary ? ' · principal' : '' }}</span
                       >
                     </span>
-                    <ma-status kind="domain" [value]="d.status" />
+                    <ui-status kind="domain" [value]="d.status" />
                   </div>
                 }
                 <p class="muted">
@@ -277,8 +284,8 @@ const STATUS_ACTIONS: Record<
           <mat-tab label="Comercial">
             <div class="tab">
               <div class="panel">
-                <ma-settings-form
-                  [tenantId]="t.id"
+                <ui-settings-form
+                  [save]="saveSettings"
                   [settings]="t.settings"
                   (saved)="tenant.reload()"
                 />
@@ -299,7 +306,7 @@ const STATUS_ACTIONS: Record<
                     </dd>
                     <dt>Status</dt>
                     <dd>
-                      <ma-status kind="subscription" [value]="s.status" />
+                      <ui-status kind="subscription" [value]="s.status" />
                     </dd>
                     <dt>Início</dt>
                     <dd>{{ s.startsAt | date: 'dd/MM/yyyy' }}</dd>
@@ -356,8 +363,8 @@ const STATUS_ACTIONS: Record<
             <div class="tab">
               <div class="panel">
                 <h2>Convidar</h2>
-                <ma-invite-form
-                  [tenantId]="t.id"
+                <ui-invite-form
+                  [send]="sendInvite"
                   (invited)="members.reload()"
                 />
               </div>
@@ -494,6 +501,11 @@ export class TenantDetailPage {
       };
     });
   }
+
+  protected readonly saveSettings = (body: Partial<StoreSettings>) =>
+    this.api.updateSettings(this.id(), body);
+  protected readonly sendInvite = (email: string, role: MembershipRole) =>
+    this.api.inviteMember(this.id(), email, role);
 
   protected message(error: unknown): string {
     return errorMessage(error);

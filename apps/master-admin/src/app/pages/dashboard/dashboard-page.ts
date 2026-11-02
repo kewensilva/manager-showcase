@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '@manager-showcase/admin/auth';
 import { AdminApi } from '../../core/admin-api';
-import { auditLabel } from '../../shared/labels';
+import { auditLabel } from '@manager-showcase/admin/ui';
 
 @Component({
   selector: 'ma-dashboard-page',

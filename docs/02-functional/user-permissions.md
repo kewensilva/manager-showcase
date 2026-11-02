@@ -49,23 +49,19 @@ loja.
 - Loja `SUSPENDED` ou `PENDING` mantém o painel acessível; a vitrine pública
   de loja suspensa sai do ar (Fase 4).
 
-## Rotas já disponíveis (Fase 2)
+## Rotas
 
-| Método e rota                          | Acesso                          |
-| -------------------------------------- | ------------------------------- |
-| `POST /api/auth/login`                 | Público                         |
-| `POST /api/auth/refresh`               | Público (cookie)                |
-| `POST /api/auth/logout`                | Público (cookie)                |
-| `POST /api/auth/switch-tenant`         | Autenticado + cookie            |
-| `GET /api/auth/me`                     | Autenticado                     |
-| `POST /api/auth/invites/preview`       | Público (token no corpo)        |
-| `POST /api/auth/invites/accept`        | Público (token no corpo)        |
-| `GET /api/store/products`              | Membro da loja ativa            |
-| `GET /api/store/products/:id`          | Membro da loja ativa            |
-| `PATCH /api/store/products/:id/status` | Membro da loja ativa (auditado) |
-| `GET /api/store/leads`                 | Membro da loja ativa            |
-| `PATCH /api/store/leads/:id/status`    | Membro da loja ativa (auditado) |
-| `GET /api/health`                      | Público                         |
+As rotas de cada painel estão documentadas em
+[`master-admin.md`](master-admin.md) (`/admin/*`),
+[`store-admin.md`](store-admin.md) (`/store/*`) e
+[`storefront.md`](storefront.md) (`/public/*`). Autenticação (`/auth/*`):
 
-A criação de convites existe como serviço (`InvitesService.create`) e ganha
-rotas na Fase 3 (Super Admin) e na Fase 5 (Store Admin).
+| Método e rota                    | Acesso                   |
+| -------------------------------- | ------------------------ |
+| `POST /api/auth/login`           | Público                  |
+| `POST /api/auth/refresh`         | Público (cookie)         |
+| `POST /api/auth/logout`          | Público (cookie)         |
+| `POST /api/auth/switch-tenant`   | Autenticado + cookie     |
+| `GET /api/auth/me`               | Autenticado              |
+| `POST /api/auth/invites/preview` | Público (token no corpo) |
+| `POST /api/auth/invites/accept`  | Público (token no corpo) |

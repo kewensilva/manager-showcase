@@ -15,9 +15,7 @@ import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { AuthStore, errorMessage } from '@manager-showcase/admin/auth';
 import { AdminApi, UserWithMemberships } from '../../core/admin-api';
-import { ROLE_LABELS } from '../../shared/labels';
-import { Notify } from '../../shared/notify';
-import { StatusBadge } from '../../shared/status-badge';
+import { Notify, ROLE_LABELS, StatusBadge } from '@manager-showcase/admin/ui';
 
 @Component({
   selector: 'ma-users-page',
@@ -121,7 +119,7 @@ import { StatusBadge } from '../../shared/status-badge';
             <ng-container matColumnDef="status">
               <th mat-header-cell *matHeaderCellDef>Status</th>
               <td mat-cell *matCellDef="let u">
-                <ma-status kind="user" [value]="u.status" />
+                <ui-status kind="user" [value]="u.status" />
               </td>
             </ng-container>
             <ng-container matColumnDef="lastLogin">

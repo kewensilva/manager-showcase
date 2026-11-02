@@ -14,7 +14,7 @@ import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '@manager-showcase/admin/auth';
 import { AdminApi } from '../../core/admin-api';
-import { AUDIT_ACTIONS, auditLabel } from '../../shared/labels';
+import { AUDIT_ACTIONS, auditLabel } from '@manager-showcase/admin/ui';
 
 @Component({
   selector: 'ma-audit-page',

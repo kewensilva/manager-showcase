@@ -16,7 +16,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { AdminApi, Theme } from '../core/admin-api';
-import { Notify } from './notify';
+import { Notify } from '@manager-showcase/admin/ui';
 
 type AssetKind = 'logo' | 'banner' | 'favicon';
 

@@ -9,7 +9,7 @@
 | 2 — Autenticação, autorização e isolamento | Concluída |
 | 3 — Master Admin                           | Concluída |
 | 4 — Motor de vitrines (Storefront SSR)     | Concluída |
-| 5 — Store Admin                            | Pendente  |
+| 5 — Store Admin                            | Concluída |
 | 6 — Domínios e publicação                  | Pendente  |
 | 7 — Qualidade e prontidão para produção    | Pendente  |
 
@@ -144,6 +144,7 @@ a 4 depende de templates/tema da 3; a 6 depende da 4. A 7 é contínua, mas fech
 
 ## Próximo passo
 
-Iniciar a Fase 5: painel do lojista (`store-admin`) com CRUD de produtos,
-upload e ordenação de imagens, especificações, gestão de leads,
-configurações comerciais e equipe da loja.
+Iniciar a Fase 6: domínios próprios (token TXT, verificação DNS agendada,
+domínio principal), SSL (Caddy on-demand ou Cloudflare for SaaS), checklist e
+publicação/despublicação da vitrine pelo Master Admin, com invalidação do
+cache de resolução da vitrine.

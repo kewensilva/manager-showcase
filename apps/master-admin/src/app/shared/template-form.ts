@@ -14,7 +14,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { AdminApi, Template } from '../core/admin-api';
-import { Notify } from './notify';
+import { Notify } from '@manager-showcase/admin/ui';
 
 /** Escolha do template (versão ativa mais recente) e SEO da vitrine. */
 @Component({
