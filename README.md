@@ -35,6 +35,20 @@ pnpm dev               # api, master-admin, store-admin e storefront
 | Store Admin  | http://localhost:4300                                                 |
 | Vitrines     | http://volt-motos.localhost:4000 · http://eco-scooters.localhost:4000 |
 
+### Sem Docker (demonstrações)
+
+Com o Postgres embutido do Prisma (`pnpm prisma dev --name dev --detach`) e,
+no `.env`:
+
+- `STORAGE_DRIVER=local`: logos e fotos são gravados em `tmp/storage` e
+  servidos pela própria API (`/api/dev-storage/...`), com o mesmo fluxo de
+  upload pré-assinado do S3;
+- `MAIL_OUTBOX_DIR=<pasta>`: os e-mails (convites) viram arquivos JSON nessa
+  pasta em vez de ir para o Mailpit.
+
+Os dois modos são recusados com `NODE_ENV=production`. Roteiro de
+apresentação: [docs/06-demo/roteiro-apresentacao.md](docs/06-demo/roteiro-apresentacao.md).
+
 ## Comandos úteis
 
 ```bash

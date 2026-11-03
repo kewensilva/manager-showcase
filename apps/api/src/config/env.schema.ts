@@ -31,6 +31,12 @@ export const envSchema = z.object({
   INTERNAL_API_SECRET: optional(z.string().min(32)),
   // Requisições por minuto por IP (geral); rotas de login usam limite próprio.
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
+  // "local": grava imagens em disco pela própria API (dev/demonstração sem
+  // Docker). Recusado em produção.
+  STORAGE_DRIVER: z.enum(['s3', 'local']).default('s3'),
+  LOCAL_STORAGE_DIR: z.string().min(1).default('tmp/storage'),
+  // URL pública dos arquivos no modo local. Padrão: http://localhost:<API_PORT>/api/dev-storage
+  LOCAL_STORAGE_PUBLIC_URL: optional(z.url()),
   S3_ENDPOINT: z.url(),
   S3_REGION: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),
@@ -102,6 +108,12 @@ export function validateEnv(config: Record<string, unknown>): Env {
   }
   if (result.data.NODE_ENV === 'production' && result.data.MAIL_OUTBOX_DIR) {
     throw new Error('MAIL_OUTBOX_DIR não pode ser usado em produção');
+  }
+  if (
+    result.data.NODE_ENV === 'production' &&
+    result.data.STORAGE_DRIVER === 'local'
+  ) {
+    throw new Error('STORAGE_DRIVER=local não pode ser usado em produção');
   }
   return result.data;
 }

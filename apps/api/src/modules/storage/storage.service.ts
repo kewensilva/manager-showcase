@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { unlink } from 'node:fs/promises';
 import {
   DeleteObjectCommand,
   PutObjectCommand,
@@ -8,6 +9,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.schema';
+import { LocalStorage } from './local-storage';
 
 export const IMAGE_CONTENT_TYPES = {
   'image/png': 'png',
@@ -41,6 +43,8 @@ export class StorageService {
   private readonly client: S3Client;
   private readonly bucket: string;
   private readonly publicUrl: string;
+  /** Presente só com STORAGE_DRIVER=local. */
+  readonly local: LocalStorage | null;
 
   constructor(config: ConfigService<Env, true>) {
     this.client = new S3Client({
@@ -53,7 +57,22 @@ export class StorageService {
       },
     });
     this.bucket = config.get('S3_BUCKET', { infer: true });
-    this.publicUrl = config.get('S3_PUBLIC_URL', { infer: true });
+
+    if (config.get('STORAGE_DRIVER', { infer: true }) === 'local') {
+      this.local = new LocalStorage(
+        config.get('LOCAL_STORAGE_DIR', { infer: true }),
+        config.get('JWT_ACCESS_SECRET', { infer: true }),
+      );
+      this.publicUrl =
+        config.get('LOCAL_STORAGE_PUBLIC_URL', { infer: true }) ??
+        `http://localhost:${config.get('API_PORT', { infer: true })}/api/dev-storage`;
+      this.logger.warn(
+        `Storage local em ${config.get('LOCAL_STORAGE_DIR', { infer: true })} (só desenvolvimento)`,
+      );
+    } else {
+      this.local = null;
+      this.publicUrl = config.get('S3_PUBLIC_URL', { infer: true });
+    }
   }
 
   tenantPrefix(tenantId: string): string {
@@ -74,6 +93,11 @@ export class StorageService {
    * operação no banco (fica um arquivo órfão, apenas registrado no log).
    */
   async deleteObject(key: string): Promise<void> {
+    if (this.local) {
+      const path = this.local.pathFor(key);
+      if (path) await unlink(path).catch(() => undefined);
+      return;
+    }
     try {
       await this.client.send(
         new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
@@ -92,6 +116,17 @@ export class StorageService {
   ): Promise<PresignedUpload> {
     const key = `${this.tenantPrefix(tenantId)}${folder}/${randomUUID()}.${IMAGE_CONTENT_TYPES[contentType]}`;
     const expiresIn = 300;
+    if (this.local) {
+      const expires = Date.now() + expiresIn * 1000;
+      const signature = this.local.sign(key, contentType, expires);
+      return {
+        key,
+        uploadUrl: `${this.publicUrl}/${key}?expires=${expires}&signature=${signature}`,
+        headers: { 'Content-Type': contentType },
+        publicUrl: `${this.publicUrl}/${key}`,
+        expiresIn,
+      };
+    }
     const uploadUrl = await getSignedUrl(
       this.client,
       new PutObjectCommand({
