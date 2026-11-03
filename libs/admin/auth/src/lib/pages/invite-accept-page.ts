@@ -14,11 +14,13 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { AuthStore } from '../auth.store';
 import { errorMessage } from '../http-error';
 import { InvitePreview } from '../session';
+import { PasswordToggle } from './password-toggle';
 
 const ROLE_LABELS: Record<string, string> = {
   STORE_ADMIN: 'Administrador(a)',
@@ -45,6 +47,8 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatIconModule,
+    PasswordToggle,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './auth-page.scss',
@@ -84,6 +88,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
               invite.existingAccount ? 'Senha atual' : 'Crie uma senha'
             }}</mat-label>
             <input
+              #password
               matInput
               type="password"
               formControlName="password"
@@ -91,6 +96,16 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
                 invite.existingAccount ? 'current-password' : 'new-password'
               "
             />
+            <button
+              mat-icon-button
+              matSuffix
+              [authPasswordToggle]="password"
+              #passwordEye="authPasswordToggle"
+            >
+              <mat-icon fontSet="material-symbols-outlined">{{
+                passwordEye.visible() ? 'visibility_off' : 'visibility'
+              }}</mat-icon>
+            </button>
             @if (!invite.existingAccount) {
               <mat-hint>Mínimo de 10 caracteres</mat-hint>
             }
@@ -99,11 +114,22 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
             <mat-form-field appearance="outline">
               <mat-label>Confirme a senha</mat-label>
               <input
+                #confirm
                 matInput
                 type="password"
                 formControlName="confirm"
                 autocomplete="new-password"
               />
+              <button
+                mat-icon-button
+                matSuffix
+                [authPasswordToggle]="confirm"
+                #confirmEye="authPasswordToggle"
+              >
+                <mat-icon fontSet="material-symbols-outlined">{{
+                  confirmEye.visible() ? 'visibility_off' : 'visibility'
+                }}</mat-icon>
+              </button>
               @if (form.hasError('mismatch') && form.controls.confirm.touched) {
                 <mat-error>As senhas não conferem</mat-error>
               }

@@ -11,17 +11,21 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../auth.store';
 import { errorMessage } from '../http-error';
 import { PanelAudience, sessionFitsAudience } from '../session';
+import { PasswordToggle } from './password-toggle';
 
 /** Dados de rota esperados pela tela de login. */
 export interface LoginPageData {
   title: string;
   subtitle: string;
   audience: PanelAudience;
+  /** Pontos de destaque no lado da marca (telas largas). */
+  highlights?: string[];
 }
 
 @Component({
@@ -31,10 +35,39 @@ export interface LoginPageData {
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatIconModule,
+    PasswordToggle,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './auth-page.scss',
+  host: { class: 'split' },
   template: `
+    <aside class="brand" aria-hidden="true">
+      <div class="logo">
+        <span class="mark"
+          ><mat-icon fontSet="material-symbols-outlined">bolt</mat-icon></span
+        >
+        Showcase
+      </div>
+      <div>
+        <p class="headline">{{ data.title }}</p>
+        <p class="lead">{{ data.subtitle }}</p>
+        @if (data.highlights?.length) {
+          <ul>
+            @for (item of data.highlights; track item) {
+              <li>
+                <mat-icon fontSet="material-symbols-outlined"
+                  >check_circle</mat-icon
+                >
+                {{ item }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <small>Vitrines para lojas de veículos elétricos</small>
+    </aside>
+
     <main class="card">
       <h1>{{ data.title }}</h1>
       <p class="subtitle">{{ data.subtitle }}</p>
@@ -59,11 +92,22 @@ export interface LoginPageData {
         <mat-form-field appearance="outline">
           <mat-label>Senha</mat-label>
           <input
+            #password
             matInput
             type="password"
             formControlName="password"
             autocomplete="current-password"
           />
+          <button
+            mat-icon-button
+            matSuffix
+            [authPasswordToggle]="password"
+            #passwordEye="authPasswordToggle"
+          >
+            <mat-icon fontSet="material-symbols-outlined">{{
+              passwordEye.visible() ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
+          </button>
         </mat-form-field>
         <button mat-flat-button type="submit" [disabled]="loading()">
           {{ loading() ? 'Entrando…' : 'Entrar' }}

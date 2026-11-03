@@ -2,49 +2,141 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   resource,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { errorMessage } from '@manager-showcase/admin/auth';
+import { AuthStore, errorMessage } from '@manager-showcase/admin/auth';
 import { StatusBadge } from '@manager-showcase/admin/ui';
 import { StoreApi } from '../../core/store-api';
 
 @Component({
   selector: 'sa-dashboard-page',
-  imports: [DatePipe, RouterLink, MatButtonModule, StatusBadge],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    .hello p {
+      margin: 4px 0 0;
+    }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: 16px;
     }
     .stat {
-      padding: 16px;
-      border-radius: 12px;
-      background: var(--mat-sys-surface-container);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 4px 14px;
+      padding: 18px;
+      border: 1px solid var(--sa-border);
+      border-radius: var(--sa-radius);
+      background: var(--sa-card);
+      box-shadow: var(--sa-shadow);
       color: inherit;
       text-decoration: none;
+      transition:
+        transform 0.12s,
+        box-shadow 0.12s;
+    }
+    a.stat:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgb(16 24 40 / 0.08);
+    }
+    .icon {
+      display: grid;
+      grid-row: span 2;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--tone-bg);
+      color: var(--tone-fg);
+    }
+    .green {
+      --tone-bg: light-dark(#e3f6e8, #12301d);
+      --tone-fg: light-dark(#15803d, #4ade80);
+    }
+    .blue {
+      --tone-bg: light-dark(#e0efff, #0f2740);
+      --tone-fg: light-dark(#1d4ed8, #60a5fa);
+    }
+    .teal {
+      --tone-bg: light-dark(#dcf7f4, #0d2e2b);
+      --tone-fg: light-dark(#0f766e, #2dd4bf);
+    }
+    .amber {
+      --tone-bg: light-dark(#fff3d6, #3a2c08);
+      --tone-fg: light-dark(#b45309, #fbbf24);
+    }
+    .slate {
+      --tone-bg: light-dark(#eef1f5, #1c2632);
+      --tone-fg: light-dark(#475569, #94a3b8);
     }
     .stat strong {
-      display: block;
-      font: var(--mat-sys-headline-medium);
+      font:
+        700 28px/1 Inter,
+        system-ui,
+        sans-serif;
+      letter-spacing: -0.02em;
     }
-    .stat span {
-      color: var(--mat-sys-on-surface-variant);
-      font: var(--mat-sys-label-large);
+    .stat span:last-child {
+      color: var(--sa-text-soft);
+      font-size: 13px;
     }
     .storefront {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(
+          circle at 100% 0%,
+          light-dark(#d9f7e3, #133322),
+          transparent 45%
+        ),
+        var(--sa-card);
+    }
+    .storefront .title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font:
+        600 17px/1.3 Inter,
+        system-ui,
+        sans-serif;
     }
     .storefront p {
-      margin: 4px 0 0;
+      margin: 6px 0 0;
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .panel-head h2 {
+      margin: 0;
+    }
+    .panel-head a {
+      color: var(--sa-accent);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
     }
     ul {
       list-style: none;
@@ -52,33 +144,77 @@ import { StoreApi } from '../../core/store-api';
       padding: 0;
     }
     li {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
-      gap: 4px 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--sa-border);
     }
     li:last-child {
       border-bottom: 0;
     }
+    .who {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--sa-accent-soft);
+      color: var(--sa-accent);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    li div {
+      min-width: 0;
+    }
+    li strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    li small {
+      color: var(--sa-text-soft);
+    }
+    .plan dl {
+      display: grid;
+      gap: 16px;
+      margin: 16px 0 0;
+    }
+    .plan dt {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .plan dd {
+      margin: 8px 0 0;
+    }
     .meter {
       height: 8px;
       border-radius: 4px;
-      background: var(--mat-sys-surface-container-high);
+      background: light-dark(#eef1f5, #1c2632);
       overflow: hidden;
-      margin-top: 6px;
     }
     .meter div {
       height: 100%;
-      background: var(--mat-sys-primary);
+      border-radius: 4px;
+      background: linear-gradient(90deg, #22c55e, #06b6d4);
     }
   `,
   template: `
     <section class="page">
       <header class="page-header">
-        <h1>Início</h1>
-        <a mat-flat-button routerLink="/produtos/novo">Novo veículo</a>
+        <div class="hello">
+          <h1>Olá, {{ firstName() }} 👋</h1>
+          <p class="muted">
+            Resumo da {{ data.value()?.store?.name ?? 'sua loja' }} hoje.
+          </p>
+        </div>
+        <a mat-flat-button routerLink="/produtos/novo">
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          Novo veículo
+        </a>
       </header>
 
       @if (data.error()) {
@@ -86,8 +222,10 @@ import { StoreApi } from '../../core/store-api';
       } @else if (data.value(); as d) {
         <div class="panel storefront">
           <div>
-            <strong>Sua vitrine</strong>
-            <ui-status kind="storefront" [value]="d.storefront.status" />
+            <div class="title">
+              Sua vitrine
+              <ui-status kind="storefront" [value]="d.storefront.status" />
+            </div>
             <p class="muted">
               {{
                 d.storefront.template
@@ -105,88 +243,170 @@ import { StoreApi } from '../../core/store-api';
               [href]="d.storefront.url"
               target="_blank"
               rel="noopener"
-              >Ver vitrine</a
+              >Ver vitrine
+              <mat-icon fontSet="material-symbols-outlined" iconPositionEnd
+                >open_in_new</mat-icon
+              ></a
             >
           }
         </div>
 
         <div class="stats">
-          <a class="stat" routerLink="/leads" [queryParams]="{ status: 'NEW' }">
-            <strong>{{ d.leads.new }}</strong
-            ><span>Contatos novos</span>
+          <a
+            class="stat green"
+            routerLink="/leads"
+            [queryParams]="{ status: 'NEW' }"
+          >
+            <span class="icon"
+              ><mat-icon fontSet="material-symbols-outlined"
+                >mark_chat_unread</mat-icon
+              ></span
+            >
+            <strong>{{ d.leads.new }}</strong>
+            <span>Contatos novos</span>
           </a>
-          <div class="stat">
-            <strong>{{ d.leads.last30Days }}</strong
-            ><span>Contatos em 30 dias</span>
+          <div class="stat blue">
+            <span class="icon"
+              ><mat-icon fontSet="material-symbols-outlined"
+                >forum</mat-icon
+              ></span
+            >
+            <strong>{{ d.leads.last30Days }}</strong>
+            <span>Contatos em 30 dias</span>
           </div>
-          <div class="stat">
-            <strong>{{ d.whatsappClicksLast30Days }}</strong
-            ><span>Cliques no WhatsApp (30 dias)</span>
+          <div class="stat teal">
+            <span class="icon"
+              ><mat-icon fontSet="material-symbols-outlined"
+                >chat</mat-icon
+              ></span
+            >
+            <strong>{{ d.whatsappClicksLast30Days }}</strong>
+            <span>Cliques no WhatsApp (30 dias)</span>
           </div>
           <a
-            class="stat"
+            class="stat amber"
             routerLink="/produtos"
             [queryParams]="{ status: 'ACTIVE' }"
           >
-            <strong>{{ d.products.ACTIVE }}</strong
-            ><span>Veículos na vitrine</span>
+            <span class="icon"
+              ><mat-icon fontSet="material-symbols-outlined"
+                >electric_moped</mat-icon
+              ></span
+            >
+            <strong>{{ d.products.ACTIVE }}</strong>
+            <span>Veículos na vitrine</span>
           </a>
           <a
-            class="stat"
+            class="stat slate"
             routerLink="/produtos"
             [queryParams]="{ status: 'DRAFT' }"
           >
-            <strong>{{ d.products.DRAFT }}</strong
-            ><span>Rascunhos</span>
+            <span class="icon"
+              ><mat-icon fontSet="material-symbols-outlined"
+                >edit_note</mat-icon
+              ></span
+            >
+            <strong>{{ d.products.DRAFT }}</strong>
+            <span>Rascunhos</span>
           </a>
         </div>
 
-        @if (d.plan.planName) {
+        <div class="columns">
           <div class="panel">
-            <h2>Plano {{ d.plan.planName }}</h2>
-            <p class="muted">
-              Veículos: {{ d.plan.products
-              }}{{ d.plan.maxProducts ? ' de ' + d.plan.maxProducts : '' }} ·
-              Usuários: {{ d.plan.users
-              }}{{ d.plan.maxUsers ? ' de ' + d.plan.maxUsers : '' }}
-            </p>
-            @if (d.plan.maxProducts) {
-              <div
-                class="meter"
-                role="progressbar"
-                aria-label="Uso de veículos do plano"
-                [attr.aria-valuenow]="d.plan.products"
-                aria-valuemin="0"
-                [attr.aria-valuemax]="d.plan.maxProducts"
-              >
-                <div
-                  [style.width.%]="(100 * d.plan.products) / d.plan.maxProducts"
-                ></div>
-              </div>
-            }
+            <div class="panel-head">
+              <h2>Últimos contatos</h2>
+              <a routerLink="/leads">Ver todos →</a>
+            </div>
+            <ul>
+              @for (lead of d.recentLeads; track lead.id) {
+                <li>
+                  <span class="who" aria-hidden="true">{{
+                    lead.name.charAt(0).toUpperCase()
+                  }}</span>
+                  <div>
+                    <strong>{{ lead.name }}</strong>
+                    <small
+                      >{{ lead.createdAt | date: 'dd/MM HH:mm' }}
+                      @if (lead.product) {
+                        · {{ lead.product.name }}
+                      }
+                    </small>
+                  </div>
+                  <ui-status kind="lead" [value]="lead.status" />
+                </li>
+              } @empty {
+                <p class="empty">
+                  Nenhum contato ainda. Eles chegam pelo formulário da vitrine.
+                </p>
+              }
+            </ul>
           </div>
-        }
 
-        <div class="panel">
-          <h2>Últimos contatos</h2>
-          <ul>
-            @for (lead of d.recentLeads; track lead.id) {
-              <li>
-                <span class="muted">{{
-                  lead.createdAt | date: 'dd/MM HH:mm'
-                }}</span>
-                <strong>{{ lead.name }}</strong>
-                @if (lead.product) {
-                  <span class="muted">· {{ lead.product.name }}</span>
-                }
-                <ui-status kind="lead" [value]="lead.status" />
-              </li>
-            } @empty {
-              <p class="empty">
-                Nenhum contato ainda. Eles chegam pelo formulário da vitrine.
-              </p>
-            }
-          </ul>
+          @if (d.plan.planName) {
+            <div class="panel plan">
+              <h2>Plano {{ d.plan.planName }}</h2>
+              <dl>
+                <div>
+                  <dt>
+                    <span>Veículos</span>
+                    <span class="muted"
+                      >{{ d.plan.products
+                      }}{{
+                        d.plan.maxProducts ? ' de ' + d.plan.maxProducts : ''
+                      }}</span
+                    >
+                  </dt>
+                  @if (d.plan.maxProducts) {
+                    <dd>
+                      <div
+                        class="meter"
+                        role="progressbar"
+                        aria-label="Uso de veículos do plano"
+                        [attr.aria-valuenow]="d.plan.products"
+                        aria-valuemin="0"
+                        [attr.aria-valuemax]="d.plan.maxProducts"
+                      >
+                        <div
+                          [style.width.%]="
+                            (100 * d.plan.products) / d.plan.maxProducts
+                          "
+                        ></div>
+                      </div>
+                    </dd>
+                  }
+                </div>
+                <div>
+                  <dt>
+                    <span>Usuários</span>
+                    <span class="muted"
+                      >{{ d.plan.users
+                      }}{{
+                        d.plan.maxUsers ? ' de ' + d.plan.maxUsers : ''
+                      }}</span
+                    >
+                  </dt>
+                  @if (d.plan.maxUsers) {
+                    <dd>
+                      <div
+                        class="meter"
+                        role="progressbar"
+                        aria-label="Uso de usuários do plano"
+                        [attr.aria-valuenow]="d.plan.users"
+                        aria-valuemin="0"
+                        [attr.aria-valuemax]="d.plan.maxUsers"
+                      >
+                        <div
+                          [style.width.%]="
+                            (100 * d.plan.users) / d.plan.maxUsers
+                          "
+                        ></div>
+                      </div>
+                    </dd>
+                  }
+                </div>
+              </dl>
+            </div>
+          }
         </div>
       } @else {
         <p class="muted">Carregando…</p>
@@ -196,6 +416,10 @@ import { StoreApi } from '../../core/store-api';
 })
 export class DashboardPage {
   private readonly api = inject(StoreApi);
+  private readonly auth = inject(AuthStore);
   protected readonly data = resource({ loader: () => this.api.overview() });
+  protected readonly firstName = computed(
+    () => this.auth.user()?.name.split(' ')[0] ?? '',
+  );
   protected readonly message = (error: unknown) => errorMessage(error);
 }

@@ -1,4 +1,177 @@
 @use '@angular/material' as mat;
 @use '../../../libs/admin/ui/src/lib/styles/admin';
 
-@include admin.theme(mat.$green-palette);
+// Painel da loja: claro com barra lateral escura; o modo escuro segue o
+// sistema. Tokens próprios (--sa-*) + ajustes nos tokens do Material.
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: (
+        plain-family: (
+          'Inter',
+          system-ui,
+          sans-serif,
+        ),
+        brand-family: (
+          'Inter',
+          system-ui,
+          sans-serif,
+        ),
+      ),
+      density: 0,
+    )
+  );
+
+  --sa-bg: light-dark(#f4f6f9, #0b0f15);
+  --sa-card: light-dark(#ffffff, #121922);
+  --sa-border: light-dark(#e5e8ee, #222c38);
+  --sa-text-soft: light-dark(#5b6472, #9aa4b2);
+  --sa-sidebar: #0c131e;
+  --sa-sidebar-border: #1b2532;
+  --sa-accent: light-dark(#14833b, #4ade80);
+  --sa-accent-soft: light-dark(#e3f6e8, #12301d);
+  --sa-radius: 16px;
+  --sa-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 8px rgb(16 24 40 / 0.04);
+
+  // Superfícies do Material alinhadas aos cartões do painel.
+  --mat-sys-surface: var(--sa-card);
+  --mat-sys-surface-container-lowest: var(--sa-card);
+  --mat-sys-outline-variant: var(--sa-border);
+  --mat-sys-on-surface-variant: var(--sa-text-soft);
+}
+
+body {
+  background: var(--sa-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+// ─── Estrutura das páginas ─────────────────────────────────────────────────
+
+.page {
+  max-width: 1240px;
+  padding: 28px 28px 64px;
+  gap: 20px;
+
+  @media (max-width: 600px) {
+    padding: 20px 16px 48px;
+  }
+}
+
+.page-header {
+  min-height: 44px;
+
+  h1 {
+    font:
+      700 26px/1.2 Inter,
+      system-ui,
+      sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+// Texto de apoio logo abaixo do cabeçalho da página.
+.page > .muted:first-of-type {
+  margin-top: -12px;
+}
+
+.panel {
+  padding: 24px;
+  border-color: var(--sa-border);
+  border-radius: var(--sa-radius);
+  background: var(--sa-card);
+  box-shadow: var(--sa-shadow);
+
+  h2 {
+    font:
+      600 16px/1.4 Inter,
+      system-ui,
+      sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  @media (max-width: 600px) {
+    padding: 18px 16px;
+  }
+}
+
+// Mensagem de erro/aviso que usa .panel num <p>.
+p.panel {
+  margin: 0;
+}
+
+.empty {
+  padding: 40px 16px;
+}
+
+// ─── Tabelas ───────────────────────────────────────────────────────────────
+
+.panel.table-wrap {
+  padding: 0;
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+table.mat-mdc-table {
+  background: transparent;
+
+  th.mat-mdc-header-cell {
+    background: light-dark(#f8f9fb, #0f151d);
+    color: var(--sa-text-soft);
+    font:
+      600 12px/1 Inter,
+      system-ui,
+      sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  tr.mat-mdc-row {
+    transition: background 0.12s;
+  }
+
+  tr.mat-mdc-row:hover {
+    background: light-dark(#f8faf9, #151e28);
+  }
+
+  td.mat-mdc-cell,
+  th.mat-mdc-header-cell {
+    border-bottom-color: var(--sa-border);
+  }
+
+  td.mat-mdc-cell:first-child,
+  th.mat-mdc-header-cell:first-child {
+    padding-left: 20px;
+  }
+}
+
+.mat-mdc-paginator {
+  border-top: 1px solid var(--sa-border);
+  background: transparent;
+}
+
+// ─── Componentes do Material ───────────────────────────────────────────────
+
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button {
+  --mat-button-filled-container-shape: 10px;
+  --mat-button-outlined-container-shape: 10px;
+  font-weight: 600;
+}
+
+.mat-mdc-outlined-button {
+  --mat-button-outlined-outline-color: var(--sa-border);
+}
+
+.mat-mdc-form-field {
+  --mat-form-field-filled-container-color: light-dark(#f4f6f9, #18212c);
+}
+
+.status {
+  padding: 3px 10px;
+  font-weight: 600;
+}

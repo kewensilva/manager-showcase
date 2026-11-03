@@ -18,6 +18,11 @@ export const appRoutes: Route[] = [
       title: 'Painel da loja',
       subtitle: 'Gerencie seus veículos, contatos e informações',
       audience: 'store',
+      highlights: [
+        'Cadastre veículos com ficha técnica completa',
+        'Receba contatos e cliques no WhatsApp',
+        'Vitrine com comparador e regras da CONTRAN 996',
+      ],
     } satisfies LoginPageData,
   },
   {
