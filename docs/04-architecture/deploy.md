@@ -1,5 +1,9 @@
 # Deploy: Vercel + Supabase
 
+> Para a fase inicial, a hospedagem recomendada é a VPS com Cloudflare R2
+> ([`deploy-vps.md`](deploy-vps.md)): o plano grátis da Vercel não permite uso
+> comercial e o Supabase grátis não tem backups.
+
 > **Status:** configurado no código, **ainda não testado na Vercel**. As
 > funções serverless foram exercitadas localmente (mesmo `handler`), mas o
 > primeiro deploy pode exigir ajustes nos `vercel.json`.

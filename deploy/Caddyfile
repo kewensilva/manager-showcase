@@ -1,0 +1,68 @@
+# Borda da plataforma: HTTPS automático (Let's Encrypt) para os painéis e
+# para cada vitrine, inclusive domínios próprios das lojas.
+#
+#   admin.{DOMAIN}   Master Admin (estático) + /api → api
+#   painel.{DOMAIN}  Painel do lojista (estático) + /api → api
+#   qualquer outro   Vitrine (SSR). O certificado é emitido no primeiro acesso,
+#                    só se a API confirmar que o host é uma vitrine publicada.
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://api:3000/api/internal/domains/allowed
+	}
+}
+
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# Painel Angular: arquivos com hash ficam em cache; o resto revalida.
+(panel) {
+	import security
+	encode zstd gzip
+	header X-Frame-Options DENY
+
+	# Rotas internas (jobs, consulta de SSL) não saem da rede do Docker.
+	handle /api/internal/* {
+		respond 404
+	}
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+	handle {
+		root * {args[0]}
+		@hashed path *.js *.css /media/*
+		header Cache-Control "no-cache"
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+admin.{$DOMAIN} {
+	import panel /srv/master-admin
+}
+
+painel.{$DOMAIN} {
+	import panel /srv/store-admin
+}
+
+# Domínio raiz: por enquanto leva ao painel do lojista.
+{$DOMAIN}, www.{$DOMAIN} {
+	redir https://painel.{$DOMAIN}{uri}
+}
+
+# Vitrines: subdomínios da plataforma e domínios próprios.
+https:// {
+	tls {
+		on_demand
+	}
+	import security
+	encode zstd gzip
+	reverse_proxy storefront:4000
+}

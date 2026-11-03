@@ -1,0 +1,16 @@
+**/node_modules
+dist
+tmp
+.nx
+.angular
+.git
+.claude
+.env
+**/.env
+deploy/.env
+apps/*/dist
+apps/api/build
+apps/api/src/generated
+coverage
+playwright-report
+test-results

@@ -9,7 +9,8 @@ SaaS multi-tenant de vitrines para lojas de motos e scooters elétricas.
 - Painel do lojista: [`docs/02-functional/store-admin.md`](docs/02-functional/store-admin.md) · fluxos: [`docs/02-functional/user-flows.md`](docs/02-functional/user-flows.md)
 - Vitrine e multi-domínio: [`docs/02-functional/storefront.md`](docs/02-functional/storefront.md), [`docs/04-architecture/multi-domain.md`](docs/04-architecture/multi-domain.md)
 - Segurança e permissões: [`docs/04-architecture/security.md`](docs/04-architecture/security.md), [`docs/02-functional/user-permissions.md`](docs/02-functional/user-permissions.md)
-- Deploy (Vercel + Supabase): [`docs/04-architecture/deploy.md`](docs/04-architecture/deploy.md)
+- Deploy de baixo custo (VPS + Cloudflare R2, recomendado): [`docs/04-architecture/deploy-vps.md`](docs/04-architecture/deploy-vps.md)
+- Deploy serverless (Vercel + Supabase): [`docs/04-architecture/deploy.md`](docs/04-architecture/deploy.md)
 - Roadmap: [`docs/05-roadmap/mvp-roadmap.md`](docs/05-roadmap/mvp-roadmap.md)
 
 ## Requisitos

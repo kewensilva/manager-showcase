@@ -117,8 +117,10 @@ domínio ao projeto da vitrine, a Vercel emite e renova o certificado.
   `FAILED` com a mensagem dela e o job tenta de novo.
 - O CNAME dos domínios próprios aponta para `cname.vercel-dns.com`
   (`STOREFRONT_CNAME_TARGET`).
-- `GET /api/internal/domains/allowed?domain=…` continua disponível para
-  emissores sob demanda (ex.: Caddy), caso a hospedagem mude.
+- Na VPS ([`deploy-vps.md`](deploy-vps.md)) o SSL é do Caddy, sob demanda: antes
+  de emitir, ele consulta `GET /api/internal/domains/allowed?domain=…` (200 só
+  para vitrines publicadas). Lá não há `VERCEL_TOKEN`, então a API usa o
+  `NoopSslProvisioner` e o CNAME aponta para `vitrines.<domínio>`.
 
 Subdomínios da plataforma usam o domínio curinga `*.PLATFORM_BASE_DOMAIN` no
 projeto da vitrine.

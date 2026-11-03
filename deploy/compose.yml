@@ -1,0 +1,143 @@
+# Produção numa VPS: `docker compose up -d --build` dentro de deploy/.
+# Variáveis em deploy/.env (modelo: deploy/.env.example).
+# Ver docs/04-architecture/deploy-vps.md.
+name: showcase
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-build: &build
+  context: ..
+  dockerfile: deploy/Dockerfile
+
+x-database-url: &database-url postgresql://showcase:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/showcase?schema=public
+
+services:
+  postgres:
+    image: postgres:16.10-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: showcase
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: showcase
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U showcase -d showcase']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Aplica as migrations pendentes e termina; a API só sobe depois.
+  # Também roda o seed: `docker compose run --rm migrate pnpm prisma db seed`.
+  migrate:
+    build:
+      <<: *build
+      target: tools
+    image: showcase-tools
+    logging: *logging
+    env_file: .env
+    environment:
+      DATABASE_URL: *database-url
+      PLATFORM_BASE_DOMAIN: ${DOMAIN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    build:
+      <<: *build
+      target: api
+    image: showcase-api
+    restart: unless-stopped
+    logging: *logging
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      API_PORT: 3000
+      DATABASE_URL: *database-url
+      # Caddy e a vitrine falam com a API pela rede privada do Docker.
+      TRUST_PROXY: uniquelocal
+      STOREFRONT_ORIGIN_SCHEME: https
+      MASTER_ADMIN_URL: https://admin.${DOMAIN:?defina DOMAIN}
+      STORE_ADMIN_URL: https://painel.${DOMAIN}
+      PLATFORM_BASE_DOMAIN: ${DOMAIN}
+      STOREFRONT_CNAME_TARGET: vitrines.${DOMAIN}
+      CORS_ORIGINS: https://admin.${DOMAIN},https://painel.${DOMAIN}
+      NODE_OPTIONS: --max-old-space-size=512
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  storefront:
+    build:
+      <<: *build
+      target: storefront
+    image: showcase-storefront
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      API_INTERNAL_URL: http://api:3000/api
+      TRUST_PROXY: uniquelocal
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?defina INTERNAL_API_SECRET}
+      NODE_OPTIONS: --max-old-space-size=512
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4000/__health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      <<: *build
+      target: web
+    image: showcase-web
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?defina ACME_EMAIL}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      # Certificados emitidos: perder este volume obriga a reemitir todos.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      storefront:
+        condition: service_started
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

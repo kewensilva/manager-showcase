@@ -31,8 +31,23 @@ import {
   isSpecColumn,
 } from '@manager-showcase/shared/vehicle';
 
-if (process.env.NODE_ENV === 'production') {
-  throw new Error('O seed de desenvolvimento não pode rodar em produção.');
+// Em produção o seed só cria a base (templates, plano e o Super Admin) e exige
+// e-mail e senha explícitos; as lojas de demonstração dependem de
+// SEED_DEMO_STORES=true (ver docs/04-architecture/deploy-vps.md).
+const production = process.env.NODE_ENV === 'production';
+const seedDemoStores = production
+  ? process.env.SEED_DEMO_STORES === 'true'
+  : process.env.SEED_DEMO_STORES !== 'false';
+if (production) {
+  if (!process.env.SEED_SUPER_ADMIN_EMAIL) {
+    throw new Error('Em produção, defina SEED_SUPER_ADMIN_EMAIL.');
+  }
+  const password = process.env.SEED_DEFAULT_PASSWORD ?? '';
+  if (password.length < 12 || password === 'showcase-dev') {
+    throw new Error(
+      'Em produção, SEED_DEFAULT_PASSWORD precisa de ao menos 12 caracteres (e não pode ser a senha de desenvolvimento).',
+    );
+  }
 }
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -977,7 +992,7 @@ async function main() {
     PlatformRole.SUPER_ADMIN,
   );
 
-  for (const store of stores) {
+  for (const store of seedDemoStores ? stores : []) {
     const versionId = versions.get(store.templateKey);
     if (!versionId) throw new Error(`Template ${store.templateKey} ausente.`);
     const tenant = await seedStore(store, versionId, plan.id, passwordHash);
