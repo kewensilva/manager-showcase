@@ -119,6 +119,7 @@ export default defineConfig({
     server('api', 'http://localhost:3000/api/health'),
     server('master-admin', 'http://localhost:4200/login'),
     server('store-admin', 'http://localhost:4300/login'),
-    server('storefront', 'http://volt-motos.localhost:4000/'),
+    // Não depende de dados: o seed roda no globalSetup, depois dos servidores.
+    server('storefront', 'http://localhost:4000/__health'),
   ],
 });

@@ -43,6 +43,14 @@ app.use(
 );
 
 /**
+ * Saúde do processo, sem depender de loja nem de banco: usada para saber se o
+ * servidor subiu (testes, monitoramento). Responde em qualquer host.
+ */
+app.get('/__health', (_req, res) => {
+  res.set('Cache-Control', 'no-store').json({ status: 'ok' });
+});
+
+/**
  * Qualquer host é aceito pelo Angular porque lojas usam domínios próprios
  * desconhecidos no build. A validação acontece antes: só hostnames com
  * vitrine publicada chegam à renderização, e as chamadas à API usam
