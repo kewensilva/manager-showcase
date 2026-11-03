@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type {
+  LicenseFilter,
   ProductCategory,
   ProductPage,
   ProductQuery,
@@ -96,6 +97,18 @@ const optionalNumber = (value: unknown) =>
           />
         </label>
         <label
+          >Habilitação
+          <select name="license">
+            <option value="">Todas</option>
+            <option value="none" [selected]="license() === 'none'">
+              Sem CNH (bike elétrica e autopropelido)
+            </option>
+            <option value="required" [selected]="license() === 'required'">
+              Exige CNH ou ACC
+            </option>
+          </select>
+        </label>
+        <label
           >Ordenar
           <select name="sort">
             @for (s of sorts; track s.value) {
@@ -168,6 +181,7 @@ export class CatalogPage {
   readonly category = input<ProductCategory>();
   readonly maxPrice = input(undefined, { transform: optionalNumber });
   readonly minRangeKm = input(undefined, { transform: optionalNumber });
+  readonly license = input<LicenseFilter>();
   readonly sort = input<ProductSort>();
   readonly page = input(undefined, { transform: optionalNumber });
 
@@ -181,6 +195,10 @@ export class CatalogPage {
     category: this.category() || undefined,
     maxPrice: this.maxPrice(),
     minRangeKm: this.minRangeKm(),
+    license:
+      this.license() === 'none' || this.license() === 'required'
+        ? this.license()
+        : undefined,
     sort: this.sortValue(),
     page: this.pageValue(),
     pageSize: PAGE_SIZE,
@@ -212,6 +230,7 @@ export class CatalogPage {
       'category',
       'maxPrice',
       'minRangeKm',
+      'license',
       'sort',
     ]) {
       const value = String(data.get(key) ?? '').trim();

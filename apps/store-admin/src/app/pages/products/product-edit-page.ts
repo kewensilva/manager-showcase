@@ -35,6 +35,12 @@ import type {
 } from '@manager-showcase/shared/contracts';
 import { ProductDetail, ProductInput, StoreApi } from '../../core/store-api';
 import { ProductImages } from './product-images';
+import {
+  SpecSheet,
+  buildSpecGroup,
+  fillSpecGroup,
+  toSpecificationInput,
+} from './spec-sheet';
 
 /** Campo numérico opcional: vazio vira null; aceita vírgula decimal. */
 function toNumber(value: string): number | null {
@@ -45,7 +51,6 @@ function toNumber(value: string): number | null {
 }
 
 const NUMBER = Validators.pattern(/^\s*\d+([.,]\d+)?\s*$/);
-const INTEGER = Validators.pattern(/^\s*\d+\s*$/);
 
 const STATUS_ACTIONS: Record<
   ProductStatus,
@@ -84,6 +89,7 @@ const STATUS_ACTIONS: Record<
     MatSelectModule,
     StatusBadge,
     ProductImages,
+    SpecSheet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -212,55 +218,16 @@ const STATUS_ACTIONS: Record<
             >
           </div>
 
-          <div class="panel" formGroupName="spec">
-            <h2>Especificações</h2>
-            <div class="form-grid">
-              <mat-form-field>
-                <mat-label>Autonomia (km)</mat-label>
-                <input matInput formControlName="rangeKm" inputmode="numeric" />
-              </mat-form-field>
-              <mat-form-field>
-                <mat-label>Velocidade máxima (km/h)</mat-label>
-                <input
-                  matInput
-                  formControlName="topSpeedKmh"
-                  inputmode="numeric"
-                />
-              </mat-form-field>
-              <mat-form-field>
-                <mat-label>Potência do motor (W)</mat-label>
-                <input
-                  matInput
-                  formControlName="motorPowerW"
-                  inputmode="numeric"
-                />
-              </mat-form-field>
-              <mat-form-field>
-                <mat-label>Bateria (kWh)</mat-label>
-                <input
-                  matInput
-                  formControlName="batteryKwh"
-                  inputmode="decimal"
-                />
-              </mat-form-field>
-              <mat-form-field>
-                <mat-label>Recarga (horas)</mat-label>
-                <input
-                  matInput
-                  formControlName="chargingTimeHours"
-                  inputmode="decimal"
-                />
-              </mat-form-field>
-              <mat-form-field>
-                <mat-label>Peso (kg)</mat-label>
-                <input
-                  matInput
-                  formControlName="weightKg"
-                  inputmode="decimal"
-                />
-              </mat-form-field>
-            </div>
+          <div class="panel">
+            <h2>Ficha técnica</h2>
+            <p class="muted hint">
+              Quanto mais completa, melhor a página do veículo e o comparador da
+              vitrine. Campos vazios não aparecem para o cliente.
+            </p>
+            <sa-spec-sheet [group]="form.controls.details" />
+          </div>
 
+          <div class="panel" formGroupName="spec">
             <h2>Outras especificações</h2>
             <div formArrayName="extra">
               @for (item of extra.controls; track item; let i = $index) {
@@ -371,13 +338,8 @@ export class ProductEditPage {
     price: ['', NUMBER],
     description: [''],
     featured: [false],
+    details: buildSpecGroup(),
     spec: this.fb.group({
-      rangeKm: ['', INTEGER],
-      topSpeedKmh: ['', INTEGER],
-      motorPowerW: ['', INTEGER],
-      batteryKwh: ['', NUMBER],
-      chargingTimeHours: ['', NUMBER],
-      weightKg: ['', NUMBER],
       extra: this.fb.array<ReturnType<ProductEditPage['extraGroup']>>([]),
     }),
   });
@@ -423,15 +385,8 @@ export class ProductEditPage {
       price: text(p.price),
       description: text(p.description),
       featured: p.featured,
-      spec: {
-        rangeKm: text(s?.rangeKm),
-        topSpeedKmh: text(s?.topSpeedKmh),
-        motorPowerW: text(s?.motorPowerW),
-        batteryKwh: text(s?.batteryKwh),
-        chargingTimeHours: text(s?.chargingTimeHours),
-        weightKg: text(s?.weightKg),
-      },
     });
+    fillSpecGroup(this.form.controls.details, s);
     this.extra.clear();
     for (const item of s?.extra ?? [])
       this.extra.push(this.extraGroup(item.label, item.value));
@@ -452,12 +407,7 @@ export class ProductEditPage {
       description: blank(v.description),
       featured: v.featured,
       specification: {
-        rangeKm: toNumber(v.spec.rangeKm),
-        topSpeedKmh: toNumber(v.spec.topSpeedKmh),
-        motorPowerW: toNumber(v.spec.motorPowerW),
-        batteryKwh: toNumber(v.spec.batteryKwh),
-        chargingTimeHours: toNumber(v.spec.chargingTimeHours),
-        weightKg: toNumber(v.spec.weightKg),
+        ...toSpecificationInput(v.details),
         extra: v.spec.extra.map((item) => ({
           label: item.label.trim(),
           value: item.value.trim(),

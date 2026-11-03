@@ -8,7 +8,8 @@ import { RouterLink } from '@angular/router';
 import { formatPhone } from '../data/format';
 import { StoreContext } from '../data/store-context';
 
-const DAY_LABELS: Record<string, string> = {
+/** Rótulos dos dias em openingHours (chaves do painel). */
+export const DAY_LABELS: Record<string, string> = {
   'mon-fri': 'Seg a sex',
   mon: 'Segunda',
   tue: 'Terça',

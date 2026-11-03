@@ -33,6 +33,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         >Início</a
       >
       <a routerLink="/veiculos" routerLinkActive="active">Veículos</a>
+      <a routerLink="/comparar" routerLinkActive="active">Comparar</a>
       <a routerLink="/contato" routerLinkActive="active">Contato</a>
     </nav>
   `,

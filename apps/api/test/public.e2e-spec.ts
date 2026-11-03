@@ -34,7 +34,7 @@ describe('Vitrine pública (e2e)', () => {
       expect(volt.body).toMatchObject({
         tenantId: voltId,
         store: { name: 'Volt Motos', whatsappNumber: '5511900000001' },
-        theme: { primaryColor: '#1F6FEB' },
+        theme: { primaryColor: '#F2780C' },
         seo: { canonicalOrigin: `http://${VOLT}:4000` },
       });
       expect(eco.body.tenantId).toBe(ecoId);

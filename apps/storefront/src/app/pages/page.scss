@@ -70,7 +70,7 @@ a {
     border: 0;
     border-radius: var(--button-radius, 999px);
     background: var(--store-primary);
-    color: #fff;
+    color: var(--store-on-primary, #fff);
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -174,4 +174,39 @@ a {
 
 .contact {
   max-width: 640px;
+}
+
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--card-border, #e5e7eb);
+    border-radius: var(--card-radius, 12px);
+    background: var(--card-bg, #fff);
+  }
+
+  strong {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  span {
+    font-size: 12px;
+    opacity: 0.7;
+  }
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }

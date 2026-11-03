@@ -9,10 +9,12 @@ import type {
   ProductCategory,
   ProductCondition,
   ProductStatus,
+  RegulatoryClass,
   StorefrontStatus,
   TenantStatus,
   UserStatus,
 } from '@manager-showcase/shared/contracts';
+import type { SpecKey, SpecValues } from '@manager-showcase/shared/vehicle';
 import { firstValueFrom } from 'rxjs';
 
 export interface Page<T> {
@@ -52,6 +54,9 @@ export interface Specification {
   motorPowerW: number | null;
   chargingTimeHours: string | null;
   weightKg: string | null;
+  /** Demais campos da ficha (catálogo de @manager-showcase/shared/vehicle). */
+  details: SpecValues;
+  regulatoryClass: RegulatoryClass | null;
   extra: { label: string; value: string }[];
 }
 
@@ -80,6 +85,7 @@ export interface SpecificationInput {
   motorPowerW?: number | null;
   chargingTimeHours?: number | null;
   weightKg?: number | null;
+  details?: Partial<Record<SpecKey, number | boolean | string | null>>;
   extra?: { label: string; value: string }[];
 }
 

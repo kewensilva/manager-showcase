@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { CompareBar } from '../ui/compare-bar';
 import { MainNav } from '../ui/main-nav';
 import { StoreBrand } from '../ui/store-brand';
 import { StoreFooter } from '../ui/store-footer';
@@ -8,16 +9,28 @@ import { WhatsappLink } from '../ui/whatsapp-link';
 /** Impacto: fundo escuro na cor secundária, tipografia forte na primária. */
 @Component({
   selector: 'sf-bold-layout',
-  imports: [RouterOutlet, MainNav, StoreBrand, StoreFooter, WhatsappLink],
+  imports: [
+    RouterOutlet,
+    MainNav,
+    StoreBrand,
+    StoreFooter,
+    WhatsappLink,
+    CompareBar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
-      background: color-mix(in srgb, var(--store-secondary) 92%, #000);
+      background: var(--page-bg);
       color: #f5f5f5;
       font-family: 'Arial Narrow', Arial, system-ui, sans-serif;
+      color-scheme: dark;
+      --page-bg: color-mix(in srgb, var(--store-secondary) 92%, #000);
+      --bar-bg: color-mix(in srgb, var(--store-secondary) 80%, #000);
+      --bar-fg: #f5f5f5;
+      --badge-free: #4ade80;
       --card-bg: color-mix(in srgb, var(--store-secondary) 70%, #fff 6%);
       --card-border: color-mix(in srgb, var(--store-primary) 40%, transparent);
       --card-radius: 4px;
@@ -61,6 +74,8 @@ import { WhatsappLink } from '../ui/whatsapp-link';
     <main><router-outlet /></main>
     <div class="footer"><sf-store-footer /></div>
     <sf-whatsapp-link class="floating" label="WhatsApp" />
+    <!-- Dentro do layout para herdar as cores do template. -->
+    <sf-compare-bar />
   `,
 })
 export class BoldLayout {}

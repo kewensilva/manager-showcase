@@ -86,6 +86,13 @@ enum ProductCondition {
   USED
 }
 
+enum RegulatoryClass {
+  EBIKE
+  SELF_PROPELLED
+  MOPED
+  MOTORCYCLE
+}
+
 enum LeadStatus {
   NEW
   CONTACTED
@@ -394,6 +401,12 @@ model ProductSpecification {
   motorPowerW       Int?
   chargingTimeHours Decimal? @db.Decimal(4, 1)
   weightKg          Decimal? @db.Decimal(6, 1)
+  /// Demais campos da ficha técnica, pelas chaves do catálogo de
+  /// libs/shared/vehicle (validados pela API): { "torqueNm": 45, ... }.
+  details           Json     @default("{}")
+  /// Enquadramento na Resolução CONTRAN 996/2023, recalculado a cada
+  /// gravação da ficha; nulo = dados insuficientes.
+  regulatoryClass   RegulatoryClass?
   /// Demais especificações livres: [{ "label": "...", "value": "..." }].
   extra             Json     @default("[]")
   createdAt         DateTime @default(now())
@@ -404,6 +417,7 @@ model ProductSpecification {
 
   @@unique([productId, tenantId])
   @@index([tenantId])
+  @@index([tenantId, regulatoryClass])
   @@map("product_specifications")
 }
 

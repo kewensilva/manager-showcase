@@ -25,6 +25,11 @@ export function productUrl(slug: string): string {
   return `${BASE}/products/${encodeURIComponent(slug)}`;
 }
 
+/** Veículos do comparador, na ordem pedida (máx. COMPARE_MAX). */
+export function compareUrl(slugs: string[]): string {
+  return `${BASE}/compare?slugs=${slugs.map(encodeURIComponent).join(',')}`;
+}
+
 /** Ações do visitante (envio de contato, clique no WhatsApp). */
 @Injectable({ providedIn: 'root' })
 export class StorefrontApi {

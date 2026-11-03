@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { formatPhone } from '../data/format';
 import { StoreContext } from '../data/store-context';
+import { CompareBar } from '../ui/compare-bar';
 import { MainNav } from '../ui/main-nav';
 import { StoreBrand } from '../ui/store-brand';
 import { StoreFooter } from '../ui/store-footer';
@@ -10,16 +11,24 @@ import { WhatsappLink } from '../ui/whatsapp-link';
 /** Clássico: barra de contato, cabeçalho claro e rodapé na cor secundária. */
 @Component({
   selector: 'sf-classic-layout',
-  imports: [RouterOutlet, MainNav, StoreBrand, StoreFooter, WhatsappLink],
+  imports: [
+    RouterOutlet,
+    MainNav,
+    StoreBrand,
+    StoreFooter,
+    WhatsappLink,
+    CompareBar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
-      background: #f7f7f5;
+      background: var(--page-bg);
       color: #1f2328;
       font-family: Georgia, 'Times New Roman', serif;
+      --page-bg: #f7f7f5;
       --card-radius: 6px;
       --button-radius: 6px;
     }
@@ -81,6 +90,8 @@ import { WhatsappLink } from '../ui/whatsapp-link';
     <main><router-outlet /></main>
     <div class="footer"><sf-store-footer /></div>
     <sf-whatsapp-link class="floating" label="WhatsApp" />
+    <!-- Dentro do layout para herdar as cores do template. -->
+    <sf-compare-bar />
   `,
 })
 export class ClassicLayout {

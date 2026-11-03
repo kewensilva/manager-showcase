@@ -1,7 +1,14 @@
-import type { ProductSort } from '@manager-showcase/shared/contracts';
+import {
+  COMPARE_MAX,
+  type LicenseFilter,
+  type ProductSort,
+} from '@manager-showcase/shared/contracts';
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   Equals,
+  IsArray,
   IsEmail,
   IsEnum,
   IsIn,
@@ -27,6 +34,30 @@ const SORTS: ProductSort[] = [
   'price_desc',
   'range_desc',
 ];
+
+const LICENSES: LicenseFilter[] = ['none', 'required'];
+
+/** ?slugs=a,b,c — veículos do comparador, na ordem pedida. */
+export class CompareQueryDto {
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? [
+          ...new Set(
+            value
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean),
+          ),
+        ]
+      : value,
+  )
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(COMPARE_MAX)
+  @Matches(/^[a-z0-9]+(-[a-z0-9]+)*$/, { each: true })
+  @MaxLength(120, { each: true })
+  slugs!: string[];
+}
 
 export class PublicProductsQueryDto {
   @IsOptional()
@@ -56,6 +87,10 @@ export class PublicProductsQueryDto {
   @IsInt()
   @Min(0)
   minRangeKm?: number;
+
+  @IsOptional()
+  @IsIn(LICENSES)
+  license?: LicenseFilter;
 
   @IsOptional()
   @IsIn(SORTS)

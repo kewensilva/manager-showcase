@@ -42,6 +42,9 @@ function contactRequired(group: AbstractControl): ValidationErrors | null {
     }
     input,
     textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
       font: inherit;
       padding: 10px 12px;
       border: 1px solid var(--field-border, #cbd5e1);
@@ -66,6 +69,7 @@ function contactRequired(group: AbstractControl): ValidationErrors | null {
       font-weight: 400;
     }
     .consent input {
+      width: auto;
       margin-top: 3px;
     }
     .trap {
@@ -80,7 +84,7 @@ function contactRequired(group: AbstractControl): ValidationErrors | null {
       border: 0;
       border-radius: var(--button-radius, 999px);
       background: var(--store-primary);
-      color: #fff;
+      color: var(--store-on-primary, #fff);
       font: inherit;
       font-weight: 700;
       cursor: pointer;

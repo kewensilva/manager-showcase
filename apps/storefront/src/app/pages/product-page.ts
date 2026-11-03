@@ -10,9 +10,15 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ProductDetailView } from '@manager-showcase/shared/contracts';
+import { formatSpecValue, specField } from '@manager-showcase/shared/vehicle';
 import {
   CATEGORY_LABELS,
+  CompareToggle,
   LeadForm,
+  RegulatoryBadge,
+  RegulatoryPanel,
+  SpecSheetView,
+  specValuesFromView,
   StoreContext,
   StoreImage,
   WhatsappLink,
@@ -23,7 +29,16 @@ import { Seo } from '../seo';
 
 @Component({
   selector: 'sf-product-page',
-  imports: [RouterLink, StoreImage, WhatsappLink, LeadForm],
+  imports: [
+    RouterLink,
+    StoreImage,
+    WhatsappLink,
+    LeadForm,
+    CompareToggle,
+    RegulatoryBadge,
+    RegulatoryPanel,
+    SpecSheetView,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './page.scss',
   template: `
@@ -80,39 +95,20 @@ import { Seo } from '../seo';
               "
             />
 
-            @if (p.specification; as spec) {
-              <h2>Especificações</h2>
-              <dl class="specs">
-                @if (spec.rangeKm) {
-                  <dt>Autonomia</dt>
-                  <dd>{{ spec.rangeKm }} km</dd>
+            @if (highlights().length) {
+              <ul class="highlights">
+                @for (h of highlights(); track h.label) {
+                  <li>
+                    <strong>{{ h.value }}</strong>
+                    <span>{{ h.label }}</span>
+                  </li>
                 }
-                @if (spec.topSpeedKmh) {
-                  <dt>Velocidade máxima</dt>
-                  <dd>{{ spec.topSpeedKmh }} km/h</dd>
-                }
-                @if (spec.motorPowerW) {
-                  <dt>Potência do motor</dt>
-                  <dd>{{ spec.motorPowerW }} W</dd>
-                }
-                @if (spec.batteryKwh) {
-                  <dt>Bateria</dt>
-                  <dd>{{ spec.batteryKwh }} kWh</dd>
-                }
-                @if (spec.chargingTimeHours) {
-                  <dt>Tempo de recarga</dt>
-                  <dd>{{ spec.chargingTimeHours }} h</dd>
-                }
-                @if (spec.weightKg) {
-                  <dt>Peso</dt>
-                  <dd>{{ spec.weightKg }} kg</dd>
-                }
-                @for (item of spec.extra; track item.label) {
-                  <dt>{{ item.label }}</dt>
-                  <dd>{{ item.value }}</dd>
-                }
-              </dl>
+              </ul>
             }
+            <div class="cta-row">
+              <sf-compare-toggle [item]="compareItem()" />
+              <sf-regulatory-badge [value]="p.regulatoryClass" />
+            </div>
           </div>
         </div>
 
@@ -120,6 +116,19 @@ import { Seo } from '../seo';
           <section>
             <h2>Sobre o veículo</h2>
             <p class="text">{{ p.description }}</p>
+          </section>
+        }
+
+        @if (p.regulatoryClass) {
+          <section>
+            <sf-regulatory-panel [value]="p.regulatoryClass" />
+          </section>
+        }
+
+        @if (p.specification) {
+          <section>
+            <h2>Ficha técnica</h2>
+            <sf-spec-sheet [spec]="p.specification" />
           </section>
         }
 
@@ -151,6 +160,29 @@ export class ProductPage {
   protected readonly selected = linkedSignal(
     () => this.product.value()?.images[0] ?? null,
   );
+  /** Números grandes do topo: o que mais pesa na escolha. */
+  protected readonly highlights = computed(() => {
+    const values = specValuesFromView(
+      this.product.value()?.specification ?? null,
+    );
+    return (
+      ['rangeKm', 'topSpeedKmh', 'chargingTimeHours', 'motorPowerW'] as const
+    ).flatMap((key) => {
+      const field = specField(key);
+      const value = values[key];
+      return field && value !== undefined
+        ? [{ label: field.label, value: formatSpecValue(field, value) }]
+        : [];
+    });
+  });
+  protected readonly compareItem = computed(() => {
+    const p = this.product.value();
+    return {
+      slug: p?.slug ?? this.slug(),
+      name: p?.name ?? '',
+      coverUrl: p?.images[0]?.url ?? null,
+    };
+  });
   protected readonly notFound = computed(() => {
     const error = this.product.error();
     return error instanceof HttpErrorResponse && error.status === 404;

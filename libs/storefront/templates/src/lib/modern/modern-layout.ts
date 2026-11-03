@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { CompareBar } from '../ui/compare-bar';
 import { MainNav } from '../ui/main-nav';
 import { StoreBrand } from '../ui/store-brand';
 import { StoreFooter } from '../ui/store-footer';
@@ -8,15 +9,23 @@ import { WhatsappLink } from '../ui/whatsapp-link';
 /** Moderno: cabeçalho fixo translúcido, muito respiro e cantos arredondados. */
 @Component({
   selector: 'sf-modern-layout',
-  imports: [RouterOutlet, MainNav, StoreBrand, StoreFooter, WhatsappLink],
+  imports: [
+    RouterOutlet,
+    MainNav,
+    StoreBrand,
+    StoreFooter,
+    WhatsappLink,
+    CompareBar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
-      background: #fff;
+      background: var(--page-bg);
       color: #111827;
+      --page-bg: #fff;
       font-family:
         system-ui,
         -apple-system,
@@ -66,6 +75,8 @@ import { WhatsappLink } from '../ui/whatsapp-link';
     <main><router-outlet /></main>
     <div class="footer"><sf-store-footer /></div>
     <sf-whatsapp-link class="floating" label="WhatsApp" />
+    <!-- Dentro do layout para herdar as cores do template. -->
+    <sf-compare-bar />
   `,
 })
 export class ModernLayout {}

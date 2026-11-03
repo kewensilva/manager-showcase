@@ -14,10 +14,16 @@ import { Prisma } from '../../generated/prisma/client';
 import {
   LeadSource,
   ProductStatus,
+  RegulatoryClass,
   StorefrontEventType,
 } from '../../generated/prisma/enums';
+import { specValuesOf } from '../store/spec-values';
 import { StorageService } from '../storage/storage.service';
-import { CreatePublicLeadDto, PublicProductsQueryDto } from './dto/public.dto';
+import {
+  CompareQueryDto,
+  CreatePublicLeadDto,
+  PublicProductsQueryDto,
+} from './dto/public.dto';
 
 /** Status de produto exibidos na vitrine. */
 const VISIBLE = { status: ProductStatus.ACTIVE };
@@ -31,10 +37,29 @@ const ORDER_BY: Record<string, Prisma.ProductOrderByWithRelationInput[]> = {
 
 const CARD_INCLUDE = {
   images: { orderBy: { position: 'asc' }, take: 1 },
-  specification: { select: { rangeKm: true, topSpeedKmh: true } },
+  specification: {
+    select: { rangeKm: true, topSpeedKmh: true, regulatoryClass: true },
+  },
 } satisfies Prisma.ProductInclude;
 
 type CardRow = Prisma.ProductGetPayload<{ include: typeof CARD_INCLUDE }>;
+
+const DETAIL_INCLUDE = {
+  images: { orderBy: { position: 'asc' } },
+  specification: true,
+} satisfies Prisma.ProductInclude;
+
+type DetailRow = Prisma.ProductGetPayload<{ include: typeof DETAIL_INCLUDE }>;
+
+/** Enquadramentos que dispensam habilitação (Res. 996, arts. 11 e 12). */
+const NO_LICENSE: RegulatoryClass[] = [
+  RegulatoryClass.EBIKE,
+  RegulatoryClass.SELF_PROPELLED,
+];
+const LICENSE: RegulatoryClass[] = [
+  RegulatoryClass.MOPED,
+  RegulatoryClass.MOTORCYCLE,
+];
 
 function asRecord(value: Prisma.JsonValue): Record<string, string> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -117,8 +142,21 @@ export class PublicService {
       ...(query.minPrice !== undefined || query.maxPrice !== undefined
         ? { price: { gte: query.minPrice, lte: query.maxPrice } }
         : {}),
-      ...(query.minRangeKm !== undefined
-        ? { specification: { rangeKm: { gte: query.minRangeKm } } }
+      ...(query.minRangeKm !== undefined || query.license
+        ? {
+            specification: {
+              ...(query.minRangeKm !== undefined
+                ? { rangeKm: { gte: query.minRangeKm } }
+                : {}),
+              ...(query.license
+                ? {
+                    regulatoryClass: {
+                      in: query.license === 'none' ? NO_LICENSE : LICENSE,
+                    },
+                  }
+                : {}),
+            },
+          }
         : {}),
       ...(search
         ? {
@@ -151,52 +189,26 @@ export class PublicService {
   async product(slug: string): Promise<ProductDetailView> {
     const product = await this.db.client.product.findFirst({
       where: { slug, ...VISIBLE },
-      include: {
-        images: { orderBy: { position: 'asc' } },
-        specification: true,
-      },
+      include: DETAIL_INCLUDE,
     });
     if (!product) throw new NotFoundException('Veículo não encontrado');
+    return this.toDetail(product);
+  }
 
-    const spec = product.specification;
-    const specification: ProductSpecView | null = spec && {
-      batteryKwh: spec.batteryKwh?.toString() ?? null,
-      rangeKm: spec.rangeKm,
-      topSpeedKmh: spec.topSpeedKmh,
-      motorPowerW: spec.motorPowerW,
-      chargingTimeHours: spec.chargingTimeHours?.toString() ?? null,
-      weightKg: spec.weightKg?.toString() ?? null,
-      extra: Array.isArray(spec.extra)
-        ? spec.extra.filter(
-            (item): item is { label: string; value: string } =>
-              !!item &&
-              typeof item === 'object' &&
-              typeof (item as Record<string, unknown>)['label'] === 'string' &&
-              typeof (item as Record<string, unknown>)['value'] === 'string',
-          )
-        : [],
-    };
-
-    return {
-      slug: product.slug,
-      name: product.name,
-      brand: product.brand,
-      model: product.model,
-      year: product.year,
-      category: product.category,
-      condition: product.condition,
-      price: product.price?.toString() ?? null,
-      featured: product.featured,
-      rangeKm: spec?.rangeKm ?? null,
-      topSpeedKmh: spec?.topSpeedKmh ?? null,
-      description: product.description,
-      images: product.images.map((image) => ({
-        url: this.storage.publicUrlFor(image.storageKey) as string,
-        altText: image.altText,
-      })),
-      specification,
-      updatedAt: product.updatedAt.toISOString(),
-    };
+  /**
+   * Veículos do comparador, na ordem pedida. Slugs de outra loja, rascunhos
+   * ou inexistentes são omitidos (a vitrine mostra só os que vieram).
+   */
+  async compare(query: CompareQueryDto): Promise<ProductDetailView[]> {
+    const rows = await this.db.client.product.findMany({
+      where: { slug: { in: query.slugs }, ...VISIBLE },
+      include: DETAIL_INCLUDE,
+    });
+    const bySlug = new Map(rows.map((row) => [row.slug, row]));
+    return query.slugs.flatMap((slug) => {
+      const row = bySlug.get(slug);
+      return row ? [this.toDetail(row)] : [];
+    });
   }
 
   /**
@@ -261,6 +273,59 @@ export class PublicService {
     return product?.id ?? null;
   }
 
+  private toDetail(product: DetailRow): ProductDetailView {
+    const spec = product.specification;
+    const specification: ProductSpecView | null = spec && {
+      batteryKwh: spec.batteryKwh?.toString() ?? null,
+      rangeKm: spec.rangeKm,
+      topSpeedKmh: spec.topSpeedKmh,
+      motorPowerW: spec.motorPowerW,
+      chargingTimeHours: spec.chargingTimeHours?.toString() ?? null,
+      weightKg: spec.weightKg?.toString() ?? null,
+      details: specValuesOf({
+        ...spec,
+        // Só os campos de `details`; as colunas já vêm acima.
+        batteryKwh: null,
+        rangeKm: null,
+        topSpeedKmh: null,
+        motorPowerW: null,
+        chargingTimeHours: null,
+        weightKg: null,
+      }),
+      extra: Array.isArray(spec.extra)
+        ? spec.extra.filter(
+            (item): item is { label: string; value: string } =>
+              !!item &&
+              typeof item === 'object' &&
+              typeof (item as Record<string, unknown>)['label'] === 'string' &&
+              typeof (item as Record<string, unknown>)['value'] === 'string',
+          )
+        : [],
+    };
+
+    return {
+      slug: product.slug,
+      name: product.name,
+      brand: product.brand,
+      model: product.model,
+      year: product.year,
+      category: product.category,
+      condition: product.condition,
+      price: product.price?.toString() ?? null,
+      featured: product.featured,
+      rangeKm: spec?.rangeKm ?? null,
+      topSpeedKmh: spec?.topSpeedKmh ?? null,
+      regulatoryClass: spec?.regulatoryClass ?? null,
+      description: product.description,
+      images: product.images.map((image) => ({
+        url: this.storage.publicUrlFor(image.storageKey) as string,
+        altText: image.altText,
+      })),
+      specification,
+      updatedAt: product.updatedAt.toISOString(),
+    };
+  }
+
   private toCard(row: CardRow): ProductCardView {
     const cover = row.images[0];
     return {
@@ -281,6 +346,7 @@ export class PublicService {
         : null,
       rangeKm: row.specification?.rangeKm ?? null,
       topSpeedKmh: row.specification?.topSpeedKmh ?? null,
+      regulatoryClass: row.specification?.regulatoryClass ?? null,
     };
   }
 

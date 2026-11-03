@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { classifyVehicle } from '@manager-showcase/shared/vehicle';
 import { ClsService } from 'nestjs-cls';
 import type { RequestContext } from '../../common/context/request-context';
 import { TenantPrismaService } from '../../database/tenant-prisma.service';
@@ -20,6 +21,7 @@ import {
   UpdateProductDto,
 } from './dto/product.dto';
 import { PlanLimitsService } from './plan-limits.service';
+import { specValuesOf } from './spec-values';
 
 /** Máximo de fotos por veículo. */
 export const MAX_IMAGES = 12;
@@ -292,7 +294,13 @@ export class StoreProductsService {
   }
 
   private async saveSpecification(productId: string, spec: SpecificationDto) {
+    const details =
+      spec.details &&
+      Object.fromEntries(
+        Object.entries(spec.details).filter(([, value]) => value !== null),
+      );
     const data = {
+      ...(details ? { details } : {}),
       batteryKwh: decimal(spec.batteryKwh),
       rangeKm: spec.rangeKm,
       topSpeedKmh: spec.topSpeedKmh,
@@ -303,7 +311,7 @@ export class StoreProductsService {
         ? { extra: spec.extra.map(({ label, value }) => ({ label, value })) }
         : {}),
     };
-    await this.db.client.productSpecification.upsert({
+    const saved = await this.db.client.productSpecification.upsert({
       where: { productId },
       update: data,
       create: {
@@ -311,6 +319,14 @@ export class StoreProductsService {
         ...data,
       } as Prisma.ProductSpecificationUncheckedCreateInput,
     });
+    // Enquadramento sobre a ficha completa (campos não enviados continuam).
+    const classification = classifyVehicle(specValuesOf(saved));
+    if (classification.class !== saved.regulatoryClass) {
+      await this.db.client.productSpecification.update({
+        where: { productId },
+        data: { regulatoryClass: classification.class },
+      });
+    }
   }
 
   /** "volt-city" ou, se ocupado, "volt-city-2", "volt-city-3"… */

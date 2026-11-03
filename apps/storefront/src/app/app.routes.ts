@@ -17,6 +17,11 @@ export const appRoutes: Route[] = [
       import('./pages/product-page').then((m) => m.ProductPage),
   },
   {
+    path: 'comparar',
+    loadComponent: () =>
+      import('./pages/compare-page').then((m) => m.ComparePage),
+  },
+  {
     path: 'contato',
     loadComponent: () =>
       import('./pages/contact-page').then((m) => m.ContactPage),

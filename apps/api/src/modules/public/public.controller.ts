@@ -13,6 +13,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../common/decorators/public.decorator';
 import {
+  CompareQueryDto,
   CreatePublicLeadDto,
   PublicProductsQueryDto,
   WhatsappClickDto,
@@ -45,6 +46,13 @@ export class PublicController {
   @Header('Vary', 'X-Storefront-Host, Host')
   products(@Query() query: PublicProductsQueryDto) {
     return this.service.products(query);
+  }
+
+  @Get('compare')
+  @Header('Cache-Control', CACHE)
+  @Header('Vary', 'X-Storefront-Host, Host')
+  compare(@Query() query: CompareQueryDto) {
+    return this.service.compare(query);
   }
 
   @Get('products/:slug')

@@ -2,7 +2,11 @@
  * Contrato da API pública da vitrine (/api/public/*), usado pela API e pelo
  * app storefront. Só contém dados públicos da loja.
  */
-import type { ProductCategory, ProductCondition } from './enums';
+import type {
+  ProductCategory,
+  ProductCondition,
+  RegulatoryClass,
+} from './enums';
 
 /** Cabeçalho com o hostname da vitrine, enviado pelo servidor SSR à API. */
 export const STOREFRONT_HOST_HEADER = 'x-storefront-host';
@@ -52,6 +56,8 @@ export interface ProductSpecView {
   motorPowerW: number | null;
   chargingTimeHours: string | null;
   weightKg: string | null;
+  /** Demais campos da ficha técnica (chaves do catálogo de shared/vehicle). */
+  details: Record<string, number | boolean | string>;
   extra: { label: string; value: string }[];
 }
 
@@ -69,6 +75,8 @@ export interface ProductCardView {
   cover: ProductImageView | null;
   rangeKm: number | null;
   topSpeedKmh: number | null;
+  /** Enquadramento na Resolução CONTRAN 996/2023; nulo = ficha incompleta. */
+  regulatoryClass: RegulatoryClass | null;
 }
 
 export interface ProductDetailView extends Omit<ProductCardView, 'cover'> {
@@ -85,6 +93,12 @@ export interface ProductPage {
   pageSize: number;
 }
 
+/** Máximo de veículos lado a lado no comparador. */
+export const COMPARE_MAX = 4;
+
+/** Filtro de habilitação: "none" = bicicleta elétrica e autopropelido. */
+export type LicenseFilter = 'none' | 'required';
+
 export type ProductSort = 'recent' | 'price_asc' | 'price_desc' | 'range_desc';
 
 export interface ProductQuery {
@@ -93,6 +107,7 @@ export interface ProductQuery {
   minPrice?: number;
   maxPrice?: number;
   minRangeKm?: number;
+  license?: LicenseFilter;
   sort?: ProductSort;
   page?: number;
   pageSize?: number;

@@ -89,12 +89,29 @@ export class StoreContext {
   }
 }
 
+/** Texto legível sobre uma cor (#RRGGBB): preto em cores claras, branco nas escuras. */
+export function readableOn(hex: string): string {
+  const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!match) return '#fff';
+  const [r, g, b] = match.slice(1).map((c) => {
+    const v = parseInt(c, 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Ponto em que o contraste com preto e com branco se iguala.
+  return luminance > 0.179 ? '#0a0a0a' : '#fff';
+}
+
 /** Aplica as cores e o favicon da loja no documento (também no SSR). */
 function applyTheme(document: Document, view: StorefrontView): void {
   const root = document.documentElement;
   root.lang = 'pt-BR';
   root.style.setProperty('--store-primary', view.theme.primaryColor);
   root.style.setProperty('--store-secondary', view.theme.secondaryColor);
+  root.style.setProperty(
+    '--store-on-primary',
+    readableOn(view.theme.primaryColor),
+  );
   root.setAttribute('data-template', view.template.key);
 
   if (view.theme.faviconUrl) {

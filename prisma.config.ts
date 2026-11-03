@@ -5,7 +5,7 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
-    seed: 'tsx prisma/seed.ts',
+    seed: 'tsx --tsconfig tsconfig.base.json prisma/seed.ts',
   },
   datasource: {
     // Migrations usam a conexão direta (no Supabase, a porta 5432 sem pooler);

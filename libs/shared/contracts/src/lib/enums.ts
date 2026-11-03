@@ -87,6 +87,16 @@ export const ProductCondition = {
 export type ProductCondition =
   (typeof ProductCondition)[keyof typeof ProductCondition];
 
+/** Enquadramento na Resolução CONTRAN nº 996/2023 (calculado pela ficha técnica). */
+export const RegulatoryClass = {
+  EBIKE: 'EBIKE',
+  SELF_PROPELLED: 'SELF_PROPELLED',
+  MOPED: 'MOPED',
+  MOTORCYCLE: 'MOTORCYCLE',
+} as const;
+export type RegulatoryClass =
+  (typeof RegulatoryClass)[keyof typeof RegulatoryClass];
+
 export const LeadStatus = {
   NEW: 'NEW',
   CONTACTED: 'CONTACTED',

@@ -18,7 +18,16 @@ import {
   MinLength,
   ValidateIf,
   ValidateNested,
+  ValidationArguments,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+  Validate,
 } from 'class-validator';
+import {
+  SPEC_COLUMNS,
+  type SpecValues,
+  validateSpecValues,
+} from '@manager-showcase/shared/vehicle';
 import {
   ProductCategory,
   ProductCondition,
@@ -60,6 +69,32 @@ export class SpecExtraDto {
   @MinLength(1)
   @MaxLength(120)
   value!: string;
+}
+
+/**
+ * Ficha técnica detalhada, validada pelo catálogo de libs/shared/vehicle.
+ * As colunas próprias (autonomia, potência…) vêm nos campos do DTO, não aqui.
+ */
+@ValidatorConstraint({ name: 'specDetails' })
+export class SpecDetailsConstraint implements ValidatorConstraintInterface {
+  private errors: string[] = [];
+
+  validate(value: unknown): boolean {
+    this.errors = validateSpecValues(value);
+    if (!this.errors.length) {
+      const columns = Object.keys(value as object).filter((key) =>
+        (SPEC_COLUMNS as readonly string[]).includes(key),
+      );
+      this.errors = columns.map(
+        (key) => `${key} deve ser enviado fora de details`,
+      );
+    }
+    return this.errors.length === 0;
+  }
+
+  defaultMessage(args: ValidationArguments): string {
+    return `${args.property}: ${this.errors.join('; ')}`;
+  }
 }
 
 /** Especificações técnicas. `null` limpa o campo. */
@@ -105,6 +140,11 @@ export class SpecificationDto {
   @Min(0)
   @Max(99999)
   weightKg?: number | null;
+
+  /** Substitui a ficha detalhada inteira; `null` em um campo = não informado. */
+  @IsOptional()
+  @Validate(SpecDetailsConstraint)
+  details?: SpecValues;
 
   @IsOptional()
   @IsArray()
