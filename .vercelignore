@@ -1,0 +1,18 @@
+# Arquivos que o `vercel deploy` (CLI) não envia. Segredos ficam de fora.
+.env
+.env.local
+**/.env
+.git
+.claude
+node_modules
+**/node_modules
+dist
+tmp
+.nx
+.angular
+apps/*/dist
+apps/api/build
+apps/api/src/generated
+coverage
+playwright-report
+test-results

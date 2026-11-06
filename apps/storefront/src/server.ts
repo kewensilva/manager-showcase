@@ -9,6 +9,7 @@ import {
   type SitemapEntry,
   type StorefrontView,
   normalizeHostname,
+  parseTrustProxy,
 } from '@manager-showcase/shared/contracts';
 import type { StorefrontRequestContext } from '@manager-showcase/storefront/templates';
 import express, { type Request, type Response } from 'express';
@@ -29,7 +30,10 @@ const MISS_TTL_MS = 10_000;
 
 const app = express();
 // Atrás de proxy/CDN, define de quem confiar X-Forwarded-For (IP do visitante).
-app.set('trust proxy', process.env['TRUST_PROXY'] ?? 'loopback');
+app.set(
+  'trust proxy',
+  parseTrustProxy(process.env['TRUST_PROXY'] ?? 'loopback'),
+);
 app.disable('x-powered-by');
 // Headers de segurança. Sem CSP por enquanto: o SSR do Angular injeta
 // estilos e o script de event replay inline (exigiria nonce por requisição).

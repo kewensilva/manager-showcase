@@ -8,6 +8,29 @@
 > funções serverless foram exercitadas localmente (mesmo `handler`), mas o
 > primeiro deploy pode exigir ajustes nos `vercel.json`.
 
+## Demonstração no ar (Vercel Hobby + Neon + Cloudflare R2)
+
+Montada sem domínio próprio, só para demonstrar:
+
+| Peça           | URL                                      |
+| -------------- | ---------------------------------------- |
+| Master Admin   | https://showcase-demo-admin.vercel.app   |
+| Painel da loja | https://showcase-demo-painel.vercel.app  |
+| API            | https://showcase-demo-api.vercel.app/api |
+| Vitrines       | https://<slug>-showcase.vercel.app       |
+
+- Banco no **Neon** (São Paulo) e fotos no **Cloudflare R2** (URL pública
+  `r2.dev`). Credenciais e senhas ficam em `deploy/vercel/.env` (fora do git).
+- Sem domínio, cada loja ganha um alias `*.vercel.app` no projeto da vitrine,
+  marcado como domínio principal no banco. **Loja criada durante a demo:**
+  depois de publicá-la, rode `deploy/vercel/add-store-domain.sh <slug>`.
+- `PLATFORM_BASE_DOMAIN=vitrine.demo` é só um marcador: os subdomínios gerados
+  não resolvem.
+- Sem SMTP: convites por e-mail não são enviados.
+- Deploy pelo CLI, a partir da raiz: `vercel link --yes --project <projeto>` e
+  `vercel deploy --prod` (o `.vercelignore` deixa segredos e builds de fora).
+- No Hobby o cron roda uma vez por dia (`apps/api/vercel.json`).
+
 ## Visão geral
 
 | Peça                   | Onde                      | Projeto/serviço                              |

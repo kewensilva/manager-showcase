@@ -8,5 +8,5 @@
     "api/index.js": { "maxDuration": 30 }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
-  "crons": [{ "path": "/api/internal/jobs/run", "schedule": "*/10 * * * *" }]
+  "crons": [{ "path": "/api/internal/jobs/run", "schedule": "0 6 * * *" }]
 }

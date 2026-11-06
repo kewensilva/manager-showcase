@@ -70,3 +70,6 @@ apps/store-admin/dist
 apps/e2e/.outbox
 apps/e2e/test-results
 apps/e2e/playwright-report
+.vercel
+.env.local
+.env*

@@ -1,3 +1,4 @@
+import { parseTrustProxy } from '@manager-showcase/shared/contracts';
 import { z } from 'zod';
 
 /** Variável opcional em que vazio (`VAR=` no .env) conta como ausente. */
@@ -25,7 +26,7 @@ export const envSchema = z.object({
   INVITE_TTL_HOURS: z.coerce.number().int().positive().default(72),
   // Quem pode informar o IP do visitante via X-Forwarded-For (servidor SSR,
   // proxy). Valores do Express: "loopback", lista de IPs/sub-redes, número de saltos.
-  TRUST_PROXY: z.string().default('loopback'),
+  TRUST_PROXY: z.string().default('loopback').transform(parseTrustProxy),
   // Segredo compartilhado com o SSR da vitrine para repassar o IP do
   // visitante (x-client-ip) quando o X-Forwarded-For não é confiável (Vercel).
   INTERNAL_API_SECRET: optional(z.string().min(32)),

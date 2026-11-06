@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && pnpm nx build storefront && rm -rf apps/storefront/dist && cp -r dist/apps/storefront apps/storefront/dist",
+  "buildCommand": "cd ../.. && pnpm nx build storefront && rm -rf apps/storefront/dist && cp -r dist/apps/storefront apps/storefront/dist && rm -f apps/storefront/dist/browser/index.csr.html",
   "outputDirectory": "dist/browser",
   "functions": {
     "api/ssr.mjs": { "maxDuration": 15, "includeFiles": "dist/server/**" }
