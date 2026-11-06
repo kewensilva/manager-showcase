@@ -61,6 +61,18 @@ contatos chegam organizados no seu painel"**.
 4. Clique no WhatsApp da vitrine e volte ao **Início**: o clique foi contado.
    "Você sabe quantas pessoas a vitrine levou para o seu WhatsApp."
 
+## 3b. Personalização e pós-venda (5 min) — abas 1 e 2
+
+- Na vitrine, abra um veículo e clique em **Personalizar e ver o total**.
+  Troque a cor, marque o baú e a garantia estendida, e envie o orçamento.
+- No painel, em **Contatos**, mostre o orçamento com os itens e o total.
+  Clique em **Registrar venda**: a moto já sai com as garantias (incluindo a
+  estendida) e a agenda de revisões.
+- Em **Revisões**, mostre a fila de lembretes de hoje e o botão do WhatsApp.
+- Em **Oficina**, abra a OS de exemplo, some uma peça e marque como pronta.
+- Na vitrine, mostre **Minha moto** (link no rodapé): o cliente entra com o
+  CPF e um código que chega por e-mail.
+
 ## 4. Nós colocamos uma loja nova no ar (5 min, opcional) — aba 3
 
 1. **Lojas › Nova loja**: nome (o slug vira o subdomínio) → **Criar loja e

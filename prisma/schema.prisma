@@ -104,6 +104,68 @@ enum LeadStatus {
 enum LeadSource {
   CONTACT_FORM
   PRODUCT_PAGE
+  CONFIGURATOR
+}
+
+enum AddonKind {
+  ACCESSORY
+  SERVICE
+}
+
+/// Serviços que o pós-venda sabe interpretar ao registrar a venda.
+enum ServiceType {
+  EXTENDED_WARRANTY
+  REGISTRATION
+  MAINTENANCE_PLAN
+  OTHER
+}
+
+enum WarrantyKind {
+  VEHICLE
+  BATTERY
+  EXTENDED
+}
+
+enum WarrantyClaimStatus {
+  OPEN
+  APPROVED
+  DENIED
+  DONE
+}
+
+enum MaintenanceStatus {
+  PENDING
+  /// Pedido pelo cliente no portal; a loja confirma a data.
+  REQUESTED
+  SCHEDULED
+  DONE
+  /// Venceu há mais de 30 dias sem ser feita.
+  MISSED
+}
+
+enum ServiceOrderType {
+  MAINTENANCE
+  WARRANTY
+  REPAIR
+}
+
+enum ServiceOrderStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_PARTS
+  READY
+  DELIVERED
+  CANCELED
+}
+
+enum ServiceItemKind {
+  PART
+  LABOR
+}
+
+enum ReminderChannel {
+  EMAIL
+  WHATSAPP
 }
 
 enum StorefrontEventType {
@@ -221,19 +283,32 @@ model Tenant {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  memberships   Membership[]
-  invites       InviteToken[]
-  storefront    Storefront?
-  theme         TenantTheme?
-  domains       TenantDomain[]
-  products      Product[]
-  productImages ProductImage[]
-  productSpecs  ProductSpecification[]
-  leads         Lead[]
-  settings      StoreSettings?
-  subscriptions Subscription[]
-  auditLogs     AuditLog[]
-  events        StorefrontEvent[]
+  memberships          Membership[]
+  invites              InviteToken[]
+  storefront           Storefront?
+  theme                TenantTheme?
+  domains              TenantDomain[]
+  products             Product[]
+  productImages        ProductImage[]
+  productSpecs         ProductSpecification[]
+  productColors        ProductColor[]
+  productAddons        ProductAddon[]
+  leads                Lead[]
+  customers            Customer[]
+  sales                Sale[]
+  warranties           Warranty[]
+  warrantyClaims       WarrantyClaim[]
+  maintenancePlanItems MaintenancePlanItem[]
+  maintenanceSchedules MaintenanceSchedule[]
+  serviceOrders        ServiceOrder[]
+  serviceOrderItems    ServiceOrderItem[]
+  reminderLogs         ReminderLog[]
+  customerAccessCodes  CustomerAccessCode[]
+  customerSessions     CustomerSession[]
+  settings             StoreSettings?
+  subscriptions        Subscription[]
+  auditLogs            AuditLog[]
+  events               StorefrontEvent[]
 
   @@map("tenants")
 }
@@ -361,6 +436,10 @@ model Product {
   tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   images        ProductImage[]
   specification ProductSpecification?
+  colors        ProductColor[]
+  addons        ProductAddon[]
+  maintenance   MaintenancePlanItem[]
+  sales         Sale[]
   leads         Lead[]
   events        StorefrontEvent[]
 
@@ -381,36 +460,92 @@ model ProductImage {
   position   Int      @default(0)
   width      Int?
   height     Int?
+  /// Foto de uma cor do configurador; nula = vale para todas as cores.
+  colorId    String?  @db.Uuid
   createdAt  DateTime @default(now())
+
+  tenant  Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  /// Sem SET NULL: a FK é composta (tenantId é obrigatório). O serviço solta
+  /// as fotos antes de apagar a cor.
+  color   ProductColor? @relation(fields: [colorId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  @@index([tenantId, productId, position])
+  @@index([colorId])
+  @@map("product_images")
+}
+
+/// Cor oferecida no configurador da vitrine.
+model ProductColor {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @db.Uuid
+  productId  String   @db.Uuid
+  name       String
+  /// Amostra da cor, ex.: #1F2937.
+  hex        String   @db.VarChar(7)
+  /// Acréscimo sobre o preço do veículo (pode ser zero).
+  priceDelta Decimal  @default(0) @db.Decimal(12, 2)
+  position   Int      @default(0)
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  images  ProductImage[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, productId, position])
+  @@map("product_colors")
+}
+
+/// Acessório ou serviço que o cliente soma ao veículo no configurador.
+model ProductAddon {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tenantId    String       @db.Uuid
+  productId   String       @db.Uuid
+  kind        AddonKind
+  /// Só para serviços; o pós-venda usa para gerar garantia estendida etc.
+  serviceType ServiceType?
+  name        String
+  description String?
+  price       Decimal      @db.Decimal(12, 2)
+  /// Duração, quando o serviço tem (ex.: garantia estendida de 12 meses).
+  months      Int?
+  position    Int          @default(0)
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
+  @@unique([id, tenantId])
   @@index([tenantId, productId, position])
-  @@map("product_images")
+  @@map("product_addons")
 }
 
 model ProductSpecification {
-  id                String   @id @default(uuid(7)) @db.Uuid
-  tenantId          String   @db.Uuid
-  productId         String   @unique @db.Uuid
+  id                String           @id @default(uuid(7)) @db.Uuid
+  tenantId          String           @db.Uuid
+  productId         String           @unique @db.Uuid
   /// Campos estruturados usados em filtros da vitrine.
-  batteryKwh        Decimal? @db.Decimal(6, 2)
+  batteryKwh        Decimal?         @db.Decimal(6, 2)
   rangeKm           Int?
   topSpeedKmh       Int?
   motorPowerW       Int?
-  chargingTimeHours Decimal? @db.Decimal(4, 1)
-  weightKg          Decimal? @db.Decimal(6, 1)
+  chargingTimeHours Decimal?         @db.Decimal(4, 1)
+  weightKg          Decimal?         @db.Decimal(6, 1)
   /// Demais campos da ficha técnica, pelas chaves do catálogo de
   /// libs/shared/vehicle (validados pela API): { "torqueNm": 45, ... }.
-  details           Json     @default("{}")
+  details           Json             @default("{}")
   /// Enquadramento na Resolução CONTRAN 996/2023, recalculado a cada
   /// gravação da ficha; nulo = dados insuficientes.
   regulatoryClass   RegulatoryClass?
   /// Demais especificações livres: [{ "label": "...", "value": "..." }].
-  extra             Json     @default("[]")
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  extra             Json             @default("[]")
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
@@ -424,19 +559,22 @@ model ProductSpecification {
 // ─── Comercial ───────────────────────────────────────────────────────────────
 
 model Lead {
-  id        String     @id @default(uuid(7)) @db.Uuid
-  tenantId  String     @db.Uuid
-  productId String?    @db.Uuid
-  name      String
-  email     String?
-  phone     String?
-  message   String?
-  status    LeadStatus @default(NEW)
-  source    LeadSource
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @db.Uuid
+  productId     String?    @db.Uuid
+  name          String
+  email         String?
+  phone         String?
+  message       String?
+  status        LeadStatus @default(NEW)
+  source        LeadSource
+  /// Configuração escolhida no configurador, congelada no envio (cor, itens,
+  /// preços e total). Ver ConfigurationSnapshot em shared/contracts.
+  configuration Json?
   /// Momento do aceite da política de privacidade (LGPD).
-  consentAt DateTime
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  consentAt     DateTime
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
   tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   product Product? @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Restrict)
@@ -522,6 +660,285 @@ model StorefrontEvent {
   @@index([tenantId, type, createdAt])
   @@index([productId])
   @@map("storefront_events")
+}
+
+// ─── Pós-venda ───────────────────────────────────────────────────────────────
+
+/// Cliente que comprou na loja. O CPF é a chave do portal "Minha moto".
+model Customer {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @db.Uuid
+  name        String
+  /// CPF somente dígitos.
+  document    String    @db.VarChar(11)
+  email       String?
+  phone       String?
+  birthDate   DateTime? @db.Date
+  addressLine String?
+  city        String?
+  state       String?   @db.VarChar(2)
+  postalCode  String?
+  notes       String?
+  /// Aceite do tratamento de dados no cadastro (LGPD).
+  consentAt   DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sales         Sale[]
+  serviceOrders ServiceOrder[]
+  accessCodes   CustomerAccessCode[]
+  sessions      CustomerSession[]
+
+  @@unique([tenantId, document])
+  @@unique([id, tenantId])
+  @@index([tenantId, name])
+  @@map("customers")
+}
+
+/// Veículo vendido. Nome e configuração ficam copiados: a venda não muda se
+/// o catálogo mudar.
+model Sale {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  tenantId      String   @db.Uuid
+  customerId    String   @db.Uuid
+  productId     String?  @db.Uuid
+  /// Lead de origem; sem FK para não impedir a exclusão do lead (LGPD).
+  leadId        String?  @db.Uuid
+  vehicleName   String
+  colorName     String?
+  /// ConfigurationSnapshot do configurador, quando houver.
+  configuration Json?
+  /// Chassi (VIN).
+  vin           String?
+  plate         String?
+  batterySerial String?
+  soldAt        DateTime @db.Date
+  invoiceNumber String?
+  total         Decimal  @db.Decimal(12, 2)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer      Customer              @relation(fields: [customerId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  product       Product?              @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  warranties    Warranty[]
+  maintenance   MaintenanceSchedule[]
+  serviceOrders ServiceOrder[]
+
+  @@unique([id, tenantId])
+  @@unique([tenantId, vin])
+  @@index([tenantId, soldAt])
+  @@index([tenantId, customerId])
+  @@map("sales")
+}
+
+model Warranty {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tenantId    String       @db.Uuid
+  saleId      String       @db.Uuid
+  kind        WarrantyKind
+  startsAt    DateTime     @db.Date
+  endsAt      DateTime     @db.Date
+  description String?
+  createdAt   DateTime     @default(now())
+
+  tenant Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sale   Sale            @relation(fields: [saleId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  claims WarrantyClaim[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, endsAt])
+  @@map("warranties")
+}
+
+/// Acionamento de garantia.
+model WarrantyClaim {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  tenantId       String              @db.Uuid
+  warrantyId     String              @db.Uuid
+  description    String
+  status         WarrantyClaimStatus @default(OPEN)
+  resolution     String?
+  serviceOrderId String?             @db.Uuid
+  openedAt       DateTime            @default(now())
+  closedAt       DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warranty     Warranty      @relation(fields: [warrantyId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  serviceOrder ServiceOrder? @relation(fields: [serviceOrderId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  @@index([tenantId, status])
+  @@map("warranty_claims")
+}
+
+/// Plano de manutenção preventiva do modelo: vira a agenda de revisões de
+/// cada moto vendida.
+model MaintenancePlanItem {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  tenantId       String   @db.Uuid
+  productId      String   @db.Uuid
+  title          String
+  /// Quilometragem da revisão (ex.: 1000).
+  km             Int?
+  /// Meses depois da venda (ex.: 3).
+  months         Int?
+  /// Itens verificados, ex.: ["Freios", "Pneus", "Bateria"].
+  checklist      Json     @default("[]")
+  estimatedPrice Decimal? @db.Decimal(12, 2)
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([tenantId, productId, position])
+  @@map("maintenance_plan_items")
+}
+
+/// Revisão prevista para uma moto vendida.
+model MaintenanceSchedule {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  tenantId       String            @db.Uuid
+  saleId         String            @db.Uuid
+  title          String
+  /// Data prevista; nula quando a revisão é só por quilometragem.
+  dueAt          DateTime?         @db.Date
+  dueKm          Int?
+  checklist      Json              @default("[]")
+  estimatedPrice Decimal?          @db.Decimal(12, 2)
+  status         MaintenanceStatus @default(PENDING)
+  requestedAt    DateTime?
+  scheduledFor   DateTime?
+  doneAt         DateTime?
+  serviceOrderId String?           @db.Uuid
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sale         Sale          @relation(fields: [saleId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  serviceOrder ServiceOrder? @relation(fields: [serviceOrderId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  reminders    ReminderLog[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, status, dueAt])
+  @@index([saleId])
+  @@map("maintenance_schedules")
+}
+
+/// Ordem de serviço da oficina.
+model ServiceOrder {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  tenantId    String             @db.Uuid
+  /// Sequencial por loja (OS nº 1, 2, 3…).
+  number      Int
+  customerId  String             @db.Uuid
+  saleId      String?            @db.Uuid
+  type        ServiceOrderType
+  status      ServiceOrderStatus @default(OPEN)
+  odometerKm  Int?
+  /// O que o cliente relatou.
+  complaint   String
+  diagnosis   String?
+  notes       String?
+  openedAt    DateTime           @default(now())
+  readyAt     DateTime?
+  deliveredAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer    Customer              @relation(fields: [customerId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  sale        Sale?                 @relation(fields: [saleId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  items       ServiceOrderItem[]
+  maintenance MaintenanceSchedule[]
+  claims      WarrantyClaim[]
+
+  @@unique([tenantId, number])
+  @@unique([id, tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, customerId])
+  @@map("service_orders")
+}
+
+model ServiceOrderItem {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  tenantId       String          @db.Uuid
+  serviceOrderId String          @db.Uuid
+  kind           ServiceItemKind
+  description    String
+  quantity       Decimal         @db.Decimal(10, 2)
+  unitPrice      Decimal         @db.Decimal(12, 2)
+  position       Int             @default(0)
+  createdAt      DateTime        @default(now())
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  serviceOrder ServiceOrder @relation(fields: [serviceOrderId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([serviceOrderId])
+  @@map("service_order_items")
+}
+
+/// Lembrete de revisão enviado; impede mandar o mesmo aviso duas vezes.
+model ReminderLog {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  tenantId   String          @db.Uuid
+  scheduleId String          @db.Uuid
+  channel    ReminderChannel
+  /// "due_soon" (15 dias antes), "due_today" ou "manual".
+  stage      String
+  /// Quem enviou pelo WhatsApp (lembretes manuais).
+  sentById   String?         @db.Uuid
+  sentAt     DateTime        @default(now())
+
+  tenant   Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  schedule MaintenanceSchedule @relation(fields: [scheduleId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@unique([scheduleId, channel, stage])
+  @@map("reminder_logs")
+}
+
+/// Código de 6 dígitos enviado por e-mail para entrar em "Minha moto".
+model CustomerAccessCode {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @db.Uuid
+  customerId String    @db.Uuid
+  /// SHA-256 do código (nunca o código em si).
+  codeHash   String
+  expiresAt  DateTime
+  /// Tentativas erradas; com 5, o código deixa de valer.
+  attempts   Int       @default(0)
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([customerId, createdAt])
+  @@map("customer_access_codes")
+}
+
+/// Sessão do cliente no portal, presa à loja. O cookie leva o token; o banco,
+/// só o hash.
+model CustomerSession {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @db.Uuid
+  customerId String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_sessions")
 }
 
 // ─── Auditoria ───────────────────────────────────────────────────────────────

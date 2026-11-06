@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.schema';
 import { PrismaService } from '../../database/prisma.service';
+import { ReminderJobs } from '../aftersales/reminder-jobs';
 import { DomainsService } from '../domains/domains.service';
 
 export interface JobsReport {
@@ -12,6 +13,7 @@ export interface JobsReport {
     refreshTokens: number;
     invites: number;
   };
+  aftersales: { missed: number; emails: number };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -34,16 +36,22 @@ export class JobsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly domains: DomainsService,
+    private readonly reminders: ReminderJobs,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
   async runAll(): Promise<JobsReport> {
     const domains = await this.domains.recheckPending();
     const retention = await this.applyRetention();
-    if (domains.checked || Object.values(retention).some(Boolean)) {
-      this.logger.log({ domains, retention }, 'Jobs executados');
+    const aftersales = await this.reminders.run();
+    if (
+      domains.checked ||
+      Object.values(retention).some(Boolean) ||
+      Object.values(aftersales).some(Boolean)
+    ) {
+      this.logger.log({ domains, retention, aftersales }, 'Jobs executados');
     }
-    return { domains, retention };
+    return { domains, retention, aftersales };
   }
 
   /**

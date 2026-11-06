@@ -12,8 +12,13 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import {
   DomainStatus,
   DomainType,
+  AddonKind,
   LeadSource,
   LeadStatus,
+  ServiceItemKind,
+  ServiceOrderStatus,
+  ServiceOrderType,
+  ServiceType,
   MembershipRole,
   PlatformRole,
   Prisma,
@@ -25,6 +30,10 @@ import {
   TenantStatus,
   UserStatus,
 } from '../apps/api/src/generated/prisma/client';
+import {
+  planMaintenance,
+  planWarranties,
+} from '../apps/api/src/modules/aftersales/sale-plan';
 import {
   type SpecValues,
   classifyVehicle,
@@ -950,6 +959,9 @@ async function seedStore(
     }
   }
 
+  await seedConfigurator(tenantId, store, productIds);
+  await seedAftersales(tenantId, store, productIds);
+
   const leadCount = await prisma.lead.count({ where: { tenantId } });
   if (leadCount === 0) {
     await prisma.lead.createMany({
@@ -978,6 +990,320 @@ async function seedStore(
   }
 
   return tenant;
+}
+
+/** CPF válido a partir de 9 dígitos (dígitos verificadores calculados). */
+function cpf(base: string): string {
+  const digits = base.split('').map(Number);
+  for (const length of [9, 10]) {
+    const sum = digits
+      .slice(0, length)
+      .reduce((acc, d, i) => acc + d * (length + 1 - i), 0);
+    const rest = (sum * 10) % 11;
+    digits.push(rest === 10 ? 0 : rest);
+  }
+  return digits.join('');
+}
+
+const daysAgo = (days: number) => {
+  const date = new Date();
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCDate(date.getUTCDate() - days);
+  return date;
+};
+
+/**
+ * Configurador e plano de manutenção dos veículos de exemplo. Só cria o que
+ * ainda não existe: edições feitas no painel são preservadas.
+ */
+async function seedConfigurator(
+  tenantId: string,
+  store: DemoStore,
+  productIds: string[],
+) {
+  for (const productId of productIds) {
+    const product = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: { specification: { select: { regulatoryClass: true } } },
+    });
+    const needsPlate =
+      product.specification?.regulatoryClass === 'MOPED' ||
+      product.specification?.regulatoryClass === 'MOTORCYCLE';
+
+    if (!(await prisma.productColor.count({ where: { productId } }))) {
+      await prisma.productColor.createMany({
+        data: [
+          {
+            name: 'Cor da loja',
+            hex: store.primaryColor,
+            priceDelta: 0,
+            isDefault: true,
+          },
+          { name: 'Grafite fosco', hex: '#374151', priceDelta: 350 },
+          { name: 'Branco perolado', hex: '#F3F4F6', priceDelta: 490 },
+        ].map((color, position) => ({
+          ...color,
+          tenantId,
+          productId,
+          position,
+          priceDelta: new Prisma.Decimal(color.priceDelta),
+        })),
+      });
+    }
+
+    if (!(await prisma.productAddon.count({ where: { productId } }))) {
+      const addons = [
+        {
+          kind: AddonKind.ACCESSORY,
+          name: 'Baú traseiro 30 L',
+          price: '289.90',
+        },
+        {
+          kind: AddonKind.ACCESSORY,
+          name: 'Capacete com viseira',
+          price: '199.90',
+          description: 'Certificado pelo Inmetro.',
+        },
+        {
+          kind: AddonKind.ACCESSORY,
+          name: 'Suporte de celular com carregador USB',
+          price: '79.90',
+        },
+        {
+          kind: AddonKind.SERVICE,
+          serviceType: ServiceType.EXTENDED_WARRANTY,
+          name: 'Garantia estendida +12 meses',
+          price: '590.00',
+          months: 12,
+          description: 'Começa quando a garantia de fábrica termina.',
+        },
+        {
+          kind: AddonKind.SERVICE,
+          serviceType: ServiceType.MAINTENANCE_PLAN,
+          name: 'Plano de revisões (1 ano)',
+          price: '390.00',
+          months: 12,
+          description: 'Revisões do primeiro ano com mão de obra inclusa.',
+        },
+        ...(needsPlate
+          ? [
+              {
+                kind: AddonKind.SERVICE,
+                serviceType: ServiceType.REGISTRATION,
+                name: 'Emplacamento e documentação',
+                price: '450.00',
+              },
+            ]
+          : []),
+      ];
+      await prisma.productAddon.createMany({
+        data: addons.map((addon, position) => ({
+          ...addon,
+          tenantId,
+          productId,
+          position,
+          price: new Prisma.Decimal(addon.price),
+        })),
+      });
+    }
+
+    if (!(await prisma.maintenancePlanItem.count({ where: { productId } }))) {
+      await prisma.maintenancePlanItem.createMany({
+        data: [
+          {
+            title: 'Revisão de entrega (1.000 km)',
+            km: 1000,
+            months: 3,
+            checklist: [
+              'Aperto geral',
+              'Freios',
+              'Pneus',
+              'Atualização do painel',
+            ],
+            estimatedPrice: '150.00',
+          },
+          {
+            title: 'Revisão 6 meses',
+            km: 3000,
+            months: 6,
+            checklist: ['Bateria', 'Parte elétrica', 'Freios', 'Suspensão'],
+            estimatedPrice: '220.00',
+          },
+          {
+            title: 'Revisão anual',
+            km: 6000,
+            months: 12,
+            checklist: [
+              'Saúde da bateria',
+              'Rolamentos',
+              'Freios',
+              'Iluminação',
+            ],
+            estimatedPrice: '320.00',
+          },
+        ].map((item, position) => ({
+          ...item,
+          tenantId,
+          productId,
+          position,
+          estimatedPrice: new Prisma.Decimal(item.estimatedPrice),
+        })),
+      });
+    }
+  }
+}
+
+/**
+ * Pós-venda de exemplo: dois clientes com motos, garantias, revisões (uma
+ * vencendo, outra atrasada) e uma OS em andamento. Cada cliente só é criado
+ * uma vez (pelo CPF).
+ */
+async function seedAftersales(
+  tenantId: string,
+  store: DemoStore,
+  productIds: string[],
+) {
+  const index = stores.findIndex((s) => s.slug === store.slug);
+  const people = [
+    {
+      name: `Marina Souza`,
+      base: `1234567${index}0`,
+      soldDaysAgo: 80,
+      phone: '41988880001',
+    },
+    {
+      name: `Rafael Lima`,
+      base: `9876543${index}1`,
+      soldDaysAgo: 100,
+      phone: '41988880002',
+    },
+  ];
+  for (const [i, person] of people.entries()) {
+    const productId = productIds[i % productIds.length];
+    const product = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+      include: {
+        specification: { select: { details: true } },
+        maintenance: { orderBy: { position: 'asc' } },
+      },
+    });
+    const details = (product.specification?.details ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const months = (key: string) =>
+      typeof details[key] === 'number' ? (details[key] as number) : null;
+    const document = cpf(person.base.slice(0, 9));
+    const existing = await prisma.customer.findUnique({
+      where: { tenantId_document: { tenantId, document } },
+      include: { sales: { take: 1, select: { id: true } } },
+    });
+    const created = existing ? null : await createSale();
+    const customerId = existing?.id ?? created?.customerId;
+    const saleId = existing?.sales[0]?.id ?? created?.id;
+    if (i === 1 && customerId && saleId) {
+      await ensureServiceOrder(customerId, saleId);
+    }
+
+    async function createSale() {
+      const customer = await prisma.customer.create({
+        data: {
+          tenantId,
+          name: person.name,
+          document,
+          email: `${person.name.split(' ')[0].toLowerCase()}@${store.slug}.test`,
+          phone: person.phone,
+          city: store.city,
+          state: store.state,
+          consentAt: new Date(),
+        },
+      });
+      const soldAt = daysAgo(person.soldDaysAgo);
+      const sale = await prisma.sale.create({
+        data: {
+          tenantId,
+          customerId: customer.id,
+          productId,
+          vehicleName: product.name,
+          colorName: 'Grafite fosco',
+          soldAt,
+          invoiceNumber: `NF-${1000 + index * 10 + i}`,
+          total: product.price ?? new Prisma.Decimal(0),
+          plate: i === 0 ? null : `BRA${index}E2${i}`,
+        },
+      });
+      await prisma.warranty.createMany({
+        data: planWarranties({
+          soldAt,
+          vehicleMonths: months('warrantyMonths') ?? 12,
+          batteryMonths: months('batteryWarrantyMonths') ?? 24,
+        }).map((w) => ({ ...w, tenantId, saleId: sale.id })),
+      });
+      await prisma.maintenanceSchedule.createMany({
+        data: planMaintenance(soldAt, product.maintenance).map((m) => ({
+          ...m,
+          tenantId,
+          saleId: sale.id,
+          estimatedPrice: m.estimatedPrice
+            ? new Prisma.Decimal(m.estimatedPrice)
+            : null,
+        })),
+      });
+      return sale;
+    }
+  }
+
+  /** OS de exemplo em andamento, uma vez por cliente. */
+  async function ensureServiceOrder(customerId: string, saleId: string) {
+    const complaint = 'Ruído no freio traseiro e farol piscando.';
+    if (
+      await prisma.serviceOrder.findFirst({
+        where: { tenantId, customerId, complaint },
+      })
+    ) {
+      return;
+    }
+    {
+      await prisma.serviceOrder.create({
+        data: {
+          tenantId,
+          number:
+            ((
+              await prisma.serviceOrder.aggregate({
+                where: { tenantId },
+                _max: { number: true },
+              })
+            )._max.number ?? 0) + 1,
+          customerId,
+          saleId,
+          type: ServiceOrderType.REPAIR,
+          status: ServiceOrderStatus.IN_PROGRESS,
+          odometerKm: 1840,
+          complaint,
+          diagnosis:
+            'Pastilha traseira gasta; conector do farol com mau contato.',
+          items: {
+            create: [
+              {
+                kind: ServiceItemKind.PART,
+                description: 'Pastilha de freio traseira',
+                quantity: new Prisma.Decimal(1),
+                unitPrice: new Prisma.Decimal('89.90'),
+                position: 0,
+              },
+              {
+                kind: ServiceItemKind.LABOR,
+                description: 'Troca de pastilha e reparo do conector',
+                quantity: new Prisma.Decimal('1.5'),
+                unitPrice: new Prisma.Decimal('80.00'),
+                position: 1,
+              },
+            ],
+          },
+        },
+      });
+    }
+  }
 }
 
 async function main() {

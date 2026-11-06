@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { AuthStore, errorMessage } from '@manager-showcase/admin/auth';
 import { StatusBadge } from '@manager-showcase/admin/ui';
+import { AftersalesApi } from '../../core/aftersales-api';
 import { StoreApi } from '../../core/store-api';
 
 @Component({
@@ -18,6 +19,10 @@ import { StoreApi } from '../../core/store-api';
   imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    .section-title {
+      margin: 8px 0 -8px;
+      font-size: 16px;
+    }
     .hello p {
       margin: 4px 0 0;
     }
@@ -311,6 +316,61 @@ import { StoreApi } from '../../core/store-api';
           </a>
         </div>
 
+        @if (aftersales.value(); as a) {
+          <h2 class="section-title">Pós-venda</h2>
+          <div class="stats">
+            <a class="stat green" routerLink="/revisoes">
+              <span class="icon"
+                ><mat-icon fontSet="material-symbols-outlined"
+                  >notifications_active</mat-icon
+                ></span
+              >
+              <strong>{{ a.reminderQueue }}</strong>
+              <span>Lembretes para enviar hoje</span>
+            </a>
+            <a class="stat blue" routerLink="/revisoes">
+              <span class="icon"
+                ><mat-icon fontSet="material-symbols-outlined"
+                  >event_upcoming</mat-icon
+                ></span
+              >
+              <strong>{{ a.maintenance.upcomingWeek }}</strong>
+              <span>Revisões nos próximos 7 dias</span>
+            </a>
+            <a class="stat amber" routerLink="/revisoes">
+              <span class="icon"
+                ><mat-icon fontSet="material-symbols-outlined"
+                  >event_busy</mat-icon
+                ></span
+              >
+              <strong>{{
+                a.maintenance.overdue + a.maintenance.requested
+              }}</strong>
+              <span>Revisões atrasadas ou pedidas</span>
+            </a>
+            <a class="stat teal" routerLink="/oficina">
+              <span class="icon"
+                ><mat-icon fontSet="material-symbols-outlined"
+                  >handyman</mat-icon
+                ></span
+              >
+              <strong>{{
+                a.serviceOrders.open + a.serviceOrders.ready
+              }}</strong>
+              <span>OS em aberto ({{ a.serviceOrders.ready }} prontas)</span>
+            </a>
+            <a class="stat slate" routerLink="/garantias">
+              <span class="icon"
+                ><mat-icon fontSet="material-symbols-outlined"
+                  >verified_user</mat-icon
+                ></span
+              >
+              <strong>{{ a.warranties.expiring }}</strong>
+              <span>Garantias vencendo em 30 dias</span>
+            </a>
+          </div>
+        }
+
         <div class="columns">
           <div class="panel">
             <div class="panel-head">
@@ -418,6 +478,10 @@ export class DashboardPage {
   private readonly api = inject(StoreApi);
   private readonly auth = inject(AuthStore);
   protected readonly data = resource({ loader: () => this.api.overview() });
+  private readonly aftersalesApi = inject(AftersalesApi);
+  protected readonly aftersales = resource({
+    loader: () => this.aftersalesApi.overview(),
+  });
   protected readonly firstName = computed(
     () => this.auth.user()?.name.split(' ')[0] ?? '',
   );

@@ -210,3 +210,15 @@ a {
   align-items: center;
   gap: 12px;
 }
+
+.customize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--store-primary);
+  border-radius: var(--button-radius, 999px);
+  font-weight: 700;
+  text-decoration: none;
+}

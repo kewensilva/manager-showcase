@@ -24,6 +24,14 @@ recarrega do zero, sem resto de dados da loja anterior.
 O lojista **não** altera template, cores, domínio nem publicação da vitrine
 (seção 3 do `.CLAUDE.md`). Essas ações são do Master Admin.
 
+Pós-venda (grupo do menu): **Clientes**, **Vendas**, **Oficina**,
+**Revisões** e **Garantias**. Ver [`aftersales.md`](aftersales.md).
+
+No cadastro do veículo também ficam a **Personalização na vitrine** (cores,
+acessórios e serviços, ver [`configurator.md`](configurator.md)) e o **Plano
+de manutenção** do modelo. Em **Contatos**, os orçamentos do configurador
+mostram a configuração e têm o botão **Registrar venda**.
+
 ## Cadastro de veículo (seção 13)
 
 1. **Dados e especificações** — nome, categoria, marca, modelo, ano,

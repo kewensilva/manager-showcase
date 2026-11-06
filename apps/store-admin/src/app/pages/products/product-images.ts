@@ -17,8 +17,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { Notify } from '@manager-showcase/admin/ui';
-import { ProductDetail, ProductImage, StoreApi } from '../../core/store-api';
+import {
+  ProductColor,
+  ProductDetail,
+  ProductImage,
+  StoreApi,
+} from '../../core/store-api';
 
 const MAX_IMAGES = 12;
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -31,6 +37,7 @@ const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 @Component({
   selector: 'sa-product-images',
   imports: [
+    MatSelectModule,
     CdkDropList,
     CdkDrag,
     MatButtonModule,
@@ -146,6 +153,20 @@ const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
                 (change)="saveAlt(image, $any($event.target).value)"
               />
             </mat-form-field>
+            @if (colors().length) {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>Cor</mat-label>
+                <mat-select
+                  [value]="image.colorId"
+                  (selectionChange)="saveColor(image, $event.value)"
+                >
+                  <mat-option [value]="null">Todas as cores</mat-option>
+                  @for (color of colors(); track color.id) {
+                    <mat-option [value]="color.id">{{ color.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
             <div class="row">
               <span class="muted">Foto {{ i + 1 }}</span>
               <button
@@ -174,6 +195,8 @@ export class ProductImages {
 
   readonly productId = input.required<string>();
   readonly images = input.required<ProductImage[]>();
+  /** Cores do configurador: cada foto pode ser de uma cor. */
+  readonly colors = input<ProductColor[]>([]);
   readonly changed = output<ProductDetail>();
 
   /** Cópia local, atualizada na hora ao arrastar (antes da resposta da API). */
@@ -248,6 +271,19 @@ export class ProductImages {
           image.id,
           value.trim() || null,
         ),
+      );
+    } catch (error) {
+      this.notify.error(error);
+    }
+  }
+
+  protected async saveColor(
+    image: ProductImage,
+    colorId: string | null,
+  ): Promise<void> {
+    try {
+      this.apply(
+        await this.api.updateImageColor(this.productId(), image.id, colorId),
       );
     } catch (error) {
       this.notify.error(error);

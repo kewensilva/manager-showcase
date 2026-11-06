@@ -1,7 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  ConfigurationError,
+  type ConfigurationSnapshot,
+  type ProductAddonView,
+  type ProductCardView,
+  buildConfiguration,
+} from '@manager-showcase/shared/contracts';
 import type {
-  ProductCardView,
   ProductDetailView,
   ProductPage,
   ProductSpecView,
@@ -47,6 +57,8 @@ type CardRow = Prisma.ProductGetPayload<{ include: typeof CARD_INCLUDE }>;
 const DETAIL_INCLUDE = {
   images: { orderBy: { position: 'asc' } },
   specification: true,
+  colors: { orderBy: { position: 'asc' } },
+  addons: { where: { active: true }, orderBy: { position: 'asc' } },
 } satisfies Prisma.ProductInclude;
 
 type DetailRow = Prisma.ProductGetPayload<{ include: typeof DETAIL_INCLUDE }>;
@@ -215,11 +227,25 @@ export class PublicService {
    * Registra o contato no tenant da vitrine. Envio com o campo-armadilha
    * preenchido é descartado em silêncio (o robô recebe sucesso).
    */
-  async createLead(dto: CreatePublicLeadDto): Promise<void> {
-    if (dto.website) return;
-    const productId = dto.productSlug
-      ? await this.visibleProductId(dto.productSlug)
-      : null;
+  async createLead(
+    dto: CreatePublicLeadDto,
+  ): Promise<ConfigurationSnapshot | null> {
+    if (dto.website) return null;
+    let productId: string | null = null;
+    let configuration: ConfigurationSnapshot | null = null;
+    if (dto.configuration) {
+      const product = dto.productSlug
+        ? await this.db.client.product.findFirst({
+            where: { slug: dto.productSlug, ...VISIBLE },
+            include: DETAIL_INCLUDE,
+          })
+        : null;
+      if (!product) throw new BadRequestException('Veículo não encontrado');
+      productId = product.id;
+      configuration = this.configure(product, dto.configuration);
+    } else if (dto.productSlug) {
+      productId = await this.visibleProductId(dto.productSlug);
+    }
     await this.db.client.lead.create({
       data: {
         name: dto.name,
@@ -227,10 +253,65 @@ export class PublicService {
         phone: dto.phone,
         message: dto.message,
         productId,
-        source: productId ? LeadSource.PRODUCT_PAGE : LeadSource.CONTACT_FORM,
+        source: configuration
+          ? LeadSource.CONFIGURATOR
+          : productId
+            ? LeadSource.PRODUCT_PAGE
+            : LeadSource.CONTACT_FORM,
+        configuration: configuration ?? undefined,
         consentAt: new Date(),
       } as Prisma.LeadUncheckedCreateInput,
     });
+    return configuration;
+  }
+
+  /**
+   * Recalcula a configuração com os preços do banco. O total enviado pelo
+   * navegador nunca é usado; escolha de outro veículo é recusada.
+   */
+  private configure(
+    product: DetailRow,
+    input: NonNullable<CreatePublicLeadDto['configuration']>,
+  ): ConfigurationSnapshot {
+    try {
+      return buildConfiguration(
+        {
+          slug: product.slug,
+          name: product.name,
+          price: product.price?.toString() ?? null,
+        },
+        product.colors.map((c) => this.toColor(c)),
+        product.addons.map((a) => this.toAddon(a)),
+        { colorId: input.colorId, addonIds: input.addonIds },
+      );
+    } catch (error) {
+      if (error instanceof ConfigurationError) {
+        throw new BadRequestException(error.message);
+      }
+      throw error;
+    }
+  }
+
+  private toColor(color: DetailRow['colors'][number]) {
+    return {
+      id: color.id,
+      name: color.name,
+      hex: color.hex,
+      priceDelta: color.priceDelta.toString(),
+      isDefault: color.isDefault,
+    };
+  }
+
+  private toAddon(addon: DetailRow['addons'][number]): ProductAddonView {
+    return {
+      id: addon.id,
+      kind: addon.kind,
+      serviceType: addon.serviceType,
+      name: addon.name,
+      description: addon.description,
+      price: addon.price.toString(),
+      months: addon.months,
+    };
   }
 
   /** Clique no WhatsApp: contado como evento, nunca como lead. */
@@ -317,12 +398,25 @@ export class PublicService {
       topSpeedKmh: spec?.topSpeedKmh ?? null,
       regulatoryClass: spec?.regulatoryClass ?? null,
       description: product.description,
-      images: product.images.map((image) => ({
-        url: this.storage.publicUrlFor(image.storageKey) as string,
-        altText: image.altText,
-      })),
+      images: product.images
+        .filter((image) => !image.colorId)
+        .map((image) => this.toImage(image)),
       specification,
+      colors: product.colors.map((color) => ({
+        ...this.toColor(color),
+        images: product.images
+          .filter((image) => image.colorId === color.id)
+          .map((image) => this.toImage(image)),
+      })),
+      addons: product.addons.map((addon) => this.toAddon(addon)),
       updatedAt: product.updatedAt.toISOString(),
+    };
+  }
+
+  private toImage(image: { storageKey: string; altText: string | null }) {
+    return {
+      url: this.storage.publicUrlFor(image.storageKey) as string,
+      altText: image.altText,
     };
   }
 

@@ -125,6 +125,29 @@ segredo correto a API adota esse IP; cabeçalhos forjados são ignorados.
   mais de 30 dias.
 - Cliques no WhatsApp não guardam dados pessoais.
 
+## Portal do cliente ("Minha moto")
+
+Acesso do cliente final, separado do login dos painéis:
+
+- **Código de acesso:** 6 dígitos, enviado ao e-mail cadastrado na loja.
+  - Vale 10 minutos, aceita no máximo 5 tentativas erradas e serve uma vez só.
+  - O banco guarda só o SHA-256 (`CustomerAccessCode`).
+  - O pedido de código responde igual para CPF desconhecido, para não revelar
+    quem é cliente.
+  - Limites: 5 pedidos/min e 10 verificações/min por IP; um código novo por
+    cliente a cada 60 s.
+- **Sessão:**
+  - token aleatório no cookie `customer_session` (httpOnly, `SameSite=Lax`,
+    `Secure` em produção, `Path=/api/public/customer`), com validade de 30
+    dias;
+  - o banco guarda só o hash (`CustomerSession`).
+  - A vitrine repassa o cookie à API apenas nessas rotas (`server.ts`).
+- **`CustomerSessionGuard`:** roda depois do `PublicStorefrontGuard` e só
+  aceita sessões do tenant do hostname. O cookie de uma loja não abre outra,
+  e um cliente só vê e altera as próprias motos.
+- **Carregamento:** as páginas do portal carregam os dados só no navegador.
+  O cookie não passa pela renderização no servidor.
+
 ## Rotas internas
 
 `GET /api/internal/jobs/run` exige `Authorization: Bearer $CRON_SECRET` e

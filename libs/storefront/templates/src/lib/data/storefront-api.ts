@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import type {
   LeadInput,
+  PortalView,
   ProductQuery,
 } from '@manager-showcase/shared/contracts';
 import { firstValueFrom } from 'rxjs';
@@ -38,6 +39,35 @@ export class StorefrontApi {
 
   createLead(input: LeadInput): Promise<unknown> {
     return firstValueFrom(this.http.post(`${BASE}/leads`, input));
+  }
+
+  // ─── Portal do cliente ("Minha moto") ──────────────────────────────────
+
+  /** Pede o código de acesso (enviado ao e-mail cadastrado na loja). */
+  requestPortalCode(document: string): Promise<unknown> {
+    return firstValueFrom(
+      this.http.post(`${BASE}/customer/login`, { document }),
+    );
+  }
+
+  verifyPortalCode(document: string, code: string): Promise<unknown> {
+    return firstValueFrom(
+      this.http.post(`${BASE}/customer/verify`, { document, code }),
+    );
+  }
+
+  portal(): Promise<PortalView> {
+    return firstValueFrom(this.http.get<PortalView>(`${BASE}/customer/me`));
+  }
+
+  requestMaintenance(id: string): Promise<unknown> {
+    return firstValueFrom(
+      this.http.post(`${BASE}/customer/maintenance/${id}/request`, {}),
+    );
+  }
+
+  portalLogout(): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${BASE}/customer/logout`, {}));
   }
 
   /** Conta o clique sem atrasar a abertura do WhatsApp. */

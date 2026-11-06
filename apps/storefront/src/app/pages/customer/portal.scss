@@ -1,0 +1,171 @@
+/* Portal "Minha moto": cartões simples que herdam as cores do template. */
+
+.narrow {
+  max-width: 520px;
+}
+
+.lead {
+  margin: -8px 0 20px;
+  opacity: 0.8;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 20px;
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: var(--card-radius, 12px);
+  background: var(--card-bg, #fff);
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--field-border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--field-bg, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--button-radius, 999px);
+  background: var(--store-primary);
+  color: var(--store-on-primary, #fff);
+  font-weight: 700;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  &.small {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}
+
+.link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--store-primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.hint {
+  display: block;
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bike {
+  h2 {
+    margin: 0;
+  }
+
+  h3 {
+    margin: 8px 0 0;
+    font-size: 16px;
+  }
+}
+
+.warranties,
+.services {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.warranties li {
+  display: grid;
+  gap: 4px;
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--store-primary);
+  }
+}
+
+.services li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border, #e5e7eb);
+
+  &.done {
+    opacity: 0.6;
+  }
+
+  > div:first-child {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--store-primary) 15%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}

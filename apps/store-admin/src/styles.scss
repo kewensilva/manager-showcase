@@ -175,3 +175,117 @@ table.mat-mdc-table {
   padding: 3px 10px;
   font-weight: 600;
 }
+
+// ─── Pós-venda ─────────────────────────────────────────────────────────────
+
+// Etiqueta de status: .chip.t-info | .t-warn | .t-ok | .t-bad | .t-muted
+// (prefixo t- para não colidir com classes dos componentes, como .info)
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font:
+    600 12px/1.4 Inter,
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+
+  &.t-info {
+    background: light-dark(#e0edff, #13263f);
+    color: light-dark(#1d4ed8, #93c5fd);
+  }
+  &.t-warn {
+    background: light-dark(#fff4d6, #332608);
+    color: light-dark(#a15c07, #fcd34d);
+  }
+  &.t-ok {
+    background: var(--sa-accent-soft);
+    color: var(--sa-accent);
+  }
+  &.t-bad {
+    background: light-dark(#fde8e8, #3a1414);
+    color: light-dark(#b42318, #fca5a5);
+  }
+  &.t-muted {
+    background: light-dark(#eef1f5, #1b2532);
+    color: var(--sa-text-soft);
+  }
+}
+
+// Filtros em abas (pílulas) acima das listas.
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  button {
+    padding: 8px 14px;
+    border: 1px solid var(--sa-border);
+    border-radius: 999px;
+    background: var(--sa-card);
+    color: inherit;
+    font:
+      500 14px/1 Inter,
+      system-ui,
+      sans-serif;
+    cursor: pointer;
+
+    &.active {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent-soft);
+      color: var(--sa-accent);
+      font-weight: 600;
+    }
+  }
+}
+
+// Linha de lista com ações à direita (revisões, garantias).
+.row-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--sa-border);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  .row-main {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+}
+
+.sub {
+  color: var(--sa-text-soft);
+  font-size: 13px;
+}
+
+@media print {
+  .no-print,
+  mat-sidenav,
+  mat-toolbar {
+    display: none !important;
+  }
+  mat-sidenav-content {
+    margin: 0 !important;
+  }
+}

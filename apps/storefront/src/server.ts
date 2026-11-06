@@ -147,11 +147,16 @@ app.use(
         return;
       }
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
+      // Portal do cliente: a sessão vai e volta no cookie do domínio da loja.
+      const portal = req.path.startsWith('/customer/');
       const response = await fetch(`${API_URL}/public${req.url}`, {
         method: req.method,
         headers: {
           ...apiHeaders(host, req),
           ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+          ...(portal && req.headers.cookie
+            ? { Cookie: req.headers.cookie }
+            : {}),
         },
         body: hasBody ? JSON.stringify(req.body ?? {}) : undefined,
       });
@@ -159,6 +164,10 @@ app.use(
       for (const header of ['content-type', 'cache-control', 'retry-after']) {
         const value = response.headers.get(header);
         if (value) res.set(header, value);
+      }
+      if (portal) {
+        const cookies = response.headers.getSetCookie();
+        if (cookies.length) res.set('Set-Cookie', cookies);
       }
       res.send(Buffer.from(await response.arrayBuffer()));
     } catch (error) {

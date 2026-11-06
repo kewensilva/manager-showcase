@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { StoreAccess } from '../../common/decorators/store-access.decorator';
@@ -17,6 +18,7 @@ import {
   ListStoreProductsQueryDto,
   ProductImageUploadDto,
   ReorderImagesDto,
+  SaveCustomizationDto,
   UpdateProductDto,
   UpdateProductImageDto,
   UpdateProductStatusDto,
@@ -71,6 +73,16 @@ export class StoreProductsController {
     return this.products.updateStatus(id, dto.status);
   }
 
+  /** Cores, acessórios e serviços do configurador da vitrine. */
+  @Put(':id/customization')
+  @Audited({ action: 'product.customization.update', entityType: 'Product' })
+  saveCustomization(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SaveCustomizationDto,
+  ) {
+    return this.products.saveCustomization(id, dto);
+  }
+
   // ─── Imagens ────────────────────────────────────────────────────────────
 
   /** URL pré-assinada para o navegador enviar a foto direto ao storage. */
@@ -106,7 +118,7 @@ export class StoreProductsController {
     @Param('imageId', ParseUUIDPipe) imageId: string,
     @Body() dto: UpdateProductImageDto,
   ) {
-    return this.products.updateImage(id, imageId, dto.altText);
+    return this.products.updateImage(id, imageId, dto);
   }
 
   @Delete(':id/images/:imageId')

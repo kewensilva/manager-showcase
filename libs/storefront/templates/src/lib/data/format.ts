@@ -13,6 +13,19 @@ export function formatPrice(price: string | null): string {
   return Number.isFinite(value) ? BRL.format(value) : 'Sob consulta';
 }
 
+const BRL_CENTS = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+  minimumFractionDigits: 2,
+});
+
+/** Valores do configurador, com centavos: "289.9" → "R$ 289,90". */
+export function formatMoney(value: string | null): string {
+  if (value === null) return 'Sob consulta';
+  const number = Number(value);
+  return Number.isFinite(number) ? BRL_CENTS.format(number) : 'Sob consulta';
+}
+
 export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   MOTORCYCLE: 'Motos',
   SCOOTER: 'Scooters',

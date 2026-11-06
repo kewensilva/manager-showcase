@@ -82,6 +82,9 @@ export const DAY_LABELS: Record<string, string> = {
             </li>
           }
           <li><a routerLink="/contato">Fale conosco</a></li>
+          <li>
+            <a routerLink="/minha-moto">Minha moto (garantia e revisões)</a>
+          </li>
         </ul>
       </div>
       @if (hours().length) {

@@ -17,8 +17,10 @@ import {
   AddProductImageDto,
   CreateProductDto,
   ListStoreProductsQueryDto,
+  SaveCustomizationDto,
   SpecificationDto,
   UpdateProductDto,
+  UpdateProductImageDto,
 } from './dto/product.dto';
 import { PlanLimitsService } from './plan-limits.service';
 import { specValuesOf } from './spec-values';
@@ -29,6 +31,8 @@ export const MAX_IMAGES = 12;
 const DETAIL_INCLUDE = {
   images: { orderBy: { position: 'asc' } },
   specification: true,
+  colors: { orderBy: { position: 'asc' } },
+  addons: { orderBy: { position: 'asc' } },
 } satisfies Prisma.ProductInclude;
 
 type DetailRow = Prisma.ProductGetPayload<{ include: typeof DETAIL_INCLUDE }>;
@@ -198,12 +202,119 @@ export class StoreProductsService {
     return this.get(id);
   }
 
-  async updateImage(id: string, imageId: string, altText: string | null) {
+  async updateImage(id: string, imageId: string, dto: UpdateProductImageDto) {
+    if (dto.colorId) {
+      const color = await this.db.client.productColor.findFirst({
+        where: { id: dto.colorId, productId: id },
+        select: { id: true },
+      });
+      if (!color)
+        throw new BadRequestException('Cor não pertence a este produto');
+    }
     const { count } = await this.db.client.productImage.updateMany({
       where: { id: imageId, productId: id },
-      data: { altText },
+      data: { altText: dto.altText, colorId: dto.colorId },
     });
     if (count !== 1) throw new NotFoundException('Imagem não encontrada');
+    return this.get(id);
+  }
+
+  // ─── Configurador ───────────────────────────────────────────────────────
+
+  /**
+   * Substitui cores e adicionais do veículo pelo que veio, na ordem enviada.
+   * Itens com `id` são atualizados; sem `id`, criados; os que ficaram de fora
+   * são apagados (fotos da cor apagada viram fotos gerais). Leads antigos não
+   * mudam: guardam a configuração congelada.
+   */
+  async saveCustomization(id: string, dto: SaveCustomizationDto) {
+    await this.ensure(id);
+    const [colors, addons] = await Promise.all([
+      this.db.client.productColor.findMany({
+        where: { productId: id },
+        select: { id: true },
+      }),
+      this.db.client.productAddon.findMany({
+        where: { productId: id },
+        select: { id: true },
+      }),
+    ]);
+    const colorIds = new Set(colors.map((c) => c.id));
+    const addonIds = new Set(addons.map((a) => a.id));
+    const sent = (
+      items: { id?: string }[],
+      known: Set<string>,
+      label: string,
+    ) => {
+      const ids = items.flatMap((item) => (item.id ? [item.id] : []));
+      if (new Set(ids).size !== ids.length || ids.some((i) => !known.has(i))) {
+        throw new BadRequestException(`${label} não pertence a este produto`);
+      }
+      return new Set(ids);
+    };
+    const keptColors = sent(dto.colors, colorIds, 'Cor');
+    const keptAddons = sent(dto.addons, addonIds, 'Item');
+    const removedColors = [...colorIds].filter((c) => !keptColors.has(c));
+    const removedAddons = [...addonIds].filter((a) => !keptAddons.has(a));
+    // Uma cor padrão: a marcada ou, sem marcação, a primeira.
+    const defaultIndex = Math.max(
+      0,
+      dto.colors.findIndex((c) => c.isDefault),
+    );
+
+    const db = this.db.client;
+    await db.$transaction([
+      db.productImage.updateMany({
+        where: { productId: id, colorId: { in: removedColors } },
+        data: { colorId: null },
+      }),
+      db.productColor.deleteMany({ where: { id: { in: removedColors } } }),
+      // O índice parcial admite só uma cor padrão: desmarca antes.
+      db.productColor.updateMany({
+        where: { productId: id },
+        data: { isDefault: false },
+      }),
+      ...dto.colors.map((color, position) => {
+        const data = {
+          name: color.name,
+          hex: color.hex.toUpperCase(),
+          priceDelta: new Prisma.Decimal(String(color.priceDelta)),
+          isDefault: position === defaultIndex,
+          position,
+        };
+        return color.id
+          ? db.productColor.update({ where: { id: color.id }, data })
+          : db.productColor.create({
+              data: {
+                ...data,
+                productId: id,
+              } as Prisma.ProductColorUncheckedCreateInput,
+            });
+      }),
+      db.productAddon.deleteMany({ where: { id: { in: removedAddons } } }),
+      ...dto.addons.map((addon, position) => {
+        const data = {
+          kind: addon.kind,
+          serviceType:
+            addon.kind === 'SERVICE' ? (addon.serviceType ?? null) : null,
+          name: addon.name,
+          description: addon.description ?? null,
+          price: new Prisma.Decimal(String(addon.price)),
+          months: addon.months ?? null,
+          active: addon.active ?? true,
+          position,
+        };
+        return addon.id
+          ? db.productAddon.update({ where: { id: addon.id }, data })
+          : db.productAddon.create({
+              data: {
+                ...data,
+                productId: id,
+              } as Prisma.ProductAddonUncheckedCreateInput,
+            });
+      }),
+    ]);
+    await this.touch(id);
     return this.get(id);
   }
 

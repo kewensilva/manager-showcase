@@ -19,6 +19,14 @@ arquivados retornam 404. Preço nulo aparece como "Sob consulta".
 O filtro do catálogo é um formulário `GET` comum: funciona sem JavaScript e
 cada combinação de filtros é um link compartilhável.
 
+Também:
+
+| Rota                           | Conteúdo                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `/veiculos/:slug/personalizar` | Configurador: cor, acessórios, serviços e orçamento ([`configurator.md`](configurator.md)) |
+| `/minha-moto/entrar`           | Portal do cliente: CPF + código por e-mail ([`aftersales.md`](aftersales.md))              |
+| `/minha-moto`                  | Garantias, revisões (com pedido de agendamento) e OS das motos do cliente                  |
+
 ## Templates
 
 | Template             | Visual                                                                                |

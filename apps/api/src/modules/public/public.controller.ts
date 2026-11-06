@@ -73,8 +73,8 @@ export class PublicController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.ACCEPTED)
   async createLead(@Body() dto: CreatePublicLeadDto) {
-    await this.service.createLead(dto);
-    return { ok: true };
+    const configuration = await this.service.createLead(dto);
+    return { ok: true, configuration };
   }
 
   @Post('events/whatsapp-click')

@@ -3,6 +3,11 @@
  * app storefront. Só contém dados públicos da loja.
  */
 import type {
+  ConfigurationInput,
+  ProductAddonView,
+  ProductColorView,
+} from './configuration';
+import type {
   ProductCategory,
   ProductCondition,
   RegulatoryClass,
@@ -81,8 +86,13 @@ export interface ProductCardView {
 
 export interface ProductDetailView extends Omit<ProductCardView, 'cover'> {
   description: string | null;
+  /** Fotos gerais (sem cor). As de cada cor vêm em `colors`. */
   images: ProductImageView[];
   specification: ProductSpecView | null;
+  /** Configurador: vazio = o veículo não tem cores para escolher. */
+  colors: ProductColorView[];
+  /** Acessórios e serviços ativos. */
+  addons: ProductAddonView[];
   updatedAt: string;
 }
 
@@ -119,6 +129,8 @@ export interface LeadInput {
   phone?: string;
   message?: string;
   productSlug?: string;
+  /** Escolha feita no configurador (exige `productSlug`). */
+  configuration?: ConfigurationInput;
   /** Aceite da política de privacidade (LGPD). */
   consent: true;
   /** Campo-armadilha para robôs; deve vir vazio. */

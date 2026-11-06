@@ -29,17 +29,37 @@ interface NavItem {
   adminOnly?: boolean;
 }
 
-const NAV: NavItem[] = [
-  { path: '/dashboard', icon: 'space_dashboard', label: 'Início' },
-  { path: '/produtos', icon: 'electric_moped', label: 'Veículos' },
-  { path: '/leads', icon: 'forum', label: 'Contatos' },
+const NAV: { section: string; items: NavItem[] }[] = [
   {
-    path: '/loja',
-    icon: 'storefront',
-    label: 'Dados da loja',
-    adminOnly: true,
+    section: 'Vendas',
+    items: [
+      { path: '/dashboard', icon: 'space_dashboard', label: 'Início' },
+      { path: '/produtos', icon: 'electric_moped', label: 'Veículos' },
+      { path: '/leads', icon: 'forum', label: 'Contatos' },
+    ],
   },
-  { path: '/equipe', icon: 'group', label: 'Equipe', adminOnly: true },
+  {
+    section: 'Pós-venda',
+    items: [
+      { path: '/clientes', icon: 'person', label: 'Clientes' },
+      { path: '/vendas', icon: 'receipt_long', label: 'Vendas' },
+      { path: '/oficina', icon: 'handyman', label: 'Oficina' },
+      { path: '/revisoes', icon: 'event_repeat', label: 'Revisões' },
+      { path: '/garantias', icon: 'verified_user', label: 'Garantias' },
+    ],
+  },
+  {
+    section: 'Loja',
+    items: [
+      {
+        path: '/loja',
+        icon: 'storefront',
+        label: 'Dados da loja',
+        adminOnly: true,
+      },
+      { path: '/equipe', icon: 'group', label: 'Equipe', adminOnly: true },
+    ],
+  },
 ];
 
 @Component({
@@ -163,7 +183,7 @@ const NAV: NavItem[] = [
       gap: 2px;
     }
     .section {
-      margin: 0 10px 6px;
+      margin: 14px 10px 6px;
       color: #5f6b7c;
       font-size: 11px;
       font-weight: 700;
@@ -337,19 +357,21 @@ const NAV: NavItem[] = [
           }
 
           <nav aria-label="Menu do painel">
-            <span class="section">Menu</span>
-            @for (item of navItems(); track item.path) {
-              <a
-                [routerLink]="item.path"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                (click)="mobile() && sidenav.close()"
-              >
-                <mat-icon fontSet="material-symbols-outlined">{{
-                  item.icon
-                }}</mat-icon>
-                {{ item.label }}
-              </a>
+            @for (group of navItems(); track group.section) {
+              <span class="section">{{ group.section }}</span>
+              @for (item of group.items; track item.path) {
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  (click)="mobile() && sidenav.close()"
+                >
+                  <mat-icon fontSet="material-symbols-outlined">{{
+                    item.icon
+                  }}</mat-icon>
+                  {{ item.label }}
+                </a>
+              }
             }
           </nav>
 
@@ -415,7 +437,10 @@ export class Shell {
     () => this.auth.activeTenant()?.role === 'STORE_ADMIN',
   );
   protected readonly navItems = computed(() =>
-    NAV.filter((item) => !item.adminOnly || this.isAdmin()),
+    NAV.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.adminOnly || this.isAdmin()),
+    })).filter((group) => group.items.length),
   );
   private readonly api = inject(StoreApi);
   private readonly overview = resource({

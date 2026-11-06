@@ -12,6 +12,11 @@ export const appRoutes: Route[] = [
       import('./pages/catalog-page').then((m) => m.CatalogPage),
   },
   {
+    path: 'veiculos/:slug/personalizar',
+    loadComponent: () =>
+      import('./pages/configurator-page').then((m) => m.ConfiguratorPage),
+  },
+  {
     path: 'veiculos/:slug',
     loadComponent: () =>
       import('./pages/product-page').then((m) => m.ProductPage),
@@ -20,6 +25,18 @@ export const appRoutes: Route[] = [
     path: 'comparar',
     loadComponent: () =>
       import('./pages/compare-page').then((m) => m.ComparePage),
+  },
+  {
+    path: 'minha-moto/entrar',
+    loadComponent: () =>
+      import('./pages/customer/portal-login-page').then(
+        (m) => m.PortalLoginPage,
+      ),
+  },
+  {
+    path: 'minha-moto',
+    loadComponent: () =>
+      import('./pages/customer/portal-page').then((m) => m.PortalPage),
   },
   {
     path: 'contato',

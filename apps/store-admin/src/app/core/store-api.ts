@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL } from '@manager-showcase/admin/auth';
 import type { StoreSettings } from '@manager-showcase/admin/ui';
 import type {
+  AddonKind,
+  ConfigurationSnapshot,
   LeadSource,
   LeadStatus,
   MembershipRole,
@@ -10,6 +12,7 @@ import type {
   ProductCondition,
   ProductStatus,
   RegulatoryClass,
+  ServiceType,
   StorefrontStatus,
   TenantStatus,
   UserStatus,
@@ -45,6 +48,49 @@ export interface ProductImage {
   url: string;
   altText: string | null;
   position: number;
+  /** Cor do configurador; nulo = foto geral. */
+  colorId: string | null;
+}
+
+export interface ProductColor {
+  id: string;
+  name: string;
+  hex: string;
+  priceDelta: string;
+  isDefault: boolean;
+  position: number;
+}
+
+export interface ProductAddon {
+  id: string;
+  kind: AddonKind;
+  serviceType: ServiceType | null;
+  name: string;
+  description: string | null;
+  price: string;
+  months: number | null;
+  active: boolean;
+  position: number;
+}
+
+export interface CustomizationInput {
+  colors: {
+    id?: string;
+    name: string;
+    hex: string;
+    priceDelta: number;
+    isDefault: boolean;
+  }[];
+  addons: {
+    id?: string;
+    kind: AddonKind;
+    serviceType: ServiceType | null;
+    name: string;
+    description: string | null;
+    price: number;
+    months: number | null;
+    active: boolean;
+  }[];
 }
 
 export interface Specification {
@@ -76,6 +122,8 @@ export interface ProductDetail {
   updatedAt: string;
   images: ProductImage[];
   specification: Specification | null;
+  colors: ProductColor[];
+  addons: ProductAddon[];
 }
 
 export interface SpecificationInput {
@@ -111,6 +159,8 @@ export interface Lead {
   message: string | null;
   status: LeadStatus;
   source: LeadSource;
+  /** Configuração congelada, quando o lead veio do configurador. */
+  configuration: ConfigurationSnapshot | null;
   createdAt: string;
   product: { id: string; name: string; slug: string } | null;
 }
@@ -254,6 +304,23 @@ export class StoreApi {
     );
   }
 
+  updateImageColor(id: string, imageId: string, colorId: string | null) {
+    return this.send<ProductDetail>(
+      'PATCH',
+      `/products/${id}/images/${imageId}`,
+      { colorId },
+    );
+  }
+
+  /** Cores, acessórios e serviços do configurador (substitui tudo). */
+  saveCustomization(id: string, body: CustomizationInput) {
+    return this.send<ProductDetail>(
+      'PUT',
+      `/products/${id}/customization`,
+      body,
+    );
+  }
+
   reorderImages(id: string, imageIds: string[]) {
     return this.send<ProductDetail>('PATCH', `/products/${id}/images/order`, {
       imageIds,
@@ -276,6 +343,10 @@ export class StoreApi {
     search?: string;
   }) {
     return this.get<LeadPage>('/leads', query);
+  }
+
+  lead(id: string) {
+    return this.get<Lead>(`/leads/${id}`);
   }
 
   updateLeadStatus(id: string, status: LeadStatus) {

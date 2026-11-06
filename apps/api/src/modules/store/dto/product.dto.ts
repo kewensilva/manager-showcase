@@ -29,9 +29,11 @@ import {
   validateSpecValues,
 } from '@manager-showcase/shared/vehicle';
 import {
+  AddonKind,
   ProductCategory,
   ProductCondition,
   ProductStatus,
+  ServiceType,
 } from '../../../generated/prisma/enums';
 import { IMAGE_CONTENT_TYPES } from '../../storage/storage.service';
 import { PaginationQueryDto } from '../../admin/dto/pagination.dto';
@@ -314,11 +316,110 @@ export class AddProductImageDto {
 }
 
 export class UpdateProductImageDto {
+  @IsOptional()
   @Transform(trimOrNull)
   @ValidateIf((_, v) => v !== null)
   @IsString()
   @MaxLength(200)
-  altText!: string | null;
+  altText?: string | null;
+
+  /** Cor do configurador; `null` = foto geral (vale para todas as cores). */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsUUID()
+  colorId?: string | null;
+}
+
+/** Máximos do configurador por veículo. */
+export const MAX_COLORS = 12;
+export const MAX_ADDONS = 30;
+
+/** Cor do configurador. Sem `id`, é criada; ids omitidos no envio são apagados. */
+export class ProductColorDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(40)
+  name!: string;
+
+  @Matches(/^#[0-9A-Fa-f]{6}$/, {
+    message: 'hex deve ser uma cor como #1F2937',
+  })
+  hex!: string;
+
+  /** Acréscimo em reais sobre o preço do veículo. */
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(999_999)
+  priceDelta!: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
+}
+
+/** Acessório ou serviço. Sem `id`, é criado; ids omitidos no envio são apagados. */
+export class ProductAddonDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+  @IsEnum(AddonKind)
+  kind!: AddonKind;
+
+  /** Só para serviços. */
+  @IsOptional()
+  @ValidateIf((dto: ProductAddonDto, v) => v !== null && dto.kind === 'SERVICE')
+  @IsEnum(ServiceType)
+  serviceType?: ServiceType | null;
+
+  @Transform(trim)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  name!: string;
+
+  @IsOptional()
+  @Transform(trimOrNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  @MaxLength(300)
+  description?: string | null;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(999_999)
+  price!: number;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(1)
+  @Max(120)
+  months?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+}
+
+/** Substitui cores e adicionais do veículo, na ordem enviada. */
+export class SaveCustomizationDto {
+  @IsArray()
+  @ArrayMaxSize(MAX_COLORS)
+  @ValidateNested({ each: true })
+  @Type(() => ProductColorDto)
+  colors!: ProductColorDto[];
+
+  @IsArray()
+  @ArrayMaxSize(MAX_ADDONS)
+  @ValidateNested({ each: true })
+  @Type(() => ProductAddonDto)
+  addons!: ProductAddonDto[];
 }
 
 export class ReorderImagesDto {

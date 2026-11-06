@@ -105,6 +105,13 @@ import { Seo } from '../seo';
                 }
               </ul>
             }
+            @if (p.colors.length || p.addons.length) {
+              <a
+                class="customize"
+                [routerLink]="['/veiculos', p.slug, 'personalizar']"
+                >Personalizar e ver o total</a
+              >
+            }
             <div class="cta-row">
               <sf-compare-toggle [item]="compareItem()" />
               <sf-regulatory-badge [value]="p.regulatoryClass" />

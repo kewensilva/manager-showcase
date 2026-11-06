@@ -15,9 +15,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
 import { AuthStore, errorMessage } from '@manager-showcase/admin/auth';
 import { Notify, STATUS_LABELS } from '@manager-showcase/admin/ui';
-import { LeadStatus } from '@manager-showcase/shared/contracts';
+import {
+  type LeadSource,
+  LeadStatus,
+} from '@manager-showcase/shared/contracts';
 import { Lead, StoreApi } from '../../core/store-api';
 
 function whatsappLink(lead: Lead): string | null {
@@ -30,6 +34,7 @@ function whatsappLink(lead: Lead): string | null {
 @Component({
   selector: 'sa-leads-page',
   imports: [
+    RouterLink,
     DatePipe,
     FormsModule,
     MatButtonModule,
@@ -77,6 +82,31 @@ function whatsappLink(lead: Lead): string | null {
     .message {
       margin: 0;
       white-space: pre-line;
+    }
+    .quote {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 16px;
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--sa-accent-soft);
+    }
+    .quote dd {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .quote i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      vertical-align: -1px;
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+    }
+    .quote .total {
+      font-weight: 700;
     }
     .contact {
       display: flex;
@@ -136,17 +166,35 @@ function whatsappLink(lead: Lead): string | null {
               </div>
               <div class="meta">
                 <span>{{ lead.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
-                <span>{{
-                  lead.source === 'PRODUCT_PAGE'
-                    ? 'Página do veículo'
-                    : 'Formulário de contato'
-                }}</span>
+                <span>{{ sources[lead.source] }}</span>
                 @if (lead.product) {
                   <span>Interesse: {{ lead.product.name }}</span>
                 }
               </div>
               @if (lead.message) {
                 <p class="message">{{ lead.message }}</p>
+              }
+              @if (lead.configuration; as c) {
+                <dl class="quote">
+                  @if (c.color) {
+                    <dt>
+                      <i [style.background]="c.color.hex"></i> Cor
+                      {{ c.color.name }}
+                    </dt>
+                    <dd>{{ money(c.color.priceDelta) }}</dd>
+                  }
+                  @for (item of c.items; track item.id) {
+                    <dt>{{ item.name }}</dt>
+                    <dd>{{ money(item.price) }}</dd>
+                  }
+                  <dt class="total">
+                    Total do orçamento
+                    @if (c.total === null) {
+                      <small>(veículo sob consulta + itens)</small>
+                    }
+                  </dt>
+                  <dd class="total">{{ money(c.total ?? c.extrasTotal) }}</dd>
+                </dl>
               }
               <div class="contact">
                 @if (whatsapp(lead); as url) {
@@ -163,6 +211,14 @@ function whatsappLink(lead: Lead): string | null {
                   <a mat-stroked-button [href]="'mailto:' + lead.email">{{
                     lead.email
                   }}</a>
+                }
+                @if (lead.status !== 'CONVERTED' && lead.status !== 'LOST') {
+                  <a
+                    mat-stroked-button
+                    routerLink="/vendas/nova"
+                    [queryParams]="{ lead: lead.id }"
+                    >Registrar venda</a
+                  >
                 }
                 @if (isAdmin()) {
                   <button
@@ -271,4 +327,14 @@ export class LeadsPage {
   }
 
   protected readonly message = (error: unknown) => errorMessage(error);
+  protected readonly sources: Record<LeadSource, string> = {
+    PRODUCT_PAGE: 'Página do veículo',
+    CONTACT_FORM: 'Formulário de contato',
+    CONFIGURATOR: 'Orçamento do configurador',
+  };
+  protected readonly money = (value: string) =>
+    Number(value).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
 }

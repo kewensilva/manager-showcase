@@ -34,6 +34,8 @@ import type {
   ProductStatus,
 } from '@manager-showcase/shared/contracts';
 import { ProductDetail, ProductInput, StoreApi } from '../../core/store-api';
+import { MaintenancePlan } from './maintenance-plan';
+import { ProductCustomization } from './product-customization';
 import { ProductImages } from './product-images';
 import {
   SpecSheet,
@@ -89,6 +91,8 @@ const STATUS_ACTIONS: Record<
     MatSelectModule,
     StatusBadge,
     ProductImages,
+    ProductCustomization,
+    MaintenancePlan,
     SpecSheet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -285,10 +289,44 @@ const STATUS_ACTIONS: Record<
             <sa-product-images
               [productId]="p.id"
               [images]="p.images"
+              [colors]="p.colors"
               (changed)="product.set($event)"
             />
           } @else {
             <p class="muted hint">Salve o rascunho para adicionar fotos.</p>
+          }
+        </div>
+
+        <div class="panel">
+          <h2>Personalização na vitrine</h2>
+          @if (product.value(); as p) {
+            <p class="muted hint">
+              Com cores ou itens cadastrados, a página do veículo ganha o botão
+              "Personalizar": o cliente monta a moto, vê o total e envia o
+              orçamento.
+            </p>
+            <sa-product-customization
+              [product]="p"
+              (changed)="product.set($event)"
+            />
+          } @else {
+            <p class="muted hint">
+              Salve o rascunho para cadastrar cores e itens.
+            </p>
+          }
+        </div>
+
+        <div class="panel">
+          <h2>Plano de manutenção</h2>
+          @if (product.value(); as p) {
+            <p class="muted hint">
+              Revisões preventivas do modelo. Ao registrar uma venda, a moto
+              ganha a agenda com as datas contadas da venda, e o cliente recebe
+              os lembretes.
+            </p>
+            <sa-maintenance-plan [productId]="p.id" />
+          } @else {
+            <p class="muted hint">Salve o rascunho para montar o plano.</p>
           }
         </div>
       }

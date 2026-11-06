@@ -10,6 +10,7 @@ import type { RequestContext } from '../common/context/request-context';
 import { Env, validateEnv } from '../config/env.schema';
 import { DatabaseModule } from '../database/database.module';
 import { AdminModule } from '../modules/admin/admin.module';
+import { AftersalesModule } from '../modules/aftersales/aftersales.module';
 import { AuditModule } from '../modules/audit/audit.module';
 import { AuthModule } from '../modules/auth/auth.module';
 import { DomainsModule } from '../modules/domains/domains.module';
@@ -73,6 +74,7 @@ import { StoreModule } from '../modules/store/store.module';
     AuthModule,
     InvitesModule,
     StoreModule,
+    AftersalesModule,
     AdminModule,
     DomainsModule,
     JobsModule,

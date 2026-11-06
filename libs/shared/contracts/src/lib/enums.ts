@@ -109,8 +109,23 @@ export type LeadStatus = (typeof LeadStatus)[keyof typeof LeadStatus];
 export const LeadSource = {
   CONTACT_FORM: 'CONTACT_FORM',
   PRODUCT_PAGE: 'PRODUCT_PAGE',
+  CONFIGURATOR: 'CONFIGURATOR',
 } as const;
 export type LeadSource = (typeof LeadSource)[keyof typeof LeadSource];
+
+export const AddonKind = {
+  ACCESSORY: 'ACCESSORY',
+  SERVICE: 'SERVICE',
+} as const;
+export type AddonKind = (typeof AddonKind)[keyof typeof AddonKind];
+
+export const ServiceType = {
+  EXTENDED_WARRANTY: 'EXTENDED_WARRANTY',
+  REGISTRATION: 'REGISTRATION',
+  MAINTENANCE_PLAN: 'MAINTENANCE_PLAN',
+  OTHER: 'OTHER',
+} as const;
+export type ServiceType = (typeof ServiceType)[keyof typeof ServiceType];
 
 export const SubscriptionStatus = {
   TRIAL: 'TRIAL',
@@ -126,3 +141,62 @@ export const StorefrontEventType = {
 } as const;
 export type StorefrontEventType =
   (typeof StorefrontEventType)[keyof typeof StorefrontEventType];
+
+export const WarrantyKind = {
+  VEHICLE: 'VEHICLE',
+  BATTERY: 'BATTERY',
+  EXTENDED: 'EXTENDED',
+} as const;
+export type WarrantyKind = (typeof WarrantyKind)[keyof typeof WarrantyKind];
+
+export const WarrantyClaimStatus = {
+  OPEN: 'OPEN',
+  APPROVED: 'APPROVED',
+  DENIED: 'DENIED',
+  DONE: 'DONE',
+} as const;
+export type WarrantyClaimStatus =
+  (typeof WarrantyClaimStatus)[keyof typeof WarrantyClaimStatus];
+
+export const MaintenanceStatus = {
+  PENDING: 'PENDING',
+  REQUESTED: 'REQUESTED',
+  SCHEDULED: 'SCHEDULED',
+  DONE: 'DONE',
+  MISSED: 'MISSED',
+} as const;
+export type MaintenanceStatus =
+  (typeof MaintenanceStatus)[keyof typeof MaintenanceStatus];
+
+export const ServiceOrderType = {
+  MAINTENANCE: 'MAINTENANCE',
+  WARRANTY: 'WARRANTY',
+  REPAIR: 'REPAIR',
+} as const;
+export type ServiceOrderType =
+  (typeof ServiceOrderType)[keyof typeof ServiceOrderType];
+
+export const ServiceOrderStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  WAITING_PARTS: 'WAITING_PARTS',
+  READY: 'READY',
+  DELIVERED: 'DELIVERED',
+  CANCELED: 'CANCELED',
+} as const;
+export type ServiceOrderStatus =
+  (typeof ServiceOrderStatus)[keyof typeof ServiceOrderStatus];
+
+export const ServiceItemKind = {
+  PART: 'PART',
+  LABOR: 'LABOR',
+} as const;
+export type ServiceItemKind =
+  (typeof ServiceItemKind)[keyof typeof ServiceItemKind];
+
+export const ReminderChannel = {
+  EMAIL: 'EMAIL',
+  WHATSAPP: 'WHATSAPP',
+} as const;
+export type ReminderChannel =
+  (typeof ReminderChannel)[keyof typeof ReminderChannel];

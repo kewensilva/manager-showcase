@@ -73,6 +73,82 @@ export const appRoutes: Route[] = [
           import('./pages/leads/leads-page').then((m) => m.LeadsPage),
       },
       {
+        path: 'clientes',
+        title: 'Clientes · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/customers-page').then(
+            (m) => m.CustomersPage,
+          ),
+      },
+      {
+        path: 'clientes/:id',
+        title: 'Cliente · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/customer-page').then(
+            (m) => m.CustomerPage,
+          ),
+      },
+      {
+        path: 'vendas',
+        title: 'Vendas · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/sales-page').then((m) => m.SalesPage),
+      },
+      {
+        path: 'vendas/nova',
+        title: 'Registrar venda · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/sale-form-page').then(
+            (m) => m.SaleFormPage,
+          ),
+      },
+      {
+        path: 'vendas/:id',
+        title: 'Venda · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/sale-page').then((m) => m.SalePage),
+      },
+      {
+        path: 'oficina',
+        title: 'Oficina · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/service-orders-page').then(
+            (m) => m.ServiceOrdersPage,
+          ),
+      },
+      {
+        path: 'oficina/nova',
+        title: 'Nova OS · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/service-order-form-page').then(
+            (m) => m.ServiceOrderFormPage,
+          ),
+      },
+      {
+        path: 'oficina/:id',
+        title: 'Ordem de serviço · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/service-order-page').then(
+            (m) => m.ServiceOrderPage,
+          ),
+      },
+      {
+        path: 'revisoes',
+        title: 'Revisões · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/maintenance-page').then(
+            (m) => m.MaintenancePage,
+          ),
+      },
+      {
+        path: 'garantias',
+        title: 'Garantias · Painel da loja',
+        loadComponent: () =>
+          import('./pages/aftersales/warranties-page').then(
+            (m) => m.WarrantiesPage,
+          ),
+      },
+      {
         path: 'loja',
         title: 'Dados da loja · Painel da loja',
         canActivate: [storeAdminGuard],

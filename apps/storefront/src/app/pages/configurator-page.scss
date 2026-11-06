@@ -1,0 +1,272 @@
+/* Configurador: prévia fixa ao lado das escolhas e total sempre à vista. */
+
+.configurator {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.preview {
+  position: sticky;
+  top: 16px;
+
+  sf-image {
+    border-radius: var(--card-radius, 12px);
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 12px;
+
+    span {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--store-primary);
+      color: var(--store-on-primary, #fff);
+      font-size: 14px;
+    }
+  }
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.swatch {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 2px solid var(--card-border, #e5e7eb);
+  border-radius: var(--card-radius, 12px);
+  background: var(--card-bg, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  i {
+    grid-row: span 2;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  }
+
+  small {
+    opacity: 0.7;
+  }
+
+  &[aria-checked='true'] {
+    border-color: var(--store-primary);
+  }
+}
+
+.addons {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--card-border, #e5e7eb);
+    border-radius: var(--card-radius, 12px);
+    background: var(--card-bg, #fff);
+    cursor: pointer;
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--store-primary);
+  }
+}
+
+.addon-text {
+  display: grid;
+  gap: 2px;
+
+  small {
+    opacity: 0.7;
+  }
+}
+
+.addon-price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.summary {
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    margin: 0 0 16px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .total {
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border, #e5e7eb);
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  form {
+    display: grid;
+    gap: 12px;
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  input:not([type='checkbox']) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--field-border, #cbd5e1);
+    border-radius: 8px;
+    background: var(--field-bg, #fff);
+    color: inherit;
+    font: inherit;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+}
+
+.consent {
+  display: flex !important;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 400 !important;
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+
+  button {
+    min-height: 48px;
+    border: 0;
+    border-radius: var(--button-radius, 999px);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .wa {
+    background: #25d366;
+    color: #0b2e17;
+  }
+
+  .primary {
+    background: var(--store-primary);
+    color: var(--store-on-primary, #fff);
+  }
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+}
+
+.success {
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--store-primary) 12%, transparent);
+}
+
+/* Fixa no rodapé da tela enquanto o configurador está à vista; não cobre o
+   rodapé da loja. Fica acima do botão flutuante de WhatsApp: o resumo já tem
+   o próprio botão. */
+.total-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 24px -16px -48px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bar-bg, #fff);
+  color: var(--bar-fg, inherit);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.12);
+
+  div {
+    display: grid;
+  }
+
+  small {
+    opacity: 0.75;
+  }
+
+  strong {
+    font-size: 22px;
+  }
+
+  a {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .configurator {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    position: static;
+  }
+}

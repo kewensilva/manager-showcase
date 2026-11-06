@@ -7,6 +7,9 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
+  ArrayUnique,
+  IsUUID,
+  ValidateNested,
   Equals,
   IsArray,
   IsEmail,
@@ -110,6 +113,19 @@ export class PublicProductsQueryDto {
   pageSize = 12;
 }
 
+/** Escolha do configurador; os preços são recalculados pela API. */
+export class ConfigurationInputDto {
+  @IsOptional()
+  @IsUUID()
+  colorId?: string;
+
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  addonIds!: string[];
+}
+
 export class CreatePublicLeadDto {
   @Transform(trim)
   @IsString()
@@ -141,6 +157,12 @@ export class CreatePublicLeadDto {
   @IsString()
   @MaxLength(200)
   productSlug?: string;
+
+  /** Configuração escolhida no configurador (exige productSlug). */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ConfigurationInputDto)
+  configuration?: ConfigurationInputDto;
 
   /** Aceite da política de privacidade (LGPD). */
   @Equals(true, { message: 'é preciso aceitar a política de privacidade' })
