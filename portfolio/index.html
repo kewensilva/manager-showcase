@@ -13,7 +13,7 @@
     />
     <meta
       property="og:image"
-      content="https://showcase-vitrines.pages.dev/img/tpl-aurora.jpg"
+      content="https://showcase-vitrines.pages.dev/img/layout-aurora-home.jpg"
     />
     <link
       rel="icon"
@@ -762,6 +762,118 @@
           transform: none;
         }
       }
+
+      /* Galeria de modelos de vitrine */
+      .layout-tabs {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 36px;
+      }
+      .layout-tabs button {
+        display: grid;
+        gap: 2px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .layout-tabs button strong {
+        font: 700 1.05rem/1.2 var(--display);
+        font-stretch: 108%;
+      }
+      .layout-tabs button span {
+        font-size: 0.82rem;
+        color: var(--soft);
+      }
+      .layout-tabs button:hover {
+        border-color: var(--accent);
+      }
+      .layout-tabs button[aria-selected='true'] {
+        border-color: var(--accent);
+        background: var(--tint);
+      }
+      .layout-tabs button:focus-visible {
+        outline: 3px solid var(--signal);
+        outline-offset: 2px;
+      }
+      .layout-panel {
+        margin-top: 24px;
+      }
+      .layout-shots {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.5fr) minmax(0, 1fr);
+        grid-template-areas:
+          'home home phone'
+          'catalog text phone';
+        gap: 20px;
+        align-items: start;
+      }
+      .layout-home {
+        grid-area: home;
+      }
+      .layout-phone {
+        grid-area: phone;
+        max-width: 300px;
+        justify-self: center;
+      }
+      .layout-catalog {
+        grid-area: catalog;
+      }
+      .layout-text {
+        grid-area: text;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+        min-width: 0;
+      }
+      .layout-text h3 {
+        font-size: 1.5rem;
+      }
+      .layout-text h3 span {
+        display: block;
+        font: 500 0.85rem/1.4 var(--mono);
+        color: var(--soft);
+        margin-top: 4px;
+      }
+      .layout-text p {
+        color: var(--soft);
+      }
+      .layout-text .fit {
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+      @media (max-width: 1100px) {
+        .layout-tabs {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .layout-shots {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 0.45fr);
+          grid-template-areas:
+            'home home'
+            'catalog phone'
+            'text phone';
+        }
+      }
+      @media (max-width: 640px) {
+        .layout-tabs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .layout-shots {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: 'home' 'text' 'phone' 'catalog';
+        }
+        .layout-phone {
+          max-width: 240px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -776,9 +888,10 @@
         </a>
         <nav aria-label="Seções">
           <a href="#como-funciona">Como funciona</a>
-          <a href="#vitrine">Vitrine</a>
+          <a href="#modelos">Modelos de vitrine</a>
+          <a href="#personalizacao">Personalização</a>
           <a href="#contran">CONTRAN 996</a>
-          <a href="#painel">Painel</a>
+          <a href="#pos-venda">Pós-venda</a>
           <a href="#demonstracao">Demonstração</a>
         </nav>
       </div>
@@ -793,8 +906,9 @@
             <p class="lead">
               Site próprio para a sua loja de motos, scooters, bicicletas e
               patinetes elétricos. Ficha técnica completa, comparador lado a
-              lado, regras da Resolução CONTRAN 996 explicadas em cada veículo e
-              contato direto no seu WhatsApp.
+              lado, personalização com orçamento na hora, regras da Resolução
+              CONTRAN 996 em cada veículo e o pós-venda completo: garantia,
+              revisões e oficina.
             </p>
             <div class="actions">
               <a class="btn primary" href="#demonstracao"
@@ -811,7 +925,7 @@
                 ><span class="url"><b>sualoja</b>.com.br</span>
               </div>
               <img
-                src="img/tpl-aurora.jpg"
+                src="img/layout-aurora-home.jpg"
                 width="1600"
                 height="1000"
                 alt="Página inicial de uma vitrine no modelo Aurora, com veículo em destaque, autonomia e velocidade"
@@ -932,87 +1046,436 @@
         </div>
       </section>
 
-      <section id="vitrine">
+      <section id="modelos">
         <div class="wrap">
           <div class="stack">
-            <span class="eyebrow">A vitrine</span>
-            <h2>Um site com a cara da sua loja.</h2>
+            <span class="eyebrow">Modelos de vitrine</span>
+            <h2>Escolha a cara da sua loja.</h2>
             <p class="lead">
-              São seis modelos. Abaixo, os três mais novos, cada um com as cores
-              de uma loja de exemplo. O conteúdo é o mesmo; muda a
-              personalidade.
+              São seis modelos, todos com o logo e as cores da loja. Abaixo,
+              cada um com os mesmos veículos de exemplo: a página inicial, o
+              catálogo e a versão de celular. Trocar de modelo é com a gente, e
+              os veículos cadastrados continuam os mesmos.
             </p>
           </div>
-          <div class="templates">
-            <figure>
-              <div class="browser">
+          <div
+            class="layout-tabs"
+            role="tablist"
+            aria-label="Modelos de vitrine"
+          >
+            <button
+              type="button"
+              role="tab"
+              id="tab-aurora"
+              aria-controls="panel-aurora"
+              aria-selected="true"
+              tabindex="0"
+              data-layout="aurora"
+            >
+              <strong>Aurora</strong><span>Claro e luminoso</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-neon"
+              aria-controls="panel-neon"
+              aria-selected="false"
+              tabindex="-1"
+              data-layout="neon"
+            >
+              <strong>Neon</strong><span>Escuro com cor viva</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-pulse"
+              aria-controls="panel-pulse"
+              aria-selected="false"
+              tabindex="-1"
+              data-layout="pulse"
+            >
+              <strong>Pulso</strong><span>Escuro e tipográfico</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-classic"
+              aria-controls="panel-classic"
+              aria-selected="false"
+              tabindex="-1"
+              data-layout="classic"
+            >
+              <strong>Clássico</strong><span>Tradicional</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-modern"
+              aria-controls="panel-modern"
+              aria-selected="false"
+              tabindex="-1"
+              data-layout="modern"
+            >
+              <strong>Moderno</strong><span>Banner amplo</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-bold"
+              aria-controls="panel-bold"
+              aria-selected="false"
+              tabindex="-1"
+              data-layout="bold"
+            >
+              <strong>Impacto</strong><span>Ofertas em destaque</span>
+            </button>
+          </div>
+          <div
+            class="layout-panel"
+            role="tabpanel"
+            id="panel-aurora"
+            aria-labelledby="tab-aurora"
+          >
+            <div class="layout-shots">
+              <figure class="browser layout-home">
                 <div class="bar">
                   <span class="dots" aria-hidden="true"
                     ><i></i><i></i><i></i></span
-                  ><span class="url"
-                    ><b>volt-motos</b>-showcase.vercel.app</span
-                  >
+                  ><span class="url"><b>sualoja</b>.com.br</span>
                 </div>
                 <img
-                  src="img/tpl-aurora.jpg"
+                  src="img/layout-aurora-home.jpg"
                   width="1600"
                   height="1000"
-                  alt="Modelo Aurora"
+                  alt="Página inicial no modelo Aurora"
+                  loading="eager"
+                />
+              </figure>
+              <figure class="phone layout-phone">
+                <img
+                  src="img/layout-aurora-mobile.jpg"
+                  width="700"
+                  height="1515"
+                  alt="Modelo Aurora no celular"
                   loading="lazy"
                 />
-              </div>
-              <h3>Aurora <span>claro</span></h3>
-              <p>
-                Luminoso, com o veículo em destaque, números de autonomia e
-                agendamento de test ride.
-              </p>
-            </figure>
-            <figure>
-              <div class="browser">
+              </figure>
+              <figure class="browser layout-catalog">
                 <div class="bar">
                   <span class="dots" aria-hidden="true"
                     ><i></i><i></i><i></i></span
-                  ><span class="url"
-                    ><b>eco-scooters</b>-showcase.vercel.app</span
-                  >
+                  ><span class="url"><b>sualoja</b>.com.br/veiculos</span>
                 </div>
                 <img
-                  src="img/tpl-neon.jpg"
+                  src="img/layout-aurora-catalog.jpg"
                   width="1600"
                   height="1000"
-                  alt="Modelo Neon"
+                  alt="Catálogo com filtros no modelo Aurora"
                   loading="lazy"
                 />
+              </figure>
+              <div class="layout-text">
+                <h3>Aurora <span>claro e luminoso</span></h3>
+                <p>
+                  O veículo em destaque logo na abertura, com autonomia e
+                  velocidade em números grandes e botão de test ride.
+                </p>
+                <p class="fit">
+                  <strong>Combina com:</strong> Lojas com poucos modelos e foco
+                  em um carro-chefe.
+                </p>
               </div>
-              <h3>Neon <span>escuro + cor viva</span></h3>
-              <p>
-                Categorias em blocos e grade de ofertas. Bom para lojas com
-                muitos tipos de veículo.
-              </p>
-            </figure>
-            <figure>
-              <div class="browser">
+            </div>
+          </div>
+          <div
+            class="layout-panel"
+            role="tabpanel"
+            id="panel-neon"
+            aria-labelledby="tab-neon"
+            hidden
+          >
+            <div class="layout-shots">
+              <figure class="browser layout-home">
                 <div class="bar">
                   <span class="dots" aria-hidden="true"
                     ><i></i><i></i><i></i></span
-                  ><span class="url"
-                    ><b>raio-urbano</b>-showcase.vercel.app</span
-                  >
+                  ><span class="url"><b>sualoja</b>.com.br</span>
                 </div>
                 <img
-                  src="img/tpl-pulse.jpg"
+                  src="img/layout-neon-home.jpg"
                   width="1600"
                   height="1000"
-                  alt="Modelo Pulso"
+                  alt="Página inicial no modelo Neon"
                   loading="lazy"
                 />
+              </figure>
+              <figure class="phone layout-phone">
+                <img
+                  src="img/layout-neon-mobile.jpg"
+                  width="700"
+                  height="1515"
+                  alt="Modelo Neon no celular"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="browser layout-catalog">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br/veiculos</span>
+                </div>
+                <img
+                  src="img/layout-neon-catalog.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Catálogo com filtros no modelo Neon"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="layout-text">
+                <h3>Neon <span>escuro com cor viva</span></h3>
+                <p>
+                  Categorias em blocos coloridos e grade de ofertas. A cor da
+                  loja ganha brilho sobre o fundo escuro.
+                </p>
+                <p class="fit">
+                  <strong>Combina com:</strong> Lojas com muitos tipos de
+                  veículo: motos, scooters, bikes e patinetes.
+                </p>
               </div>
-              <h3>Pulso <span>tipográfico</span></h3>
-              <p>
-                Escuro e marcante, com busca em destaque e ofertas logo na
-                abertura.
-              </p>
-            </figure>
+            </div>
+          </div>
+          <div
+            class="layout-panel"
+            role="tabpanel"
+            id="panel-pulse"
+            aria-labelledby="tab-pulse"
+            hidden
+          >
+            <div class="layout-shots">
+              <figure class="browser layout-home">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br</span>
+                </div>
+                <img
+                  src="img/layout-pulse-home.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Página inicial no modelo Pulso"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="phone layout-phone">
+                <img
+                  src="img/layout-pulse-mobile.jpg"
+                  width="700"
+                  height="1515"
+                  alt="Modelo Pulso no celular"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="browser layout-catalog">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br/veiculos</span>
+                </div>
+                <img
+                  src="img/layout-pulse-catalog.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Catálogo com filtros no modelo Pulso"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="layout-text">
+                <h3>Pulso <span>escuro e tipográfico</span></h3>
+                <p>
+                  Títulos grandes em caixa alta, busca em destaque e atalhos
+                  para os mais procurados.
+                </p>
+                <p class="fit">
+                  <strong>Combina com:</strong> Marcas com identidade forte e
+                  público jovem.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            class="layout-panel"
+            role="tabpanel"
+            id="panel-classic"
+            aria-labelledby="tab-classic"
+            hidden
+          >
+            <div class="layout-shots">
+              <figure class="browser layout-home">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br</span>
+                </div>
+                <img
+                  src="img/layout-classic-home.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Página inicial no modelo Clássico"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="phone layout-phone">
+                <img
+                  src="img/layout-classic-mobile.jpg"
+                  width="700"
+                  height="1515"
+                  alt="Modelo Clássico no celular"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="browser layout-catalog">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br/veiculos</span>
+                </div>
+                <img
+                  src="img/layout-classic-catalog.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Catálogo com filtros no modelo Clássico"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="layout-text">
+                <h3>Clássico <span>tradicional</span></h3>
+                <p>
+                  Barra de contato no topo, cabeçalho claro e rodapé na cor da
+                  loja. Direto ao ponto, sem distrações.
+                </p>
+                <p class="fit">
+                  <strong>Combina com:</strong> Lojas de bairro e revendas com
+                  público mais tradicional.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            class="layout-panel"
+            role="tabpanel"
+            id="panel-modern"
+            aria-labelledby="tab-modern"
+            hidden
+          >
+            <div class="layout-shots">
+              <figure class="browser layout-home">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br</span>
+                </div>
+                <img
+                  src="img/layout-modern-home.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Página inicial no modelo Moderno"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="phone layout-phone">
+                <img
+                  src="img/layout-modern-mobile.jpg"
+                  width="700"
+                  height="1515"
+                  alt="Modelo Moderno no celular"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="browser layout-catalog">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br/veiculos</span>
+                </div>
+                <img
+                  src="img/layout-modern-catalog.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Catálogo com filtros no modelo Moderno"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="layout-text">
+                <h3>Moderno <span>banner amplo</span></h3>
+                <p>
+                  Cabeçalho translúcido, banner com texto sobreposto e cards
+                  grandes e arredondados.
+                </p>
+                <p class="fit">
+                  <strong>Combina com:</strong> Lojas com boas fotos e foco em
+                  estilo de vida.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            class="layout-panel"
+            role="tabpanel"
+            id="panel-bold"
+            aria-labelledby="tab-bold"
+            hidden
+          >
+            <div class="layout-shots">
+              <figure class="browser layout-home">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br</span>
+                </div>
+                <img
+                  src="img/layout-bold-home.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Página inicial no modelo Impacto"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="phone layout-phone">
+                <img
+                  src="img/layout-bold-mobile.jpg"
+                  width="700"
+                  height="1515"
+                  alt="Modelo Impacto no celular"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="browser layout-catalog">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>sualoja</b>.com.br/veiculos</span>
+                </div>
+                <img
+                  src="img/layout-bold-catalog.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Catálogo com filtros no modelo Impacto"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="layout-text">
+                <h3>Impacto <span>ofertas em destaque</span></h3>
+                <p>
+                  Fundo escuro, tipografia em caixa alta e as ofertas da semana
+                  logo abaixo do título.
+                </p>
+                <p class="fit">
+                  <strong>Combina com:</strong> Lojas que trabalham com
+                  promoções e preço.
+                </p>
+              </div>
+            </div>
           </div>
 
           <div class="split" style="margin-top: clamp(56px, 8vw, 96px)">
@@ -1128,6 +1591,75 @@
               loading="lazy"
             />
           </figure>
+        </div>
+      </section>
+
+      <section id="personalizacao">
+        <div class="wrap">
+          <div class="split">
+            <div class="stack">
+              <span class="eyebrow">Personalização</span>
+              <h2>O cliente monta a moto e vê o total na hora.</h2>
+              <p class="lead">
+                Cor, acessórios e serviços com preço, como nas montadoras. O
+                orçamento chega pronto no seu WhatsApp e no painel.
+              </p>
+              <ul class="ticks">
+                <li>
+                  <span
+                    >Cada cor com as próprias fotos: a galeria troca ao
+                    escolher.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >Baú, capacete, garantia estendida, emplacamento e plano de
+                    revisões somados ao preço.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >Total sempre à vista, inclusive no celular. A escolha vira
+                    um link que pode ser enviado.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >O preço é conferido pelo sistema: o orçamento sempre bate
+                    com a tabela da loja.</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="stage">
+              <figure class="browser">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"
+                    ><b>sualoja</b
+                    >.com.br/veiculos/volt-street-2000/personalizar</span
+                  >
+                </div>
+                <img
+                  src="img/configurator.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Configurador com cor escolhida, baú, garantia estendida e o total"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="phone">
+                <img
+                  src="img/configurator-mobile.jpg"
+                  width="700"
+                  height="1515"
+                  alt="Configurador no celular com o total no rodapé"
+                  loading="lazy"
+                />
+              </figure>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1434,6 +1966,164 @@
         </div>
       </section>
 
+      <section id="pos-venda">
+        <div class="wrap">
+          <div class="stack">
+            <span class="eyebrow">Pós-venda</span>
+            <h2>A venda é só o começo.</h2>
+            <p class="lead">
+              Do orçamento fechado à revisão de um ano depois, tudo no mesmo
+              painel. O cliente volta para a loja, e não para a oficina do lado.
+            </p>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <span class="who">Venda</span>
+              <h3>Um clique a partir do orçamento</h3>
+              <p>
+                Cliente, chassi, cor e nota. A moto já sai com garantia e agenda
+                de revisões.
+              </p>
+            </div>
+            <div class="step">
+              <span class="who">Garantia</span>
+              <h3>Prazos contados sozinhos</h3>
+              <p>
+                Veículo, bateria e garantia estendida, com acionamentos
+                registrados.
+              </p>
+            </div>
+            <div class="step">
+              <span class="who">Revisões</span>
+              <h3>Lembrete na hora certa</h3>
+              <p>
+                E-mail automático e fila do dia com a mensagem pronta para o
+                WhatsApp.
+              </p>
+            </div>
+            <div class="step">
+              <span class="who">Oficina</span>
+              <h3>Ordem de serviço completa</h3>
+              <p>
+                Peças, mão de obra, status e aviso de "pronta" para o cliente.
+              </p>
+            </div>
+          </div>
+          <div class="panel-grid">
+            <figure>
+              <div class="browser">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>painel</b> · Oficina</span>
+                </div>
+                <img
+                  src="img/panel-workshop.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Quadro da oficina com as ordens de serviço por status"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                Oficina: as OS por status, do recebimento à entrega.
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="browser">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>painel</b> · Revisões</span>
+                </div>
+                <img
+                  src="img/panel-maintenance.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Revisões com a fila de lembretes de hoje e botão do WhatsApp"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                Revisões: lembretes do dia em um clique e a agenda da oficina.
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="browser">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>painel</b> · Venda</span>
+                </div>
+                <img
+                  src="img/panel-sale.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Venda com identificação do veículo e garantias"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                Venda: chassi, placa, bateria e as garantias de cada moto.
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="browser">
+                <div class="bar">
+                  <span class="dots" aria-hidden="true"
+                    ><i></i><i></i><i></i></span
+                  ><span class="url"><b>painel</b> · Ordem de serviço</span>
+                </div>
+                <img
+                  src="img/panel-order.jpg"
+                  width="1600"
+                  height="1000"
+                  alt="Ordem de serviço com peças, mão de obra e total"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                OS: relato, diagnóstico, peças e mão de obra com o total.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="minha-moto" class="mobile">
+        <div class="wrap split">
+          <div class="stack">
+            <span class="eyebrow">Portal do cliente</span>
+            <h2>"Minha moto", no site da sua loja.</h2>
+            <p class="lead">
+              O cliente entra com o CPF e um código que chega por e-mail, e
+              acompanha a garantia, as revisões e os serviços da moto dele.
+            </p>
+            <ul class="ticks">
+              <li><span>Tempo restante de cada garantia.</span></li>
+              <li>
+                <span
+                  >Próximas revisões com o botão "Pedir agendamento", que cai no
+                  seu painel.</span
+                >
+              </li>
+              <li><span>Histórico de serviços na oficina.</span></li>
+            </ul>
+          </div>
+          <div class="phones">
+            <figure class="phone">
+              <img
+                src="img/portal-mobile.jpg"
+                width="700"
+                height="1515"
+                alt="Portal Minha moto no celular"
+                loading="lazy"
+              />
+            </figure>
+          </div>
+        </div>
+      </section>
+
       <section class="demo" id="demonstracao">
         <div class="wrap">
           <div class="stack">
@@ -1441,8 +2131,8 @@
             <h2>Abra e navegue como um cliente.</h2>
             <p class="lead">
               Três lojas de exemplo, com veículos ilustrativos e fichas técnicas
-              completas. Experimente filtrar, comparar e abrir um veículo no
-              celular.
+              completas. Experimente filtrar, comparar, personalizar uma moto e
+              abrir tudo no celular.
             </p>
           </div>
           <div class="links">
@@ -1473,6 +2163,19 @@
               rel="noopener"
               ><strong>Comparador pronto</strong
               ><span>bicicleta × patinete, lado a lado</span></a
+            >
+            <a
+              href="https://volt-motos-showcase.vercel.app/veiculos/volt-street-2000/personalizar"
+              target="_blank"
+              rel="noopener"
+              ><strong>Personalize uma moto</strong
+              ><span>cor, acessórios e serviços com o total</span></a
+            >
+            <a
+              href="https://volt-motos-showcase.vercel.app/minha-moto/entrar"
+              target="_blank"
+              rel="noopener"
+              ><strong>Minha moto</strong><span>o portal do cliente</span></a
             >
           </div>
 
@@ -1507,6 +2210,41 @@
         <span>(42) 98844-7372 · kewen.dev.code@gmail.com</span>
       </div>
     </footer>
+    <script>
+      // Galeria de modelos: abas acessíveis (setas do teclado e #modelo-<nome>).
+      (() => {
+        const tabs = [
+          ...document.querySelectorAll('.layout-tabs [role="tab"]'),
+        ];
+        const select = (tab, focus) => {
+          for (const t of tabs) {
+            const on = t === tab;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')).hidden =
+              !on;
+          }
+          if (focus) tab.focus();
+        };
+        tabs.forEach((tab, i) => {
+          tab.addEventListener('click', () => select(tab, false));
+          tab.addEventListener('keydown', (e) => {
+            const step =
+              e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!step) return;
+            e.preventDefault();
+            select(tabs[(i + step + tabs.length) % tabs.length], true);
+          });
+        });
+        const wanted = location.hash.match(/^#modelo-(\w+)$/);
+        const initial =
+          wanted && tabs.find((t) => t.dataset.layout === wanted[1]);
+        if (initial) {
+          select(initial, false);
+          document.getElementById('modelos').scrollIntoView();
+        }
+      })();
+    </script>
     <script>
       document
         .getElementById('copy-email')
