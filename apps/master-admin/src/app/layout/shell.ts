@@ -85,7 +85,7 @@ const NAV = [
         [mode]="mobile() ? 'over' : 'side'"
         [opened]="!mobile()"
       >
-        <div class="brand">Showcase<small>Master Admin</small></div>
+        <div class="brand">GESTORMOOV<small>Master Admin</small></div>
         <mat-nav-list>
           @for (item of navItems; track item.path) {
             <a

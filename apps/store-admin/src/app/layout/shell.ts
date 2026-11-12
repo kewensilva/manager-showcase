@@ -325,7 +325,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
               <mat-icon fontSet="material-symbols-outlined">bolt</mat-icon>
             </span>
             <span>
-              <strong>Showcase</strong>
+              <strong>GESTORMOOV</strong>
               <small>Painel da loja</small>
             </span>
           </a>

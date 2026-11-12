@@ -47,7 +47,7 @@ export interface LoginPageData {
         <span class="mark"
           ><mat-icon fontSet="material-symbols-outlined">bolt</mat-icon></span
         >
-        Showcase
+        GESTORMOOV
       </div>
       <div>
         <p class="headline">{{ data.title }}</p>

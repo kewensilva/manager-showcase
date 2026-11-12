@@ -56,7 +56,10 @@ export const envSchema = z.object({
   MAIL_OUTBOX_DIR: optional(z.string()),
   SMTP_USER: optional(z.string()),
   SMTP_PASSWORD: optional(z.string()),
-  MAIL_FROM: z.string().min(3).default('Showcase <nao-responda@showcase.test>'),
+  MAIL_FROM: z
+    .string()
+    .min(3)
+    .default('GESTORMOOV <nao-responda@showcase.test>'),
   // URLs dos painéis, usadas em links de e-mail.
   MASTER_ADMIN_URL: z.url().default('http://localhost:4200'),
   STORE_ADMIN_URL: z.url().default('http://localhost:4300'),
