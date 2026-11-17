@@ -219,6 +219,105 @@ function bestOf(field: SpecField, values: unknown[]): number[] {
     tr.same td {
       opacity: 0.75;
     }
+    .add-inline,
+    .swipe-hint {
+      display: none;
+    }
+    .m-group,
+    .m-label {
+      display: none;
+    }
+
+    /* Celular: só os veículos ocupam a largura (dois cabem lado a lado); o
+       nome de cada item vai numa linha acima dos valores. Com 3 ou 4, a
+       tabela rola para o lado. */
+    @media (max-width: 640px) {
+      .toolbar {
+        gap: 8px 16px;
+      }
+      .add-inline {
+        display: inline;
+        font-weight: 700;
+      }
+      .swipe-hint {
+        display: block;
+        margin: -8px 0 12px;
+        font-size: 13px;
+        opacity: 0.7;
+      }
+      table {
+        min-width: calc(var(--n) * 50%);
+      }
+      col.labels,
+      col.add-col {
+        width: 0;
+      }
+      tbody th[scope='row'],
+      thead th:first-child,
+      .group th:first-child,
+      .add-col {
+        width: 0;
+        padding: 0;
+        border: 0;
+        font-size: 0;
+        overflow: hidden;
+      }
+      .add-col * {
+        display: none;
+      }
+      th,
+      td {
+        padding: 8px 10px;
+        font-size: 15px;
+      }
+      .m-group,
+      .m-label {
+        display: table-row;
+      }
+      .m-group th,
+      .m-label th {
+        position: static;
+        background: var(--page-bg, #fff);
+      }
+      .m-group th span,
+      .m-label th span {
+        /* Fica visível mesmo com a tabela rolada para o lado. */
+        position: sticky;
+        left: 10px;
+        display: inline-block;
+      }
+      .m-group th {
+        padding: 24px 10px 4px;
+        border-bottom: 0;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .group th.name {
+        padding-top: 4px;
+        font-size: 12px;
+      }
+      .m-label th {
+        padding: 12px 10px 0;
+        border-bottom: 0;
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0.7;
+      }
+      .product {
+        gap: 6px;
+      }
+      .product h2 {
+        font-size: 15px;
+      }
+      .product .price {
+        font-size: 17px;
+      }
+      /* O WhatsApp de cada veículo fica no botão flutuante e na página dele. */
+      .product .links {
+        display: none;
+      }
+    }
+
     .disclaimer {
       margin-top: 20px;
       font-size: 12px;
@@ -271,14 +370,29 @@ function bestOf(field: SpecField, values: unknown[]): number[] {
             />
             Mostrar só diferenças
           </label>
+          @if (items().length < max) {
+            <a class="add-inline" routerLink="/veiculos">+ Adicionar veículo</a>
+          }
         </div>
+        @if (items().length > 2) {
+          <p class="swipe-hint">
+            Arraste para o lado para ver todos os veículos.
+          </p>
+        }
 
-        <div class="scroller" [style.--cols]="columns()">
+        <div
+          class="scroller"
+          [style.--cols]="columns()"
+          [style.--n]="items().length"
+        >
           <table>
             <colgroup>
               <col class="labels" />
-              @for (c of columnsList(); track $index) {
+              @for (p of items(); track p.slug) {
                 <col />
+              }
+              @if (items().length < max) {
+                <col class="add-col" />
               }
             </colgroup>
             <thead>
@@ -317,7 +431,7 @@ function bestOf(field: SpecField, values: unknown[]): number[] {
                   </th>
                 }
                 @if (items().length < max) {
-                  <th scope="col">
+                  <th scope="col" class="add-col">
                     <a class="add" routerLink="/veiculos">
                       <span aria-hidden="true">+</span>
                       Adicionar veículo
@@ -328,6 +442,13 @@ function bestOf(field: SpecField, values: unknown[]): number[] {
             </thead>
             @for (section of visibleSections(); track section.label) {
               <tbody>
+                <!-- No celular, títulos e rótulos viram linhas próprias acima
+                     dos valores, para os veículos caberem lado a lado. -->
+                <tr class="m-group" aria-hidden="true">
+                  <th [attr.colspan]="columns() + 1">
+                    <span>{{ section.label }}</span>
+                  </th>
+                </tr>
                 <tr class="group">
                   <th scope="rowgroup">{{ section.label }}</th>
                   <!-- Nomes repetidos em cada seção: o cabeçalho da tabela
@@ -336,10 +457,19 @@ function bestOf(field: SpecField, values: unknown[]): number[] {
                     <th scope="col" class="name">{{ p.name }}</th>
                   }
                   @if (items().length < max) {
-                    <th></th>
+                    <th class="add-col"></th>
                   }
                 </tr>
                 @for (row of section.rows; track row.label) {
+                  <tr
+                    class="m-label"
+                    [class.same]="!row.differs"
+                    aria-hidden="true"
+                  >
+                    <th [attr.colspan]="columns() + 1">
+                      <span>{{ row.label }}</span>
+                    </th>
+                  </tr>
                   <tr [class.same]="!row.differs">
                     <th scope="row">{{ row.label }}</th>
                     @for (cell of row.cells; track $index; let i = $index) {
@@ -354,7 +484,7 @@ function bestOf(field: SpecField, values: unknown[]): number[] {
                       </td>
                     }
                     @if (items().length < max) {
-                      <td></td>
+                      <td class="add-col"></td>
                     }
                   </tr>
                 }
@@ -387,9 +517,6 @@ export class ComparePage {
   protected readonly items = computed(() => this.products.value() ?? []);
   protected readonly columns = computed(
     () => this.items().length + (this.items().length < COMPARE_MAX ? 1 : 0),
-  );
-  protected readonly columnsList = computed(() =>
-    Array.from({ length: this.columns() }),
   );
 
   private readonly sections = computed<Section[]>(() => {

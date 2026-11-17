@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  PLATFORM_ID,
+  computed,
+  effect,
+  inject,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { COMPARE_MAX } from '@manager-showcase/shared/contracts';
@@ -96,9 +104,52 @@ import { StoreImage } from './store-image';
       opacity: 0.5;
       pointer-events: none;
     }
+    .short {
+      display: none;
+    }
+
+    /* Celular: uma linha só, miniaturas menores e sem as vagas vazias. */
+    @media (max-width: 560px) {
+      aside {
+        inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px));
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 14px;
+      }
+      ul {
+        gap: 6px;
+        min-width: 0;
+      }
+      li {
+        width: 44px;
+      }
+      .slot {
+        display: none;
+      }
+      .actions {
+        gap: 8px;
+        flex: none;
+      }
+      .clear {
+        font-size: 13px;
+      }
+      a {
+        min-height: 40px;
+        padding: 0 14px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .long {
+        display: none;
+      }
+      .short {
+        display: inline;
+      }
+    }
   `,
   template: `
-    @if (selection.count() && !onComparePage()) {
+    @if (visible()) {
       <aside aria-label="Veículos para comparar">
         <ul>
           @for (item of selection.items(); track item.slug) {
@@ -125,12 +176,14 @@ import { StoreImage } from './store-image';
             [routerLink]="'/comparar'"
             [queryParams]="{ v: selection.slugs().join(',') }"
             [attr.aria-disabled]="selection.count() < 2"
-            >{{
-              selection.count() < 2
-                ? 'Escolha mais 1 para comparar'
-                : 'Comparar ' + selection.count()
-            }}</a
           >
+            @if (selection.count() < 2) {
+              <span class="long">Escolha mais 1 para comparar</span
+              ><span class="short">Escolha mais 1</span>
+            } @else {
+              Comparar {{ selection.count() }}
+            }
+          </a>
         </div>
       </aside>
     }
@@ -147,6 +200,19 @@ export class CompareBar {
     ),
     { initialValue: this.router.url.startsWith('/comparar') },
   );
+
+  protected readonly visible = computed(
+    () => this.selection.count() > 0 && !this.onComparePage(),
+  );
+
+  constructor() {
+    // Com a barra aberta, a página ganha espaço no fim e o botão flutuante
+    // do WhatsApp sobe (estilos globais em apps/storefront/src/styles.scss).
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      const body = inject(DOCUMENT).body;
+      effect(() => body.classList.toggle('has-compare-bar', this.visible()));
+    }
+  }
 
   protected slots(): unknown[] {
     return Array.from({ length: COMPARE_MAX - this.selection.count() });

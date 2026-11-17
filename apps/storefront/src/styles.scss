@@ -46,3 +46,22 @@ img {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// Barra do comparador aberta (sf-compare-bar): espaço no fim da página para
+// ela não cobrir o rodapé, e o WhatsApp flutuante sobe acima dela ([href]
+// dá a especificidade para vencer o estilo do componente).
+body.has-compare-bar {
+  padding-bottom: 100px;
+
+  sf-whatsapp-link.floating a[href] {
+    bottom: 96px;
+  }
+
+  @media (max-width: 560px) {
+    padding-bottom: 84px;
+
+    sf-whatsapp-link.floating a[href] {
+      bottom: 84px;
+    }
+  }
+}
