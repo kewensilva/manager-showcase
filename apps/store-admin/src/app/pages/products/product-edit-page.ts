@@ -122,7 +122,10 @@ const STATUS_ACTIONS: Record<
   `,
   template: `
     <section class="page">
-      <a mat-button class="back" routerLink="/produtos">← Veículos</a>
+      <a mat-button class="back" routerLink="/produtos"
+        ><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon
+        >Veículos</a
+      >
 
       @if (id() && product.error()) {
         <p class="panel">{{ message(product.error()) }}</p>

@@ -33,7 +33,7 @@ import { Notify } from '@manager-showcase/admin/ui';
       gap: 4px;
       padding: 16px;
       border: 2px solid var(--mat-sys-outline-variant);
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       cursor: pointer;
     }
     label.option.selected {

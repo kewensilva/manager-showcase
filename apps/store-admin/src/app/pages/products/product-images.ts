@@ -60,7 +60,7 @@ const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
       margin: 0;
       padding: 8px;
       border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       background: var(--mat-sys-surface);
       cursor: grab;
     }

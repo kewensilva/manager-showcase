@@ -126,7 +126,10 @@ const asText = (value: string) => value.replace('.', ',');
   `,
   template: `
     <section class="page">
-      <a mat-button class="back no-print" routerLink="/oficina">← Oficina</a>
+      <a mat-button class="back no-print" routerLink="/oficina"
+        ><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon
+        >Oficina</a
+      >
 
       @if (order.error()) {
         <p class="panel">{{ message(order.error()) }}</p>

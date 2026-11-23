@@ -74,253 +74,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
     MatButtonModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    :host {
-      display: block;
-      height: 100dvh;
-    }
-    mat-sidenav-container {
-      height: 100%;
-      background: var(--sa-bg);
-    }
-    mat-sidenav {
-      width: 264px;
-      border: 0;
-      border-radius: 0;
-      background: var(--sa-sidebar);
-      color: #e6ebf2;
-    }
-    .side {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      min-height: 100%;
-      padding: 20px 14px;
-      box-sizing: border-box;
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 6px;
-      color: #fff;
-      text-decoration: none;
-    }
-    /* Símbolo da marca sobre fundo claro: o cinza do "M" some no chumbo. */
-    .mark {
-      display: grid;
-      flex: none;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: #fff;
-    }
-    .mark img {
-      width: 38px;
-      height: auto;
-    }
-    .logo strong .gestor {
-      color: #ff7a26;
-    }
-    .logo strong {
-      display: block;
-      font:
-        700 16px/1.1 Inter,
-        system-ui,
-        sans-serif;
-      letter-spacing: -0.01em;
-    }
-    .logo small {
-      color: #8a96a8;
-      font-size: 12px;
-    }
-    .store {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px;
-      border: 1px solid var(--sa-sidebar-border);
-      border-radius: 14px;
-      background: #242933;
-    }
-    .avatar {
-      display: grid;
-      flex: none;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: #3b4250;
-      color: #ffb27a;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .store-info {
-      min-width: 0;
-    }
-    .store-info strong {
-      display: block;
-      overflow: hidden;
-      font-size: 14px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .store-info small {
-      color: #8a96a8;
-      font-size: 12px;
-    }
-    .switcher {
-      display: grid;
-      gap: 6px;
-      color: #8a96a8;
-      font-size: 12px;
-    }
-    .switcher select {
-      min-height: 38px;
-      padding: 0 10px;
-      border: 1px solid var(--sa-sidebar-border);
-      border-radius: 10px;
-      background: #242933;
-      color: #e6ebf2;
-      font: inherit;
-      font-size: 14px;
-    }
-    nav {
-      display: grid;
-      gap: 2px;
-    }
-    .section {
-      margin: 14px 10px 6px;
-      color: #5f6b7c;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    nav a,
-    .bottom a,
-    .bottom button {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 42px;
-      padding: 0 12px;
-      border: 0;
-      border-radius: 10px;
-      background: none;
-      color: #b6c0ce;
-      font:
-        500 14px/1 Inter,
-        system-ui,
-        sans-serif;
-      text-decoration: none;
-      cursor: pointer;
-      transition:
-        background 0.12s,
-        color 0.12s;
-    }
-    nav a:hover,
-    .bottom a:hover,
-    .bottom button:hover {
-      background: #353c48;
-      color: #fff;
-    }
-    nav a.active {
-      background: rgb(0 119 225 / 0.28);
-      color: #fff;
-      box-shadow: inset 3px 0 0 var(--brand-orange);
-      font-weight: 600;
-    }
-    nav a.active mat-icon {
-      font-variation-settings: 'FILL' 1;
-    }
-    .bottom {
-      display: grid;
-      gap: 2px;
-      margin-top: auto;
-      padding-top: 14px;
-      border-top: 1px solid var(--sa-sidebar-border);
-    }
-    mat-icon {
-      flex: none;
-    }
-    mat-toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      gap: 12px;
-      height: 64px;
-      padding: 0 28px;
-      background: color-mix(in srgb, var(--sa-bg) 85%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--sa-border);
-    }
-    @media (max-width: 600px) {
-      mat-toolbar {
-        padding: 0 12px;
-      }
-    }
-    .spacer {
-      flex: 1;
-    }
-    .published {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--sa-accent-soft);
-      color: var(--sa-accent);
-      font:
-        600 13px/1 Inter,
-        system-ui,
-        sans-serif;
-    }
-    .published::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 25%, transparent);
-    }
-    .user {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .user .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--sa-accent-soft);
-      color: var(--sa-accent);
-      font-size: 13px;
-    }
-    .user span {
-      overflow: hidden;
-      font:
-        500 14px/1.2 Inter,
-        system-ui,
-        sans-serif;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .user small {
-      display: block;
-      color: var(--sa-text-soft);
-      font-size: 12px;
-      font-weight: 400;
-    }
-    @media (max-width: 600px) {
-      .published,
-      .user > span:not(.avatar) {
-        display: none;
-      }
-    }
-  `,
+  host: { class: 'adm-shell' },
   template: `
     <mat-sidenav-container>
       <mat-sidenav
@@ -328,10 +82,10 @@ const NAV: { section: string; items: NavItem[] }[] = [
         [mode]="mobile() ? 'over' : 'side'"
         [opened]="!mobile()"
       >
-        <div class="side">
-          <a class="logo" routerLink="/dashboard">
+        <div class="adm-side">
+          <a class="adm-brand" routerLink="/dashboard">
             <span class="mark" aria-hidden="true">
-              <img src="brand/mark.png" alt="" width="38" height="23" />
+              <img src="brand/mark.png" alt="" width="29" height="17" />
             </span>
             <span>
               <strong><span class="gestor">GESTOR</span>MOOV</strong>
@@ -339,20 +93,16 @@ const NAV: { section: string; items: NavItem[] }[] = [
             </span>
           </a>
 
-          <div class="store">
-            <span class="avatar" aria-hidden="true">{{
-              initials(auth.activeTenant()?.tenantName)
-            }}</span>
-            <span class="store-info">
+          <div class="adm-context">
+            <span>
               <strong>{{ auth.activeTenant()?.tenantName }}</strong>
               <small>{{ roleLabel() }}</small>
             </span>
-          </div>
-
-          @if (auth.memberships().length > 1) {
-            <label class="switcher"
-              >Trocar de loja
-              <select (change)="switchTenant($any($event.target).value)">
+            @if (auth.memberships().length > 1) {
+              <select
+                aria-label="Trocar de loja"
+                (change)="switchTenant($any($event.target).value)"
+              >
                 @for (m of auth.memberships(); track m.tenantId) {
                   <option
                     [value]="m.tenantId"
@@ -362,12 +112,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
                   </option>
                 }
               </select>
-            </label>
-          }
+            }
+          </div>
 
-          <nav aria-label="Menu do painel">
+          <nav class="adm-nav" aria-label="Menu do painel">
             @for (group of navItems(); track group.section) {
-              <span class="section">{{ group.section }}</span>
+              <span class="adm-section">{{ group.section }}</span>
               @for (item of group.items; track item.path) {
                 <a
                   [routerLink]="item.path"
@@ -384,7 +134,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
             }
           </nav>
 
-          <div class="bottom">
+          <div class="adm-bottom">
             @if (storefrontUrl(); as url) {
               <a [href]="url" target="_blank" rel="noopener">
                 <mat-icon fontSet="material-symbols-outlined"
@@ -402,7 +152,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       </mat-sidenav>
 
       <mat-sidenav-content>
-        <mat-toolbar>
+        <mat-toolbar class="adm-topbar">
           @if (mobile()) {
             <button
               mat-icon-button
@@ -414,13 +164,13 @@ const NAV: { section: string; items: NavItem[] }[] = [
           }
           <span class="spacer"></span>
           @if (storefrontUrl()) {
-            <span class="published">Vitrine no ar</span>
+            <span class="adm-live">Vitrine no ar</span>
           }
-          <div class="user">
-            <span class="avatar" aria-hidden="true">{{
+          <div class="adm-user">
+            <span class="initials" aria-hidden="true">{{
               initials(auth.user()?.name)
             }}</span>
-            <span
+            <span class="who"
               >{{ auth.user()?.name }}
               <small>{{ auth.user()?.email }}</small></span
             >
@@ -477,7 +227,7 @@ export class Shell {
     }
   }
 
-  /** "Volt Motos" → "VM"; "Ana" → "A". */
+  /** "Volt Motos" = "VM"; "Ana" = "A". */
   protected initials(name: string | null | undefined): string {
     return (name ?? '')
       .split(/\s+/)

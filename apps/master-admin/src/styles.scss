@@ -1,4 +1,4 @@
-@use '@angular/material' as mat;
+// Master Admin: o visual vem do sistema compartilhado dos painéis.
 @use '../../../libs/admin/ui/src/lib/styles/admin';
 
-@include admin.theme(mat.$azure-palette);
+@include admin.panel-theme;

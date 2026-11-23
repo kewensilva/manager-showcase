@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -41,6 +42,7 @@ import {
     FormsModule,
     RouterLink,
     MatButtonModule,
+    MatIconModule,
     MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
@@ -71,7 +73,7 @@ import {
       gap: 8px;
       width: 100%;
       padding: 12px;
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       background: var(--sa-bg);
     }
     .claims {
@@ -93,7 +95,10 @@ import {
   `,
   template: `
     <section class="page">
-      <a mat-button class="back" routerLink="/vendas">← Vendas</a>
+      <a mat-button class="back" routerLink="/vendas"
+        ><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon
+        >Vendas</a
+      >
 
       @if (sale.error()) {
         <p class="panel">{{ message(sale.error()) }}</p>

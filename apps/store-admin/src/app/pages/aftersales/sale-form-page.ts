@@ -16,6 +16,7 @@ import {
 } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -50,6 +51,7 @@ const today = () => new Date().toISOString().slice(0, 10);
     RouterLink,
     MatAutocompleteModule,
     MatButtonModule,
+    MatIconModule,
     MatButtonToggleModule,
     MatFormFieldModule,
     MatInputModule,
@@ -72,7 +74,7 @@ const today = () => new Date().toISOString().slice(0, 10);
       justify-content: space-between;
       gap: 12px;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       background: var(--sa-accent-soft);
     }
     .quote {
@@ -96,7 +98,8 @@ const today = () => new Date().toISOString().slice(0, 10);
   template: `
     <section class="page">
       <a mat-button class="back" [routerLink]="leadId() ? '/leads' : '/vendas'"
-        >← Voltar</a
+        ><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon
+        >Voltar</a
       >
       <header class="page-header"><h1>Registrar venda</h1></header>
 

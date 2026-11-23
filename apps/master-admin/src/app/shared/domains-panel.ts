@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Notify, StatusBadge } from '@manager-showcase/admin/ui';
@@ -25,12 +26,21 @@ import { AdminApi, ManagedDomain } from '../core/admin-api';
     DatePipe,
     FormsModule,
     MatButtonModule,
+    MatIconModule,
     MatFormFieldModule,
     MatInputModule,
     StatusBadge,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    .to {
+      width: 16px;
+      height: 16px;
+      margin: 0 4px;
+      font-size: 16px;
+      vertical-align: middle;
+      color: var(--sa-text-soft);
+    }
     .add {
       display: flex;
       flex-wrap: wrap;
@@ -180,14 +190,20 @@ import { AdminApi, ManagedDomain } from '../core/admin-api';
             <div class="record">
               <strong>TXT</strong
               ><span
-                ><code>{{ d.dns.txt.name }}</code> →
+                ><code>{{ d.dns.txt.name }}</code>
+                <mat-icon class="to" fontSet="material-symbols-outlined"
+                  >arrow_forward</mat-icon
+                >
                 <code>{{ d.dns.txt.value }}</code></span
               >
             </div>
             <div class="record">
               <strong>CNAME</strong
               ><span
-                ><code>{{ d.dns.cname.name }}</code> →
+                ><code>{{ d.dns.cname.name }}</code>
+                <mat-icon class="to" fontSet="material-symbols-outlined"
+                  >arrow_forward</mat-icon
+                >
                 <code>{{ d.dns.cname.value }}</code></span
               >
             </div>

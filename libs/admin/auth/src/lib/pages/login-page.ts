@@ -50,22 +50,22 @@ export interface LoginPageData {
         <span><span class="gestor">GESTOR</span>MOOV</span>
       </div>
       <div>
-        <p class="headline">{{ data.title }}</p>
-        <p class="lead">{{ data.subtitle }}</p>
+        <p class="headline">
+          Vitrine, vendas e pós-venda da loja de veículos elétricos
+        </p>
+        <p class="lead">Tudo num painel só, do primeiro contato à revisão.</p>
         @if (data.highlights?.length) {
           <ul>
             @for (item of data.highlights; track item) {
               <li>
-                <mat-icon fontSet="material-symbols-outlined"
-                  >check_circle</mat-icon
-                >
+                <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
                 {{ item }}
               </li>
             }
           </ul>
         }
       </div>
-      <small>Vitrines para lojas de veículos elétricos</small>
+      <small>GESTORMOOV · gestão para lojas de mobilidade elétrica</small>
     </aside>
 
     <main class="card">

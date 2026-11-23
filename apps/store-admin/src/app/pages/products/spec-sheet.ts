@@ -169,7 +169,7 @@ export function toSpecificationInput(
       gap: 6px;
       margin-bottom: 16px;
       padding: 14px 16px;
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       background: var(--mat-sys-secondary-container);
       color: var(--mat-sys-on-secondary-container);
     }

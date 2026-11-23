@@ -50,7 +50,7 @@ const FILTERS: { value: Filter; label: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .queue {
-      border-color: var(--sa-accent);
+      border-left: 3px solid var(--sa-attention);
     }
     .queue h2 {
       display: flex;
@@ -58,8 +58,8 @@ const FILTERS: { value: Filter; label: string }[] = [
       gap: 8px;
     }
     .wa {
-      --mat-button-filled-container-color: #25d366;
-      --mat-button-filled-label-text-color: #0b2e17;
+      --mat-button-filled-container-color: light-dark(#128c4a, #1f9d55);
+      --mat-button-filled-label-text-color: #ffffff;
     }
     .date {
       width: 170px;

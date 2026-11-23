@@ -59,7 +59,7 @@ function whatsappLink(lead: Lead): string | null {
       gap: 8px;
       padding: 16px;
       border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
     }
     .top {
       display: flex;
@@ -89,7 +89,7 @@ function whatsappLink(lead: Lead): string | null {
       gap: 4px 16px;
       margin: 0;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       background: var(--sa-accent-soft);
     }
     .quote dd {

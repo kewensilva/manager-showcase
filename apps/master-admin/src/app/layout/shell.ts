@@ -1,9 +1,13 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import {
@@ -16,7 +20,7 @@ import { AuthStore } from '@manager-showcase/admin/auth';
 import { map } from 'rxjs';
 
 const NAV = [
-  { path: '/dashboard', icon: 'space_dashboard', label: 'Dashboard' },
+  { path: '/dashboard', icon: 'space_dashboard', label: 'Visão geral' },
   { path: '/lojas', icon: 'storefront', label: 'Lojas' },
   { path: '/usuarios', icon: 'group', label: 'Usuários' },
   { path: '/auditoria', icon: 'history', label: 'Auditoria' },
@@ -30,61 +34,11 @@ const NAV = [
     RouterLinkActive,
     MatSidenavModule,
     MatToolbarModule,
-    MatListModule,
     MatIconModule,
     MatButtonModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    :host {
-      display: block;
-      height: 100dvh;
-    }
-    mat-sidenav-container {
-      height: 100%;
-    }
-    mat-sidenav {
-      width: 240px;
-      border-right: 1px solid var(--mat-sys-outline-variant);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 20px 16px 12px;
-      font: var(--mat-sys-title-medium);
-      font-weight: 700;
-    }
-    .brand .gestor {
-      color: var(--brand-orange);
-    }
-    .brand small {
-      display: block;
-      color: var(--mat-sys-on-surface-variant);
-      font: var(--mat-sys-label-medium);
-    }
-    mat-toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      gap: 8px;
-      background: var(--mat-sys-surface);
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
-    }
-    .spacer {
-      flex: 1;
-    }
-    .user {
-      font: var(--mat-sys-body-medium);
-      color: var(--mat-sys-on-surface-variant);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .active {
-      background: var(--mat-sys-secondary-container);
-    }
-  `,
+  host: { class: 'adm-shell' },
   template: `
     <mat-sidenav-container>
       <mat-sidenav
@@ -92,33 +46,45 @@ const NAV = [
         [mode]="mobile() ? 'over' : 'side'"
         [opened]="!mobile()"
       >
-        <div class="brand">
-          <img src="brand/mark.png" alt="" width="40" height="24" />
-          <span
-            ><span class="gestor">GESTOR</span>MOOV<small
-              >Master Admin</small
-            ></span
-          >
+        <div class="adm-side">
+          <a class="adm-brand" routerLink="/dashboard">
+            <span class="mark" aria-hidden="true">
+              <img src="brand/mark.png" alt="" width="29" height="17" />
+            </span>
+            <span>
+              <strong><span class="gestor">GESTOR</span>MOOV</strong>
+              <small>Administração da plataforma</small>
+            </span>
+          </a>
+
+          <nav class="adm-nav" aria-label="Menu da plataforma">
+            <span class="adm-section">Plataforma</span>
+            @for (item of navItems; track item.path) {
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                (click)="mobile() && nav.close()"
+              >
+                <mat-icon fontSet="material-symbols-outlined">{{
+                  item.icon
+                }}</mat-icon>
+                {{ item.label }}
+              </a>
+            }
+          </nav>
+
+          <div class="adm-bottom">
+            <button type="button" (click)="logout()">
+              <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+              Sair
+            </button>
+          </div>
         </div>
-        <mat-nav-list>
-          @for (item of navItems; track item.path) {
-            <a
-              mat-list-item
-              [routerLink]="item.path"
-              routerLinkActive="active"
-              (click)="mobile() && nav.close()"
-            >
-              <mat-icon matListItemIcon fontSet="material-symbols-outlined">{{
-                item.icon
-              }}</mat-icon>
-              <span matListItemTitle>{{ item.label }}</span>
-            </a>
-          }
-        </mat-nav-list>
       </mat-sidenav>
 
       <mat-sidenav-content>
-        <mat-toolbar>
+        <mat-toolbar class="adm-topbar">
           @if (mobile()) {
             <button
               mat-icon-button
@@ -129,15 +95,13 @@ const NAV = [
             </button>
           }
           <span class="spacer"></span>
-          <span class="user">{{ auth.user()?.name }}</span>
-          <button
-            mat-icon-button
-            aria-label="Sair"
-            title="Sair"
-            (click)="logout()"
-          >
-            <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
-          </button>
+          <div class="adm-user">
+            <span class="initials" aria-hidden="true">{{ initials() }}</span>
+            <span class="who"
+              >{{ auth.user()?.name }}
+              <small>{{ auth.user()?.email }}</small></span
+            >
+          </div>
         </mat-toolbar>
         <router-outlet />
       </mat-sidenav-content>
@@ -148,6 +112,14 @@ export class Shell {
   protected readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   protected readonly navItems = NAV;
+  protected readonly initials = computed(() =>
+    (this.auth.user()?.name ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join(''),
+  );
   protected readonly mobile = toSignal(
     inject(BreakpointObserver)
       .observe('(max-width: 900px)')

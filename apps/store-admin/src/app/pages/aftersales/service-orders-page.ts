@@ -40,7 +40,7 @@ const BOARD: ServiceOrderStatus[] = [
       min-width: 0;
       padding: 12px;
       border-radius: var(--sa-radius);
-      background: light-dark(#eef1f5, #0f151d);
+      background: var(--sa-subtle);
     }
     .column h2 {
       display: flex;
@@ -53,7 +53,7 @@ const BOARD: ServiceOrderStatus[] = [
       gap: 4px;
       padding: 12px 14px;
       border: 1px solid var(--sa-border);
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       background: var(--sa-card);
       color: inherit;
       text-decoration: none;

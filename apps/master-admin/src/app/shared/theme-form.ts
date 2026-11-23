@@ -79,7 +79,7 @@ const HEX = /^#[0-9A-Fa-f]{6}$/;
       gap: 8px;
       padding: 12px;
       border: 1px dashed var(--mat-sys-outline);
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
     }
     .preview {
       display: grid;
@@ -104,7 +104,7 @@ const HEX = /^#[0-9A-Fa-f]{6}$/;
       align-items: center;
       gap: 12px;
       padding: 12px 16px;
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       margin-bottom: 16px;
     }
   `,

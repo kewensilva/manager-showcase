@@ -95,7 +95,7 @@ export const SERVICE_TYPES: { value: ServiceType; label: string }[] = [
       margin-top: 6px;
       padding: 0;
       border: 1px solid var(--sa-border);
-      border-radius: 10px;
+      border-radius: var(--sa-radius);
       background: none;
       cursor: pointer;
     }

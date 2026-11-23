@@ -16,6 +16,11 @@ export const appRoutes: Route[] = [
     data: {
       title: 'Master Admin',
       subtitle: 'Administração da plataforma de vitrines',
+      highlights: [
+        'Cadastre lojas e publique vitrines',
+        'Domínios próprios com verificação automática',
+        'Auditoria de tudo o que muda na plataforma',
+      ],
       audience: 'platform',
     } satisfies LoginPageData,
   },
@@ -32,7 +37,7 @@ export const appRoutes: Route[] = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
-        title: 'Dashboard · Master Admin',
+        title: 'Visão geral · Master Admin',
         loadComponent: () =>
           import('./pages/dashboard/dashboard-page').then(
             (m) => m.DashboardPage,

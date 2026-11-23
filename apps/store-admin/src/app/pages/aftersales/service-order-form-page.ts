@@ -16,6 +16,7 @@ import {
 } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -34,6 +35,7 @@ import { ORDER_TYPE, cpf } from './aftersales-labels';
     RouterLink,
     MatAutocompleteModule,
     MatButtonModule,
+    MatIconModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -54,7 +56,7 @@ import { ORDER_TYPE, cpf } from './aftersales-labels';
       gap: 12px;
       margin-bottom: 16px;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: var(--sa-radius);
       background: var(--sa-accent-soft);
     }
     .actions {
@@ -64,7 +66,10 @@ import { ORDER_TYPE, cpf } from './aftersales-labels';
   `,
   template: `
     <section class="page">
-      <a mat-button class="back" routerLink="/oficina">← Oficina</a>
+      <a mat-button class="back" routerLink="/oficina"
+        ><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon
+        >Oficina</a
+      >
       <header class="page-header"><h1>Nova ordem de serviço</h1></header>
 
       <form class="panel" [formGroup]="form" (ngSubmit)="save()">

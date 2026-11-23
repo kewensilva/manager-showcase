@@ -117,7 +117,10 @@ interface TimelineEvent {
   `,
   template: `
     <section class="page">
-      <a mat-button class="back" routerLink="/clientes">← Clientes</a>
+      <a mat-button class="back" routerLink="/clientes"
+        ><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon
+        >Clientes</a
+      >
 
       @if (customer.error()) {
         <p class="panel">{{ message(customer.error()) }}</p>

@@ -123,6 +123,22 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   'storefront.publish': 'Vitrine publicada',
   'storefront.unpublish': 'Vitrine despublicada',
   'lead.status.update': 'Status de lead alterado',
+  'lead.delete': 'Lead apagado',
+  'product.customization.update': 'Personalização do veículo alterada',
+  'product.maintenance_plan.update': 'Plano de revisões alterado',
+  'customer.create': 'Cliente cadastrado',
+  'customer.update': 'Cliente editado',
+  'sale.create': 'Venda registrada',
+  'sale.update': 'Venda editada',
+  'sale.delete': 'Venda apagada',
+  'warranty.claim.create': 'Garantia acionada',
+  'warranty.claim.update': 'Acionamento de garantia atualizado',
+  'maintenance.update': 'Revisão atualizada',
+  'maintenance.service_order.create': 'OS aberta a partir de revisão',
+  'service_order.create': 'Ordem de serviço aberta',
+  'service_order.update': 'Ordem de serviço editada',
+  'service_order.items.update': 'Itens da OS alterados',
+  'service_order.status.update': 'Status da OS alterado',
 };
 
 export function auditLabel(action: string): string {
