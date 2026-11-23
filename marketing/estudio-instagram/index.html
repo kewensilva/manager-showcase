@@ -1,0 +1,2374 @@
+<title>Estúdio GESTORMOOV</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+/>
+<style>
+  /* Layout: ferramenta de duas colunas (controles | prévia fixa), abas no topo.
+   Neutros do cinza chumbo da marca; azul nas ações, laranja só no detalhe. */
+  :root {
+    --bg: #f3f4f6;
+    --panel: #ffffff;
+    --subtle: #f7f8fa;
+    --line: #e0e3e8;
+    --line-strong: #c9ced6;
+    --ink: #1b1f27;
+    --soft: #5b6370;
+    --faint: #8a919c;
+    --accent: #0077e1;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6f1fc;
+    --orange: #e85d00;
+    --ok: #17803d;
+    --side: #2b303b;
+    --side-ink: #e6e9ee;
+    --stage: #e7e9ed;
+    --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --r: 8px;
+    --r-sm: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #111318;
+      --panel: #191c22;
+      --subtle: #1e2229;
+      --line: #2a2f38;
+      --line-strong: #3a404b;
+      --ink: #e6e8ec;
+      --soft: #9aa1ad;
+      --faint: #6f7683;
+      --accent: #4da3ff;
+      --accent-ink: #00213f;
+      --accent-soft: #13283f;
+      --orange: #ff9a57;
+      --ok: #3ccf7f;
+      --side: #16191e;
+      --side-ink: #e6e9ee;
+      --stage: #0c0e12;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --bg: #111318;
+    --panel: #191c22;
+    --subtle: #1e2229;
+    --line: #2a2f38;
+    --line-strong: #3a404b;
+    --ink: #e6e8ec;
+    --soft: #9aa1ad;
+    --faint: #6f7683;
+    --accent: #4da3ff;
+    --accent-ink: #00213f;
+    --accent-soft: #13283f;
+    --orange: #ff9a57;
+    --ok: #3ccf7f;
+    --side: #16191e;
+    --side-ink: #e6e9ee;
+    --stage: #0c0e12;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 14px/1.5 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--side);
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Topo */
+  .top {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    background: var(--side);
+    color: var(--side-ink);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .top-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    min-height: 60px;
+    padding-block: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .brand .tile {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    background: #fff;
+  }
+  .brand .tile img {
+    width: 29px;
+    height: auto;
+  }
+  .brand .g {
+    color: #ff7a26;
+  }
+  .brand small {
+    display: block;
+    color: #8a93a2;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .tabs a {
+    padding: 8px 14px;
+    border-radius: var(--r-sm);
+    color: #c3c9d3;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .tabs a:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+  }
+  .tabs a[aria-current='page'] {
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 64px;
+  }
+
+  /* Criar post */
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .studio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .controls {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .box h2 {
+    margin: 0;
+    font: 600 13px/1.3 var(--font-ui);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .box .hint {
+    margin: -4px 0 0;
+    color: var(--soft);
+    font-size: 13px;
+  }
+
+  .ideas {
+    display: grid;
+    gap: 2px;
+    max-height: 300px;
+    overflow: auto;
+    margin: 0 -6px;
+    padding: 0 6px;
+  }
+  .idea {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .idea:hover {
+    background: var(--subtle);
+  }
+  .idea[aria-pressed='true'] {
+    background: var(--accent-soft);
+  }
+  .idea .n {
+    font: 600 12px/22px var(--font-ui);
+    color: var(--faint);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .idea strong {
+    display: block;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+  .idea span.k {
+    display: block;
+    color: var(--soft);
+    font-size: 12.5px;
+  }
+
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--subtle);
+  }
+  .seg button {
+    flex: 1 1 auto;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--soft);
+    font-weight: 500;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg button:hover {
+    color: var(--ink);
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--panel);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--soft);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--panel);
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 72px;
+    line-height: 1.45;
+  }
+  .field small {
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .row2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 420px) {
+    .row2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--panel);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .btn:hover {
+    background: var(--subtle);
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn.primary:hover {
+    filter: brightness(1.06);
+  }
+  .btn svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .upload {
+    position: relative;
+    overflow: hidden;
+  }
+  .upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* Prévia */
+  .preview {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 76px);
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .preview {
+      position: static;
+      order: -1;
+    }
+  }
+  .stage {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    border-radius: var(--r);
+    background: var(--stage);
+    border: 1px solid var(--line);
+  }
+  .stage canvas {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: min(70vh, 760px);
+    height: auto;
+    border-radius: 4px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 12px 32px rgb(0 0 0 / 0.12);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .bar .meta {
+    color: var(--soft);
+    font-size: 13px;
+    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .status {
+    min-height: 20px;
+    color: var(--soft);
+    font-size: 13px;
+  }
+  .status.ok {
+    color: var(--ok);
+  }
+  .status.err {
+    color: var(--orange);
+  }
+  .fallback {
+    display: grid;
+    gap: 8px;
+  }
+  .fallback img {
+    max-width: 260px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+
+  .caption textarea {
+    min-height: 190px;
+    font-size: 13.5px;
+  }
+  .counts {
+    display: flex;
+    gap: 16px;
+    color: var(--soft);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .counts .over {
+    color: var(--orange);
+    font-weight: 600;
+  }
+
+  /* Mensagens */
+  .msgs {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .msgs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .msgs aside {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 76px);
+    display: grid;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .msgs aside {
+      position: static;
+    }
+  }
+  .flow {
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+  }
+  .stage-group h2 {
+    margin: 0 0 4px;
+    font: 600 20px/1.25 var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .stage-group > p {
+    margin: 0 0 12px;
+    color: var(--soft);
+    max-width: 65ch;
+  }
+  .cards {
+    display: grid;
+    gap: 12px;
+  }
+  .msg {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  .msg header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .msg header strong {
+    font-weight: 600;
+  }
+  .msg header .when {
+    color: var(--soft);
+    font-size: 12.5px;
+  }
+  .msg .text {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: var(--r-sm);
+    background: var(--subtle);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.55;
+    user-select: text;
+  }
+  .msg .text mark {
+    background: none;
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .msg .note {
+    margin: 0;
+    color: var(--soft);
+    font-size: 12.5px;
+  }
+  .tips {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    color: var(--ink);
+  }
+  .tips li::marker {
+    color: var(--faint);
+  }
+  .small {
+    font-size: 13px;
+    color: var(--soft);
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="tile"
+        ><img src="img/brand-mark.png" alt="" width="29" height="17"
+      /></span>
+      <span
+        ><span class="g">GESTOR</span>MOOV<small
+          >Estúdio de Instagram</small
+        ></span
+      >
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#criar" id="tab-criar">Criar post</a>
+      <a href="#mensagens" id="tab-mensagens">Mensagens do Direct</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ═════════ Criar post ═════════ -->
+  <section id="view-criar" class="studio">
+    <div class="controls">
+      <div class="box">
+        <h2>Ideias prontas</h2>
+        <p class="hint">
+          Na ordem sugerida para as primeiras semanas. Clique para carregar e
+          depois ajuste o que quiser.
+        </p>
+        <div class="ideas" id="ideas"></div>
+      </div>
+
+      <div class="box">
+        <h2>Formato e modelo</h2>
+        <div class="seg" id="formats" role="group" aria-label="Formato"></div>
+        <div class="field">
+          <label for="tpl">Modelo</label>
+          <select id="tpl"></select>
+        </div>
+        <div class="field">
+          <label>Cores</label>
+          <div class="seg" id="themes" role="group" aria-label="Cores"></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Textos</h2>
+        <div class="field" data-for="eyebrow">
+          <label for="f-eyebrow">Chamada pequena</label>
+          <input id="f-eyebrow" maxlength="60" />
+        </div>
+        <div class="field" data-for="title">
+          <label for="f-title">Título</label>
+          <textarea id="f-title" rows="3"></textarea>
+          <small
+            >Coloque *entre asteriscos* a palavra que deve sair em
+            destaque.</small
+          >
+        </div>
+        <div class="field" data-for="subtitle">
+          <label for="f-subtitle">Texto de apoio</label>
+          <textarea id="f-subtitle" rows="3"></textarea>
+        </div>
+        <div class="field" data-for="items">
+          <label for="f-items" id="l-items">Itens (um por linha)</label>
+          <textarea id="f-items" rows="5"></textarea>
+        </div>
+        <div class="field" data-for="items2">
+          <label for="f-items2" id="l-items2"
+            >Com a GESTORMOOV (um por linha)</label
+          >
+          <textarea id="f-items2" rows="4"></textarea>
+        </div>
+        <div class="field" data-for="cta">
+          <label for="f-cta">Chamada do rodapé</label>
+          <input id="f-cta" maxlength="40" />
+        </div>
+      </div>
+
+      <div class="box" data-for="image">
+        <h2>Imagem</h2>
+        <div class="field">
+          <label for="f-image">Tela da plataforma</label>
+          <select id="f-image"></select>
+        </div>
+        <label class="btn upload">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
+          </svg>
+          Usar uma imagem minha
+          <input type="file" id="f-upload" accept="image/*" />
+        </label>
+      </div>
+
+      <div class="box">
+        <h2>Contato no post</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="f-handle">Seu @ no Instagram</label>
+            <input id="f-handle" placeholder="@gestormoov" />
+          </div>
+          <div class="field">
+            <label for="f-whats">WhatsApp</label>
+            <input id="f-whats" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-link">Link</label>
+          <input id="f-link" />
+          <small>Aparece no modelo “Chamada para contato”.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="stage">
+        <canvas
+          id="cv"
+          width="1080"
+          height="1350"
+          aria-label="Prévia do post"
+        ></canvas>
+      </div>
+      <div class="bar">
+        <span class="meta" id="meta">Feed 4:5 · 1080 × 1350 px</span>
+        <button class="btn primary" id="save">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 4v12M6 10l6 6 6-6M4 20h16" />
+          </svg>
+          Baixar imagem (PNG)
+        </button>
+      </div>
+      <div class="status" id="status" role="status"></div>
+      <div class="fallback" id="fallback" hidden>
+        <p class="small">
+          Este navegador não deixou baixar direto. Clique com o botão direito na
+          imagem abaixo (ou segure no celular) e escolha “Salvar imagem”.
+        </p>
+        <img id="fallback-img" alt="Post pronto para salvar" />
+      </div>
+
+      <div class="box caption">
+        <h2>Legenda</h2>
+        <div class="field">
+          <label for="f-caption">Texto da publicação</label>
+          <textarea id="f-caption"></textarea>
+        </div>
+        <div class="bar">
+          <span class="counts" id="counts"></span>
+          <button class="btn" id="copy-caption" style="margin-left: auto">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+            </svg>
+            Copiar legenda
+          </button>
+        </div>
+        <p class="small">
+          Para publicar: baixe a imagem, abra o Instagram, crie o post e cole a
+          legenda. Para agendar posts, use o Meta Business Suite, que é
+          gratuito.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ Mensagens ═════════ -->
+  <section id="view-mensagens" class="msgs" hidden>
+    <aside>
+      <div class="box">
+        <h2>Para quem é a mensagem</h2>
+        <p class="hint">
+          Preencha e as mensagens se ajustam. Campo vazio fica entre colchetes
+          para você completar.
+        </p>
+        <div class="field">
+          <label for="m-lojista">Nome do lojista</label
+          ><input id="m-lojista" placeholder="Ex.: Carlos" />
+        </div>
+        <div class="field">
+          <label for="m-loja">Nome da loja</label
+          ><input id="m-loja" placeholder="Ex.: Volt Motos" />
+        </div>
+        <div class="field">
+          <label for="m-nome">Seu nome</label
+          ><input id="m-nome" placeholder="Seu primeiro nome" />
+        </div>
+        <div class="field">
+          <label for="m-portfolio">Link do portfólio</label
+          ><input id="m-portfolio" />
+        </div>
+        <div class="field">
+          <label for="m-demo">Link da loja de exemplo</label
+          ><input id="m-demo" />
+        </div>
+      </div>
+      <div class="box">
+        <h2>Antes de mandar</h2>
+        <ul class="tips">
+          <li>
+            Siga a loja e curta ou comente 2 ou 3 posts antes. A mensagem chega
+            como de alguém conhecido, não de um estranho.
+          </li>
+          <li>
+            Não coloque link na primeira mensagem. Mensagem com link de quem a
+            pessoa não segue cai nas “solicitações” e às vezes é marcada como
+            spam.
+          </li>
+          <li>
+            Conta nova: comece com 10 a 20 conversas novas por dia e aumente aos
+            poucos, para o Instagram não limitar a conta.
+          </li>
+          <li>
+            Personalize uma frase por loja (um modelo que eles vendem, a
+            cidade). Mensagem igual para todos parece robô.
+          </li>
+          <li>
+            Salve estas mensagens em “Respostas salvas” do Instagram (conta
+            profissional) para responder rápido.
+          </li>
+        </ul>
+      </div>
+    </aside>
+    <div class="flow" id="flow"></div>
+  </section>
+</main>
+
+<script>
+  (() => {
+    'use strict';
+
+    // ─── Dados ───────────────────────────────────────────────────────────────
+    const FORMATS = {
+      feed: { w: 1080, h: 1350, label: 'Feed 4:5' },
+      quadrado: { w: 1080, h: 1080, label: 'Quadrado' },
+      story: { w: 1080, h: 1920, label: 'Story / Reels' },
+    };
+
+    const THEMES = {
+      chumbo: {
+        label: 'Chumbo',
+        bg: '#2b303b',
+        panel: '#353b47',
+        fg: '#ffffff',
+        soft: '#b9c0cb',
+        hl: '#ff7a26',
+        blue: '#4da3ff',
+        moov: '#ffffff',
+        line: 'rgba(255,255,255,0.12)',
+        shadow: 'rgba(0,0,0,0.45)',
+      },
+      azul: {
+        label: 'Azul',
+        bg: '#0077e1',
+        panel: '#0a69c5',
+        fg: '#ffffff',
+        soft: '#d6e9ff',
+        hl: '#1b1f27',
+        blue: '#ffffff',
+        moov: '#ffffff',
+        line: 'rgba(255,255,255,0.22)',
+        shadow: 'rgba(0,30,70,0.45)',
+      },
+      claro: {
+        label: 'Claro',
+        bg: '#f4f5f7',
+        panel: '#ffffff',
+        fg: '#1b1f27',
+        soft: '#5b6370',
+        hl: '#e85d00',
+        blue: '#0077e1',
+        moov: '#2b303b',
+        line: '#dfe3e8',
+        shadow: 'rgba(20,30,50,0.18)',
+      },
+    };
+
+    const TEMPLATES = {
+      tela: {
+        label: 'Tela da plataforma',
+        fields: ['eyebrow', 'title', 'subtitle', 'cta', 'image'],
+      },
+      celular: {
+        label: 'Tela no celular',
+        fields: ['eyebrow', 'title', 'subtitle', 'cta', 'image'],
+      },
+      frase: {
+        label: 'Frase de impacto',
+        fields: ['eyebrow', 'title', 'subtitle', 'cta'],
+      },
+      lista: {
+        label: 'Lista de recursos',
+        fields: ['eyebrow', 'title', 'items', 'cta'],
+      },
+      antes: {
+        label: 'Antes e depois',
+        fields: ['eyebrow', 'title', 'items', 'items2', 'cta'],
+      },
+      chamada: {
+        label: 'Chamada para contato',
+        fields: ['eyebrow', 'title', 'subtitle', 'cta'],
+      },
+    };
+
+    const LAYOUTS = [
+      ['aurora', 'Aurora'],
+      ['bold', 'Bold'],
+      ['classic', 'Classic'],
+      ['modern', 'Modern'],
+      ['neon', 'Neon'],
+      ['pulse', 'Pulse'],
+    ];
+    const IMAGES = [
+      {
+        group: 'Painel da loja',
+        items: [
+          ['panel-home.jpg', 'Início do painel'],
+          ['panel-products.jpg', 'Veículos'],
+          ['panel-leads.jpg', 'Contatos com orçamento'],
+          ['panel-specs.jpg', 'Ficha técnica e CONTRAN 996'],
+          ['panel-maintenance.jpg', 'Revisões e lembretes'],
+          ['panel-workshop.jpg', 'Oficina (quadro de OS)'],
+          ['panel-order.jpg', 'Ordem de serviço'],
+          ['panel-sale.jpg', 'Venda e garantias'],
+          ['panel-warranties.jpg', 'Garantias'],
+          ['panel-customers.jpg', 'Clientes'],
+        ],
+      },
+      {
+        group: 'Vitrine no computador',
+        items: [
+          ['catalog.jpg', 'Catálogo'],
+          ['compare.jpg', 'Comparador'],
+          ['compare-2.jpg', 'Comparador (detalhe)'],
+          ['configurator.jpg', 'Personalizar a moto'],
+          ['regulatory.jpg', 'Enquadramento CONTRAN 996'],
+          ['specs.jpg', 'Ficha técnica'],
+          ['portal.jpg', 'Portal Minha moto'],
+          ...LAYOUTS.map(([k, n]) => [
+            `layout-${k}-home.jpg`,
+            `Modelo ${n} (início)`,
+          ]),
+          ...LAYOUTS.map(([k, n]) => [
+            `layout-${k}-catalog.jpg`,
+            `Modelo ${n} (catálogo)`,
+          ]),
+        ],
+      },
+      {
+        group: 'Vitrine no celular',
+        items: [
+          ['mobile-home.jpg', 'Início no celular'],
+          ['mobile-product.jpg', 'Veículo no celular'],
+          ['configurator-mobile.jpg', 'Personalizar no celular'],
+          ['portal-mobile.jpg', 'Minha moto no celular'],
+          ...LAYOUTS.map(([k, n]) => [
+            `layout-${k}-mobile.jpg`,
+            `Modelo ${n} no celular`,
+          ]),
+        ],
+      },
+    ];
+
+    const TAGS =
+      '#motoeletrica #scootereletrica #mobilidadeeletrica #lojademoto #veiculoseletricos #bicicletaeletrica #autopropelido #contran996 #gestaodeloja #posvenda';
+
+    const IDEAS = [
+      {
+        key: 'Apresentação',
+        tpl: 'tela',
+        theme: 'chumbo',
+        image: 'panel-home.jpg',
+        eyebrow: 'Para lojas de moto elétrica',
+        title: 'Vitrine, vendas e pós-venda num *painel só*',
+        subtitle:
+          'O site da sua loja, os contatos e as revisões dos clientes no mesmo lugar.',
+        cta: 'Chame no Direct',
+        caption:
+          'Apresentando a GESTORMOOV: a plataforma feita para lojas de moto, scooter e bicicleta elétrica.\n\nSua loja ganha um site próprio com catálogo e ficha técnica, recebe os orçamentos no WhatsApp e controla vendas, garantias, revisões e oficina num painel só.\n\nQuer ver como ficaria com as motos da sua loja? Chame no Direct.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Problema do dia a dia',
+        tpl: 'frase',
+        theme: 'azul',
+        eyebrow: 'Acontece na sua loja?',
+        title: 'O cliente pergunta a autonomia pela *décima vez* no Direct',
+        subtitle:
+          'Com a ficha técnica completa no site da loja, ele já chega sabendo autonomia, bateria, recarga e preço.',
+        cta: 'Chame no Direct',
+        caption:
+          'Autonomia, tempo de recarga, peso que aguenta, precisa de placa?\n\nSão sempre as mesmas perguntas. Na vitrine da GESTORMOOV cada veículo tem a ficha técnica completa, então o cliente chega na conversa já sabendo o que quer.\n\nMenos tempo respondendo, mais tempo vendendo.\n\n' +
+          TAGS,
+      },
+      {
+        key: '6 modelos de vitrine',
+        tpl: 'tela',
+        theme: 'claro',
+        image: 'layout-aurora-home.jpg',
+        eyebrow: '6 modelos de vitrine',
+        title: 'Um site com a *cara da sua loja*',
+        subtitle:
+          'Escolha o modelo, as cores e a logo. As motos e a ficha técnica entram sozinhas.',
+        cta: 'Arraste para ver',
+        caption:
+          'São 6 modelos de vitrine: Aurora, Bold, Classic, Modern, Neon e Pulse.\n\nVocê escolhe o que combina com a sua loja, coloca a sua logo e as suas cores. Dica: troque a imagem para cada modelo e publique como carrossel.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Comparador',
+        tpl: 'tela',
+        theme: 'chumbo',
+        image: 'compare.jpg',
+        eyebrow: 'Comparador de modelos',
+        title: 'Seu cliente compara *lado a lado*',
+        subtitle:
+          'Autonomia, bateria, velocidade e preço de até 3 veículos, no computador e no celular.',
+        cta: 'Chame no Direct',
+        caption:
+          'Na dúvida entre dois modelos? Na vitrine da GESTORMOOV o cliente coloca até 3 veículos lado a lado e compara autonomia, bateria, velocidade, peso e preço.\n\nFunciona no computador e no celular.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'CONTRAN 996',
+        tpl: 'tela',
+        theme: 'azul',
+        image: 'regulatory.jpg',
+        eyebrow: 'Resolução CONTRAN 996',
+        title: 'Precisa de placa? A vitrine *responde*',
+        subtitle:
+          'Cada veículo mostra se é autopropelido, bicicleta elétrica ou ciclomotor, calculado pela ficha técnica.',
+        cta: 'Chame no Direct',
+        caption:
+          'Autopropelido, bicicleta elétrica ou ciclomotor?\n\nA GESTORMOOV calcula o enquadramento da Resolução CONTRAN 996 a partir da potência e da velocidade de cada veículo e mostra para o cliente se precisa de habilitação, registro e placa.\n\nInformação clara antes da compra evita problema depois.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Personalizar a moto',
+        tpl: 'celular',
+        theme: 'chumbo',
+        image: 'configurator-mobile.jpg',
+        eyebrow: 'Personalização',
+        title: 'O cliente monta a moto e o orçamento chega no *seu WhatsApp*',
+        subtitle: 'Cor, acessórios e serviços com o total na hora.',
+        cta: 'Chame no Direct',
+        caption:
+          'Seu cliente escolhe a cor, os acessórios (baú, capacete, suporte) e os serviços (garantia estendida, emplacamento) e vê o total na hora.\n\nQuando ele envia, o orçamento chega no seu WhatsApp com tudo o que escolheu, e fica salvo no painel.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Antes e depois',
+        tpl: 'antes',
+        theme: 'claro',
+        eyebrow: 'Como fica o dia a dia',
+        title: 'Sua loja *antes e depois*',
+        items:
+          'Catálogo em PDF mandado no WhatsApp\nRevisão anotada no caderno\nCliente esquece a garantia',
+        items2:
+          'Site da loja com ficha técnica e comparador\nLembrete de revisão com a mensagem pronta\nCliente acompanha tudo pelo celular',
+        cta: 'Chame no Direct',
+        caption:
+          'Antes: catálogo em PDF, revisão no caderno e cliente que esquece da garantia.\n\nDepois: site da loja com ficha técnica, lembrete de revisão com a mensagem do WhatsApp já escrita e o cliente acompanhando tudo no portal Minha moto.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Revisões no automático',
+        tpl: 'tela',
+        theme: 'chumbo',
+        image: 'panel-maintenance.jpg',
+        eyebrow: 'Pós-venda',
+        title: 'Revisão vencendo? O painel *avisa*',
+        subtitle:
+          'O cliente recebe o lembrete por e-mail e você manda no WhatsApp com um clique, com a mensagem já escrita.',
+        cta: 'Chame no Direct',
+        caption:
+          'Quem vende moto elétrica sabe: cliente que volta para a revisão é cliente que compra de novo.\n\nA GESTORMOOV cria o plano de revisões de cada venda, avisa quando está vencendo e deixa a mensagem do WhatsApp pronta para você enviar com um clique.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Oficina',
+        tpl: 'tela',
+        theme: 'azul',
+        image: 'panel-workshop.jpg',
+        eyebrow: 'Oficina',
+        title: 'Ordens de serviço *organizadas*',
+        subtitle:
+          'Do recebimento à entrega: peças, mão de obra, total e aviso ao cliente quando a moto fica pronta.',
+        cta: 'Chame no Direct',
+        caption:
+          'Quadro da oficina com cada ordem de serviço: aberta, em andamento, aguardando peças, pronta.\n\nPeças e mão de obra com o total calculado, impressão para o cliente assinar e aviso automático quando a moto fica pronta.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Portal Minha moto',
+        tpl: 'celular',
+        theme: 'claro',
+        image: 'portal-mobile.jpg',
+        eyebrow: 'Portal do cliente',
+        title: 'Garantia e revisões no *celular do cliente*',
+        subtitle:
+          'Ele entra com o CPF e um código, vê a garantia, as próximas revisões e pede agendamento.',
+        cta: 'Chame no Direct',
+        caption:
+          'Com o portal Minha moto, o cliente da sua loja acompanha pelo celular quanto tempo falta de garantia, quando é a próxima revisão e o histórico da oficina.\n\nE pede o agendamento ali mesmo.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'O que vem na plataforma',
+        tpl: 'lista',
+        theme: 'chumbo',
+        eyebrow: 'Tudo isso num painel só',
+        title: 'O que vem na *GESTORMOOV*',
+        items:
+          'Site da loja com 6 modelos de layout\nFicha técnica e comparador de modelos\nEnquadramento da CONTRAN 996\nOrçamento direto no WhatsApp\nVendas, garantias e revisões\nOficina e portal Minha moto',
+        cta: 'Chame no Direct',
+        caption:
+          'Resumo do que a sua loja ganha com a GESTORMOOV:\n\n- Site próprio com 6 modelos de layout\n- Ficha técnica completa e comparador\n- Enquadramento da CONTRAN 996\n- Personalização e orçamento no WhatsApp\n- Vendas, garantias e revisões com lembrete\n- Ordens de serviço e portal Minha moto\n\nSalve este post e chame no Direct para uma demonstração.\n\n' +
+          TAGS,
+      },
+      {
+        key: 'Convite para demonstração',
+        tpl: 'chamada',
+        theme: 'azul',
+        eyebrow: 'Demonstração gratuita',
+        title: 'Quer ver com as *motos da sua loja*?',
+        subtitle:
+          'Eu monto uma demonstração com os seus modelos e te mostro por vídeo chamada.',
+        cta: 'Chame no Direct',
+        caption:
+          'Quer ver a GESTORMOOV funcionando com as motos da sua loja?\n\nMe chama no Direct ou no WhatsApp que eu monto uma demonstração com os seus modelos e te mostro tudo por vídeo chamada.\n\n' +
+          TAGS,
+      },
+    ];
+
+    const DEFAULTS = {
+      format: 'feed',
+      handle: '@gestormoov',
+      whats: '(42) 98844-7372',
+      link: 'showcase-vitrines.pages.dev',
+    };
+
+    // ─── Estado ──────────────────────────────────────────────────────────────
+    const KEY = 'gestormoov-estudio-v1';
+    let state = Object.assign({ idea: 0 }, DEFAULTS, ideaFields(IDEAS[0]));
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved && typeof saved === 'object')
+        state = Object.assign(state, saved);
+    } catch (e) {
+      /* sem armazenamento: segue com o padrão */
+    }
+    let uploaded = null; // imagem enviada nesta sessão (não fica salva)
+
+    function ideaFields(i) {
+      return {
+        tpl: i.tpl,
+        theme: i.theme,
+        image: i.image || state?.image || 'panel-home.jpg',
+        eyebrow: i.eyebrow || '',
+        title: i.title || '',
+        subtitle: i.subtitle || '',
+        items: i.items || '',
+        items2: i.items2 || '',
+        cta: i.cta || '',
+        caption: i.caption || '',
+      };
+    }
+    function persist() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        /* ignora */
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      Object.entries(props).forEach(([k, v]) => {
+        if (k === 'class') n.className = v;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+        else if (v !== undefined && v !== null) n.setAttribute(k, v);
+      });
+      kids
+        .flat()
+        .forEach((k) =>
+          n.append(k instanceof Node ? k : document.createTextNode(String(k))),
+        );
+      return n;
+    };
+
+    // ─── Controles ───────────────────────────────────────────────────────────
+    const ideasBox = $('ideas');
+    IDEAS.forEach((idea, i) => {
+      ideasBox.append(
+        el(
+          'button',
+          {
+            class: 'idea',
+            type: 'button',
+            'data-i': i,
+            'aria-pressed': String(state.idea === i),
+            onclick: () => loadIdea(i),
+          },
+          el('span', { class: 'n' }, String(i + 1)),
+          el(
+            'span',
+            {},
+            el('strong', {}, idea.key),
+            el(
+              'span',
+              { class: 'k' },
+              TEMPLATES[idea.tpl].label + ' · ' + THEMES[idea.theme].label,
+            ),
+          ),
+        ),
+      );
+    });
+
+    function segmented(box, options, key) {
+      box.replaceChildren(
+        ...Object.entries(options).map(([k, o]) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              'data-k': k,
+              'aria-pressed': String(state[key] === k),
+              onclick: () => {
+                state[key] = k;
+                syncSeg(box, key);
+                update();
+              },
+            },
+            o.label,
+          ),
+        ),
+      );
+    }
+    function syncSeg(box, key) {
+      box
+        .querySelectorAll('button')
+        .forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.k === state[key])),
+        );
+    }
+    segmented($('formats'), FORMATS, 'format');
+    segmented($('themes'), THEMES, 'theme');
+
+    const tplSel = $('tpl');
+    Object.entries(TEMPLATES).forEach(([k, t]) =>
+      tplSel.append(el('option', { value: k }, t.label)),
+    );
+    tplSel.addEventListener('change', () => {
+      state.tpl = tplSel.value;
+      update();
+    });
+
+    const imgSel = $('f-image');
+    IMAGES.forEach((g) => {
+      const og = el('optgroup', { label: g.group });
+      g.items.forEach(([f, n]) => og.append(el('option', { value: f }, n)));
+      imgSel.append(og);
+    });
+    imgSel.append(
+      el(
+        'option',
+        { value: '__upload', id: 'opt-upload', hidden: '' },
+        'Minha imagem',
+      ),
+    );
+    imgSel.addEventListener('change', () => {
+      state.image = imgSel.value;
+      update();
+    });
+
+    $('f-upload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        uploaded = img;
+        $('opt-upload').hidden = false;
+        state.image = '__upload';
+        update();
+        setStatus(
+          'Imagem carregada. Ela fica só nesta aba e não é enviada para lugar nenhum.',
+          'ok',
+        );
+      };
+      img.onerror = () =>
+        setStatus(
+          'Não foi possível abrir esta imagem. Tente um arquivo JPG ou PNG.',
+          'err',
+        );
+      img.src = url;
+    });
+
+    const TEXT_FIELDS = [
+      'eyebrow',
+      'title',
+      'subtitle',
+      'items',
+      'items2',
+      'cta',
+      'handle',
+      'whats',
+      'link',
+      'caption',
+    ];
+    TEXT_FIELDS.forEach((f) => {
+      $('f-' + f).addEventListener('input', (e) => {
+        state[f] = e.target.value;
+        if (f === 'caption') {
+          counts();
+          persist();
+        } else {
+          update(false);
+        }
+      });
+    });
+
+    function loadIdea(i) {
+      state = Object.assign(state, ideaFields(IDEAS[i]), { idea: i });
+      ideasBox
+        .querySelectorAll('.idea')
+        .forEach((b) =>
+          b.setAttribute('aria-pressed', String(+b.dataset.i === i)),
+        );
+      update();
+    }
+
+    function fillInputs() {
+      TEXT_FIELDS.forEach((f) => {
+        const n = $('f-' + f);
+        if (n.value !== (state[f] ?? '')) n.value = state[f] ?? '';
+      });
+      tplSel.value = state.tpl;
+      if (state.image === '__upload' && !uploaded)
+        state.image = 'panel-home.jpg';
+      imgSel.value = state.image;
+      syncSeg($('formats'), 'format');
+      syncSeg($('themes'), 'theme');
+      const fields = TEMPLATES[state.tpl].fields;
+      document.querySelectorAll('[data-for]').forEach((n) => {
+        n.hidden = !fields.includes(n.dataset.for);
+      });
+      const isAntes = state.tpl === 'antes';
+      $('l-items').textContent = isAntes
+        ? 'Sem a GESTORMOOV (um por linha)'
+        : 'Itens (um por linha)';
+      const f = FORMATS[state.format];
+      $('meta').textContent = `${f.label} · ${f.w} × ${f.h} px`;
+      counts();
+    }
+
+    function counts() {
+      const text = state.caption || '';
+      const tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length;
+      const c = $('counts');
+      c.replaceChildren(
+        el(
+          'span',
+          { class: text.length > 2200 ? 'over' : '' },
+          `${text.length} de 2.200 caracteres`,
+        ),
+        el(
+          'span',
+          { class: tags > 30 ? 'over' : '' },
+          `${tags} de 30 hashtags`,
+        ),
+      );
+    }
+
+    // ─── Desenho ─────────────────────────────────────────────────────────────
+    const cv = $('cv');
+    const ctx = cv.getContext('2d');
+    const cache = new Map();
+    function getImg(src) {
+      if (src === '__upload') return uploaded;
+      if (cache.has(src)) {
+        const c = cache.get(src);
+        return c.complete && c.naturalWidth ? c : null;
+      }
+      const img = new Image();
+      img.onload = () => draw();
+      img.src = 'img/' + src;
+      cache.set(src, img);
+      return null;
+    }
+    const mark = getImg('brand-mark.png');
+
+    const DISPLAY = '"Space Grotesk", Inter, sans-serif';
+    const UI = 'Inter, system-ui, sans-serif';
+
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // "texto com *destaque*?" → palavras; cada palavra tem partes {t, hl}, para
+    // que a pontuação colada ao destaque continue colada ("loja?").
+    function tokens(text) {
+      const out = [];
+      let hl = false;
+      String(text || '')
+        .split('\n')
+        .forEach((line, li) => {
+          if (li) out.push({ br: true });
+          line
+            .split(/\s+/)
+            .filter(Boolean)
+            .forEach((word) => {
+              const parts = [];
+              word.split(/(\*)/).forEach((frag) => {
+                if (frag === '*') {
+                  hl = !hl;
+                  return;
+                }
+                if (frag) parts.push({ t: frag, hl });
+              });
+              if (parts.length) out.push({ parts });
+            });
+        });
+      return out;
+    }
+    function wordW(tk) {
+      return tk.parts.reduce((s, p) => s + ctx.measureText(p.t).width, 0);
+    }
+
+    function wrap(toks, font, maxW) {
+      ctx.font = font;
+      const space = ctx.measureText(' ').width;
+      const lines = [[]];
+      let width = 0;
+      toks.forEach((tk) => {
+        if (tk.br) {
+          lines.push([]);
+          width = 0;
+          return;
+        }
+        const w = wordW(tk);
+        const line = lines[lines.length - 1];
+        if (line.length && width + space + w > maxW) {
+          lines.push([tk]);
+          width = w;
+        } else {
+          width += (line.length ? space : 0) + w;
+          line.push(tk);
+        }
+      });
+      return lines.filter((l, i) => l.length || i < lines.length - 1);
+    }
+
+    // Maior tamanho de fonte que cabe na caixa.
+    function fit(text, { family, weight, max, min, lh, maxW, maxH }) {
+      const toks = tokens(text);
+      for (let size = max; size >= min; size -= 2) {
+        const font = `${weight} ${size}px ${family}`;
+        const lines = wrap(toks, font, maxW);
+        if (lines.length * size * lh <= maxH)
+          return { font, size, lines, lh, height: lines.length * size * lh };
+      }
+      const font = `${weight} ${min}px ${family}`;
+      const lines = wrap(toks, font, maxW);
+      return { font, size: min, lines, lh, height: lines.length * min * lh };
+    }
+
+    function drawText(block, x, y, color, hlColor, align = 'left', maxW = 0) {
+      ctx.font = block.font;
+      ctx.textBaseline = 'alphabetic';
+      const space = ctx.measureText(' ').width;
+      block.lines.forEach((line, i) => {
+        const lineW = line.reduce(
+          (s, tk, j) => s + wordW(tk) + (j ? space : 0),
+          0,
+        );
+        let cx = align === 'center' ? x + (maxW - lineW) / 2 : x;
+        const by = y + block.size * (0.9 + i * block.lh);
+        line.forEach((tk, j) => {
+          if (j) cx += space;
+          tk.parts.forEach((p) => {
+            ctx.fillStyle = p.hl ? hlColor : color;
+            ctx.fillText(p.t, cx, by);
+            cx += ctx.measureText(p.t).width;
+          });
+        });
+      });
+      return block.height;
+    }
+
+    function eyebrow(text, x, y, T) {
+      if (!text) return 0;
+      ctx.font = `600 30px ${UI}`;
+      ctx.fillStyle = T.blue;
+      const t = text.toUpperCase();
+      ctx.save();
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+      ctx.fillText(t, x, y + 26);
+      ctx.restore();
+      return 30 + 22;
+    }
+
+    function header(T, pad, top) {
+      const tile = 76;
+      ctx.fillStyle = '#ffffff';
+      rr(pad, top, tile, tile, 14);
+      ctx.fill();
+      if (T === THEMES.claro) {
+        ctx.strokeStyle = T.line;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      const m = getImg('brand-mark.png');
+      if (m) {
+        const w = 62,
+          h = (w * m.naturalHeight) / m.naturalWidth;
+        ctx.drawImage(m, pad + (tile - w) / 2, top + (tile - h) / 2, w, h);
+      }
+      ctx.font = `700 38px ${UI}`;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T === THEMES.azul ? '#ffffff' : '#ff6600';
+      if (T === THEMES.azul) ctx.fillStyle = '#ffd2b0';
+      const gx = pad + tile + 20;
+      ctx.fillText('GESTOR', gx, top + tile / 2 + 1);
+      const gw = ctx.measureText('GESTOR').width;
+      ctx.fillStyle = T.moov;
+      ctx.fillText('MOOV', gx + gw, top + tile / 2 + 1);
+      ctx.textBaseline = 'alphabetic';
+      return top + tile;
+    }
+
+    function footer(T, W, H, pad, bottom) {
+      const y = H - bottom;
+      ctx.font = `500 30px ${UI}`;
+      ctx.fillStyle = T.soft;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.handle || '', pad, y);
+      if (state.cta) {
+        ctx.font = `600 30px ${UI}`;
+        const w = ctx.measureText(state.cta).width;
+        const bw = w + 56 + 30,
+          bh = 64,
+          bx = W - pad - bw,
+          by = y - bh / 2;
+        ctx.fillStyle =
+          T === THEMES.azul
+            ? '#ffffff'
+            : T === THEMES.claro
+              ? '#0077e1'
+              : '#0077e1';
+        rr(bx, by, bw, bh, 32);
+        ctx.fill();
+        ctx.fillStyle = T === THEMES.azul ? '#0077e1' : '#ffffff';
+        ctx.fillText(state.cta, bx + 28, y + 1);
+        // seta desenhada
+        const ax = bx + 28 + w + 18;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ax, y);
+        ctx.lineTo(ax + 22, y);
+        ctx.moveTo(ax + 13, y - 9);
+        ctx.lineTo(ax + 22, y);
+        ctx.lineTo(ax + 13, y + 9);
+        ctx.stroke();
+      }
+      ctx.textBaseline = 'alphabetic';
+      // faixa da marca: azul e laranja
+      ctx.fillStyle = '#0077e1';
+      if (T === THEMES.azul) ctx.fillStyle = '#2b303b';
+      ctx.fillRect(0, H - 12, W * 0.7, 12);
+      ctx.fillStyle = '#ff6600';
+      ctx.fillRect(W * 0.7, H - 12, W * 0.3, 12);
+    }
+
+    function cover(img, x, y, w, h, alignTop = true) {
+      if (!img) {
+        ctx.fillStyle = 'rgba(128,128,128,0.18)';
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const sw = w / s,
+        sh = h / s;
+      const sx = (img.naturalWidth - sw) / 2;
+      const sy = alignTop ? 0 : (img.naturalHeight - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function browser(img, x, y, w, h, T) {
+      ctx.save();
+      ctx.shadowColor = T.shadow;
+      ctx.shadowBlur = 50;
+      ctx.shadowOffsetY = 18;
+      ctx.fillStyle = '#ffffff';
+      rr(x, y, w, h, 18);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      rr(x, y, w, h, 18);
+      ctx.clip();
+      ctx.fillStyle = '#e9ecf0';
+      ctx.fillRect(x, y, w, 46);
+      ['#c9ced6', '#c9ced6', '#c9ced6'].forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(x + 30 + i * 24, y + 23, 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = '#ffffff';
+      rr(x + 120, y + 11, Math.min(w - 160, 520), 24, 12);
+      ctx.fill();
+      cover(img, x, y + 46, w, h - 46, true);
+      ctx.restore();
+    }
+
+    function phone(img, x, y, w, T) {
+      const h = w * 2.06,
+        r = w * 0.15,
+        b = w * 0.04;
+      ctx.save();
+      ctx.shadowColor = T.shadow;
+      ctx.shadowBlur = 60;
+      ctx.shadowOffsetY = 24;
+      ctx.fillStyle = '#121418';
+      rr(x, y, w, h, r);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      rr(x + b, y + b, w - 2 * b, h - 2 * b, r - b);
+      ctx.clip();
+      cover(img, x + b, y + b, w - 2 * b, h - 2 * b, true);
+      ctx.restore();
+      ctx.fillStyle = '#121418';
+      rr(x + w / 2 - w * 0.14, y + b + 14, w * 0.28, w * 0.075, w * 0.04);
+      ctx.fill();
+      return h;
+    }
+
+    function check(x, y, s, color, bg) {
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = s * 0.11;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.29, y + s * 0.52);
+      ctx.lineTo(x + s * 0.44, y + s * 0.66);
+      ctx.lineTo(x + s * 0.72, y + s * 0.37);
+      ctx.stroke();
+    }
+    function cross(x, y, s, color, bg) {
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = s * 0.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.34, y + s * 0.34);
+      ctx.lineTo(x + s * 0.66, y + s * 0.66);
+      ctx.moveTo(x + s * 0.66, y + s * 0.34);
+      ctx.lineTo(x + s * 0.34, y + s * 0.66);
+      ctx.stroke();
+    }
+
+    function lines(text) {
+      return String(text || '')
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function draw() {
+      const F = FORMATS[state.format];
+      const T = THEMES[state.theme];
+      const W = F.w,
+        H = F.h;
+      if (cv.width !== W || cv.height !== H) {
+        cv.width = W;
+        cv.height = H;
+      }
+      const story = state.format === 'story';
+      const square = state.format === 'quadrado';
+      const pad = 80;
+      const top = story ? 210 : 72;
+      const bottom = story ? 250 : 92;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = T.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const headBottom = header(T, pad, top);
+      const footTop = H - bottom - 60;
+      let y = headBottom + (square ? 56 : 80);
+      const maxW = W - pad * 2;
+      const img = getImg(state.image);
+
+      switch (state.tpl) {
+        case 'tela': {
+          y += eyebrow(state.eyebrow, pad, y, T);
+          const textMax = (story ? 0.4 : square ? 0.34 : 0.38) * H;
+          const tb = fit(state.title, {
+            family: DISPLAY,
+            weight: 600,
+            max: story ? 92 : 80,
+            min: 44,
+            lh: 1.08,
+            maxW,
+            maxH: textMax * 0.62,
+          });
+          y += drawText(tb, pad, y, T.fg, T.hl) + 22;
+          if (state.subtitle) {
+            const sb = fit(state.subtitle, {
+              family: UI,
+              weight: 400,
+              max: 36,
+              min: 26,
+              lh: 1.38,
+              maxW: maxW * 0.95,
+              maxH: textMax * 0.34,
+            });
+            y += drawText(sb, pad, y, T.soft, T.soft);
+          }
+          y += square ? 40 : 56;
+          const iw = W - pad; // sangra pela direita
+          const ih = Math.max(220, footTop - 50 - y);
+          browser(img, pad, y, iw + 40, ih, T);
+          break;
+        }
+        case 'celular': {
+          if (story) {
+            y += eyebrow(state.eyebrow, pad, y, T);
+            const tb = fit(state.title, {
+              family: DISPLAY,
+              weight: 600,
+              max: 84,
+              min: 44,
+              lh: 1.08,
+              maxW,
+              maxH: 300,
+            });
+            y += drawText(tb, pad, y, T.fg, T.hl) + 20;
+            if (state.subtitle) {
+              const sb = fit(state.subtitle, {
+                family: UI,
+                weight: 400,
+                max: 34,
+                min: 26,
+                lh: 1.38,
+                maxW,
+                maxH: 140,
+              });
+              y += drawText(sb, pad, y, T.soft, T.soft);
+            }
+            y += 50;
+            const ph = footTop - 50 - y;
+            const pw = ph / 2.06;
+            phone(img, (W - pw) / 2, y, pw, T);
+          } else {
+            const colW = W * 0.5;
+            const ph = footTop - 40 - (headBottom + 50);
+            const pw = Math.min(ph / 2.06, W - colW - pad - 20);
+            const px = W - pad - pw + 10;
+            phone(img, px, headBottom + 50, pw, T);
+            const tw = px - pad - 44;
+            let ty = y + (square ? 10 : 40);
+            ty += eyebrow(state.eyebrow, pad, ty, T);
+            const tb = fit(state.title, {
+              family: DISPLAY,
+              weight: 600,
+              max: 76,
+              min: 40,
+              lh: 1.08,
+              maxW: tw,
+              maxH: (footTop - ty) * 0.58,
+            });
+            ty += drawText(tb, pad, ty, T.fg, T.hl) + 24;
+            if (state.subtitle) {
+              const sb = fit(state.subtitle, {
+                family: UI,
+                weight: 400,
+                max: 34,
+                min: 24,
+                lh: 1.4,
+                maxW: tw,
+                maxH: footTop - ty - 40,
+              });
+              drawText(sb, pad, ty, T.soft, T.soft);
+            }
+          }
+          break;
+        }
+        case 'frase': {
+          const area = footTop - 40 - y;
+          // detalhe: aspas grandes desenhadas como dois traços da cor da marca
+          ctx.fillStyle = T.blue;
+          ctx.fillRect(pad, y + 4, 96, 10);
+          ctx.fillStyle = '#ff6600';
+          ctx.fillRect(pad + 104, y + 4, 40, 10);
+          y += 60;
+          y += eyebrow(state.eyebrow, pad, y, T);
+          const tb = fit(state.title, {
+            family: DISPLAY,
+            weight: 600,
+            max: story ? 112 : 100,
+            min: 50,
+            lh: 1.06,
+            maxW,
+            maxH: area * 0.6,
+          });
+          y += drawText(tb, pad, y, T.fg, T.hl) + 40;
+          if (state.subtitle) {
+            const sb = fit(state.subtitle, {
+              family: UI,
+              weight: 400,
+              max: 40,
+              min: 28,
+              lh: 1.4,
+              maxW: maxW * 0.92,
+              maxH: footTop - 40 - y,
+            });
+            drawText(sb, pad, y, T.soft, T.soft);
+          }
+          break;
+        }
+        case 'lista': {
+          y += eyebrow(state.eyebrow, pad, y, T);
+          const tb = fit(state.title, {
+            family: DISPLAY,
+            weight: 600,
+            max: 84,
+            min: 44,
+            lh: 1.08,
+            maxW,
+            maxH: square ? 190 : 260,
+          });
+          y += drawText(tb, pad, y, T.fg, T.hl) + (square ? 36 : 56);
+          const items = lines(state.items).slice(0, 8);
+          const avail = footTop - 40 - y;
+          const rowH = Math.min(
+            story ? 150 : 118,
+            avail / Math.max(items.length, 1),
+          );
+          const size = Math.max(26, Math.min(40, rowH * 0.34));
+          const ic = Math.min(54, rowH * 0.5);
+          items.forEach((it, i) => {
+            const ry = y + i * rowH;
+            if (i) {
+              ctx.fillStyle = T.line;
+              ctx.fillRect(pad, ry, maxW, 2);
+            }
+            check(
+              pad,
+              ry + (rowH - ic) / 2,
+              ic,
+              T === THEMES.azul ? '#0077e1' : '#ffffff',
+              T === THEMES.azul ? '#ffffff' : '#0077e1',
+            );
+            const b = fit(it, {
+              family: UI,
+              weight: 500,
+              max: size,
+              min: 22,
+              lh: 1.25,
+              maxW: maxW - ic - 28,
+              maxH: rowH - 16,
+            });
+            drawText(b, pad + ic + 28, ry + (rowH - b.height) / 2, T.fg, T.fg);
+          });
+          break;
+        }
+        case 'antes': {
+          y += eyebrow(state.eyebrow, pad, y, T);
+          const tb = fit(state.title, {
+            family: DISPLAY,
+            weight: 600,
+            max: 80,
+            min: 44,
+            lh: 1.08,
+            maxW,
+            maxH: square ? 120 : 200,
+          });
+          y += drawText(tb, pad, y, T.fg, T.hl) + (square ? 28 : 44);
+          const a = lines(state.items).slice(0, 4),
+            b = lines(state.items2).slice(0, 4);
+          const gap = square ? 20 : 28;
+          const boxH = (footTop - 40 - y - gap) / 2;
+          const groups = [
+            { label: 'Sem a GESTORMOOV', rows: a, good: false },
+            { label: 'Com a GESTORMOOV', rows: b, good: true },
+          ];
+          groups.forEach((g, gi) => {
+            const by = y + gi * (boxH + gap);
+            ctx.fillStyle = g.good
+              ? T === THEMES.azul
+                ? '#ffffff'
+                : T.panel
+              : 'rgba(0,0,0,0)';
+            rr(pad, by, maxW, boxH, 18);
+            ctx.fill();
+            ctx.strokeStyle = g.good
+              ? T === THEMES.azul
+                ? '#ffffff'
+                : '#0077e1'
+              : T.line;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            const inner = 36;
+            const fg = g.good && T === THEMES.azul ? '#1b1f27' : T.fg;
+            const lab =
+              g.good && T === THEMES.azul
+                ? '#0077e1'
+                : g.good
+                  ? T.blue
+                  : T.soft;
+            ctx.font = `700 26px ${UI}`;
+            ctx.fillStyle = lab;
+            ctx.save();
+            if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+            ctx.fillText(g.label.toUpperCase(), pad + inner, by + inner + 22);
+            ctx.restore();
+            const ry0 = by + inner + 50;
+            const rowH =
+              (boxH - inner - 50 - inner + 10) / Math.max(g.rows.length, 1);
+            const ic = Math.min(42, rowH * 0.6);
+            g.rows.forEach((r, i) => {
+              const ry = ry0 + i * rowH;
+              if (g.good)
+                check(
+                  pad + inner,
+                  ry + (rowH - ic) / 2,
+                  ic,
+                  '#ffffff',
+                  '#0077e1',
+                );
+              else cross(pad + inner, ry + (rowH - ic) / 2, ic, T.soft, T.line);
+              const tb2 = fit(r, {
+                family: UI,
+                weight: g.good ? 600 : 400,
+                max: 34,
+                min: 22,
+                lh: 1.2,
+                maxW: maxW - inner * 2 - ic - 22,
+                maxH: rowH - 6,
+              });
+              drawText(
+                tb2,
+                pad + inner + ic + 22,
+                ry + (rowH - tb2.height) / 2,
+                g.good ? fg : T.soft,
+                fg,
+              );
+            });
+          });
+          break;
+        }
+        case 'chamada': {
+          y += square ? 10 : 50;
+          y += eyebrow(state.eyebrow, pad, y, T);
+          const tb = fit(state.title, {
+            family: DISPLAY,
+            weight: 600,
+            max: story ? 110 : 96,
+            min: 48,
+            lh: 1.06,
+            maxW,
+            maxH: square ? 260 : 380,
+          });
+          y += drawText(tb, pad, y, T.fg, T.hl) + 30;
+          if (state.subtitle) {
+            const sb = fit(state.subtitle, {
+              family: UI,
+              weight: 400,
+              max: 38,
+              min: 26,
+              lh: 1.4,
+              maxW: maxW * 0.95,
+              maxH: square ? 110 : 170,
+            });
+            y += drawText(sb, pad, y, T.soft, T.soft);
+          }
+          const rows = [
+            ['WhatsApp', state.whats],
+            ['Instagram', state.handle],
+            ['Veja as telas', state.link],
+          ].filter((r) => r[1]);
+          const rowH = square ? 74 : 92;
+          const cardH = rows.length * rowH + 40;
+          const cy = Math.max(y + 40, footTop - 50 - cardH);
+          ctx.fillStyle = T === THEMES.azul ? '#ffffff' : T.panel;
+          rr(pad, cy, maxW, cardH, 20);
+          ctx.fill();
+          if (T === THEMES.claro) {
+            ctx.strokeStyle = T.line;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          rows.forEach(([k, v], i) => {
+            const ry = cy + 20 + i * rowH;
+            if (i) {
+              ctx.fillStyle =
+                T === THEMES.chumbo ? 'rgba(255,255,255,0.1)' : '#e6e9ee';
+              ctx.fillRect(pad + 36, ry, maxW - 72, 2);
+            }
+            ctx.textBaseline = 'middle';
+            ctx.font = `500 28px ${UI}`;
+            ctx.fillStyle = T === THEMES.chumbo ? '#b9c0cb' : '#5b6370';
+            ctx.fillText(k, pad + 36, ry + rowH / 2);
+            ctx.font = `700 ${square ? 34 : 38}px ${UI}`;
+            ctx.fillStyle = T === THEMES.chumbo ? '#ffffff' : '#1b1f27';
+            const vw = ctx.measureText(v).width;
+            ctx.fillText(v, pad + maxW - 36 - vw, ry + rowH / 2);
+            ctx.textBaseline = 'alphabetic';
+          });
+          break;
+        }
+      }
+
+      footer(T, W, H, pad, bottom);
+    }
+
+    // ─── Atualização ─────────────────────────────────────────────────────────
+    let raf = 0;
+    function update(refill = true) {
+      if (refill) fillInputs();
+      persist();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(draw);
+    }
+
+    function setStatus(msg, kind) {
+      const s = $('status');
+      s.textContent = msg;
+      s.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    // ─── Baixar imagem ───────────────────────────────────────────────────────
+    let downloads = null;
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude
+        .use('downloads')
+        .then((d) => {
+          downloads = d;
+        })
+        .catch(() => {
+          downloads = null;
+        });
+    }
+    function slug(s) {
+      return (
+        String(s || 'post')
+          .normalize('NFD')
+          .replace(/[̀-ͯ]/g, '')
+          .replace(/\*/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 40) || 'post'
+      );
+    }
+    $('save').addEventListener('click', () => {
+      draw();
+      const name = `gestormoov-${slug(state.title)}-${state.format}.png`;
+      cv.toBlob(async (blob) => {
+        if (!blob) {
+          setStatus(
+            'Não foi possível gerar a imagem. Recarregue a página e tente de novo.',
+            'err',
+          );
+          return;
+        }
+        $('fallback').hidden = true;
+        if (downloads) {
+          try {
+            await downloads.save({ filename: name, data: blob });
+            setStatus('Imagem salva: ' + name, 'ok');
+            return;
+          } catch (e) {
+            if (e && e.code === 'declined') {
+              setStatus('Download cancelado.', '');
+              return;
+            }
+            if (e && e.code === 'rate_limited') {
+              setStatus(
+                'Já existe um download esperando sua confirmação.',
+                'err',
+              );
+              return;
+            }
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        $('fallback-img').src = url;
+        $('fallback').hidden = false;
+        setStatus('Use a imagem abaixo para salvar.', '');
+      }, 'image/png');
+    });
+
+    // ─── Copiar ──────────────────────────────────────────────────────────────
+    async function copyText(text, btn, area) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.lastChild.textContent;
+        btn.lastChild.textContent = ' Copiado';
+        setTimeout(() => {
+          btn.lastChild.textContent = old;
+        }, 1600);
+      } catch (e) {
+        if (area) {
+          if (area.select) area.select();
+          else {
+            const r = document.createRange();
+            r.selectNodeContents(area);
+            const s = getSelection();
+            s.removeAllRanges();
+            s.addRange(r);
+          }
+        }
+        btn.lastChild.textContent = ' Selecionado: use Ctrl+C';
+      }
+    }
+    $('copy-caption').addEventListener('click', (e) =>
+      copyText(state.caption || '', e.currentTarget, $('f-caption')),
+    );
+
+    // ─── Mensagens do Direct ─────────────────────────────────────────────────
+    const MSG_DEFAULTS = {
+      portfolio: 'https://showcase-vitrines.pages.dev',
+      demo: 'https://volt-motos-showcase.vercel.app',
+    };
+    const MKEY = 'gestormoov-direct-v1';
+    let mstate = Object.assign(
+      { lojista: '', loja: '', nome: '' },
+      MSG_DEFAULTS,
+    );
+    try {
+      const s = JSON.parse(localStorage.getItem(MKEY) || 'null');
+      if (s) mstate = Object.assign(mstate, s);
+    } catch (e) {
+      /* ignora */
+    }
+
+    const FLOW = [
+      {
+        title: 'Primeiro contato',
+        intro:
+          'Curta, sem link e terminando em pergunta. Escolha uma das três conforme o que você viu no perfil da loja.',
+        items: [
+          {
+            name: 'Pelo catálogo',
+            when: 'Loja que posta modelos e preços no feed',
+            text: 'Oi, {lojista}, tudo bem? Sou o {nome}, da GESTORMOOV. Acompanho a {loja} aqui no Instagram e fiquei curioso: quando um cliente quer ver os modelos, a autonomia e o preço, vocês mandam tudo pelo Direct e WhatsApp ou têm um site com o catálogo?',
+          },
+          {
+            name: 'Pelo pós-venda',
+            when: 'Loja com oficina ou que posta entregas',
+            text: 'Oi, {lojista}! Sou o {nome}, da GESTORMOOV. Uma curiosidade sobre a {loja}: como vocês controlam hoje as revisões e a garantia das motos que já venderam? Planilha, caderno, algum sistema?',
+          },
+          {
+            name: 'Direta',
+            when: 'Quando você já conhece a loja',
+            text: 'Oi, {lojista}, tudo bem? Criei uma plataforma só para lojas de moto e scooter elétrica: site da loja com catálogo e comparador, orçamento direto no WhatsApp e controle de revisões e garantias. Posso te mostrar em 2 minutos como ficaria para a {loja}?',
+          },
+        ],
+      },
+      {
+        title: 'Apresentação',
+        intro: 'Depois que a pessoa responder. Agora pode mandar os links.',
+        items: [
+          {
+            name: 'O que a plataforma faz',
+            when: 'Resposta ao interesse',
+            text: 'Que bom! Resumindo o que a GESTORMOOV faz pela {loja}:\n\n• Site próprio da loja, com 6 modelos de layout, ficha técnica completa e comparador de modelos\n• Enquadramento da CONTRAN 996 em cada veículo (autopropelido, bicicleta elétrica ou ciclomotor), para o cliente saber se precisa de habilitação e placa\n• O cliente escolhe cor, acessórios e serviços e o orçamento chega no seu WhatsApp\n• Painel com contatos, vendas, garantias, revisões com lembrete e ordens de serviço da oficina\n• Portal “Minha moto”, onde o cliente acompanha garantia e revisões pelo celular\n\nAqui tem um resumo com as telas: {portfolio}\nE uma loja de exemplo funcionando: {demo}',
+          },
+          {
+            name: 'Convite para demonstração',
+            when: 'Logo depois da apresentação',
+            text: 'Se fizer sentido, eu monto uma demonstração com 2 ou 3 motos da {loja} para você ver como ficaria. Leva uns 20 minutos por vídeo chamada. Qual dia fica melhor para você nesta semana?',
+          },
+        ],
+      },
+      {
+        title: 'Retomada',
+        intro:
+          'Para quem não respondeu. Mande no máximo duas, com alguns dias entre elas.',
+        items: [
+          {
+            name: 'Primeira retomada',
+            when: '3 a 4 dias depois',
+            text: 'Oi, {lojista}! Passando só para saber se conseguiu dar uma olhada. Se agora não for o momento, sem problema, me avisa que eu não insisto.',
+          },
+          {
+            name: 'Segunda retomada',
+            when: 'Uma semana depois',
+            text: 'Oi, {lojista}, uma ideia rápida para a {loja}: a parte de revisões avisa quando a revisão de cada cliente está vencendo e deixa a mensagem do WhatsApp pronta para você enviar. Ajuda a trazer o cliente de volta para a oficina. Quer que eu te mostre?',
+          },
+        ],
+      },
+      {
+        title: 'Respostas às dúvidas mais comuns',
+        intro: 'Ajuste o que estiver entre colchetes antes de mandar.',
+        items: [
+          {
+            name: '“Quanto custa?”',
+            when: 'Pergunta de preço',
+            note: 'Defina seus planos e troque o texto entre colchetes pelo valor real.',
+            text: 'O valor depende do tamanho da loja, de quantos veículos vocês trabalham e de quantas pessoas vão usar o painel. [Os planos começam em R$ ___ por mês.] Me conta quantos modelos vocês têm hoje que eu te passo a proposta certinha.',
+          },
+          {
+            name: '“Já tenho site”',
+            when: 'Loja com site próprio',
+            text: 'Ótimo! A diferença é que a GESTORMOOV foi feita só para veículo elétrico: ficha técnica com autonomia, bateria e recarga, comparador, enquadramento da CONTRAN 996, orçamento no WhatsApp e o pós-venda no mesmo painel. Dá para usar o domínio que vocês já têm. Quer comparar com o site atual?',
+          },
+          {
+            name: '“Vendo pelo Instagram e WhatsApp”',
+            when: 'Loja que vende só pelas redes',
+            text: 'Faz todo sentido, e a ideia não é tirar o cliente de lá. O site vira o catálogo que você manda no Direct: o cliente vê fotos, ficha técnica e preço, monta a moto e o orçamento chega no seu WhatsApp com tudo o que ele escolheu.',
+          },
+          {
+            name: '“Não tenho tempo para cadastrar”',
+            when: 'Falta de tempo',
+            note: 'Mande só se você puder oferecer essa ajuda.',
+            text: 'Sem problema, eu te ajudo no começo: você me manda as fotos e as fichas técnicas dos modelos e eu deixo a vitrine pronta para você só revisar.',
+          },
+          {
+            name: '“Vou pensar”',
+            when: 'Quando a pessoa adia',
+            text: 'Claro! Para ajudar na decisão, essa é uma loja de exemplo funcionando, se quiser mostrar para o sócio ou a equipe: {demo}\nQualquer dúvida, é só me chamar aqui.',
+          },
+        ],
+      },
+    ];
+
+    function fill(text) {
+      return text.replace(/\{(\w+)\}/g, (_, k) => {
+        const v = (mstate[k] || '').trim();
+        if (v) return v;
+        return (
+          {
+            lojista: '[Nome]',
+            loja: '[Loja]',
+            nome: '[Seu nome]',
+            portfolio: '[link do portfólio]',
+            demo: '[link da loja de exemplo]',
+          }[k] || ''
+        );
+      });
+    }
+
+    function renderFlow() {
+      const flow = $('flow');
+      flow.replaceChildren(
+        ...FLOW.map((g) =>
+          el(
+            'section',
+            { class: 'stage-group' },
+            el('h2', {}, g.title),
+            el('p', {}, g.intro),
+            el(
+              'div',
+              { class: 'cards' },
+              g.items.map((m) => {
+                const text = fill(m.text);
+                const pre = el('p', { class: 'text' });
+                // marca em laranja o que ainda falta preencher
+                text.split(/(\[[^\]]+\])/).forEach((part) => {
+                  if (/^\[[^\]]+\]$/.test(part))
+                    pre.append(el('mark', {}, part));
+                  else pre.append(part);
+                });
+                const btn = el(
+                  'button',
+                  { class: 'btn', type: 'button' },
+                  svgCopy(),
+                  ' Copiar',
+                );
+                btn.addEventListener('click', () => copyText(text, btn, pre));
+                return el(
+                  'article',
+                  { class: 'msg' },
+                  el(
+                    'header',
+                    {},
+                    el(
+                      'span',
+                      {},
+                      el('strong', {}, m.name),
+                      el('span', { class: 'when' }, '  ·  ' + m.when),
+                    ),
+                    btn,
+                  ),
+                  pre,
+                  m.note ? el('p', { class: 'note' }, m.note) : '',
+                );
+              }),
+            ),
+          ),
+        ),
+      );
+    }
+    function svgCopy() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const s = document.createElementNS(ns, 'svg');
+      s.setAttribute('viewBox', '0 0 24 24');
+      s.setAttribute('fill', 'none');
+      s.setAttribute('stroke', 'currentColor');
+      s.setAttribute('stroke-width', '2');
+      s.setAttribute('stroke-linecap', 'round');
+      s.setAttribute('stroke-linejoin', 'round');
+      s.setAttribute('aria-hidden', 'true');
+      const r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', '9');
+      r.setAttribute('y', '9');
+      r.setAttribute('width', '11');
+      r.setAttribute('height', '11');
+      r.setAttribute('rx', '2');
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', 'M5 15V5a2 2 0 0 1 2-2h10');
+      s.append(r, p);
+      return s;
+    }
+
+    ['lojista', 'loja', 'nome', 'portfolio', 'demo'].forEach((k) => {
+      const n = $('m-' + k);
+      n.value = mstate[k] || '';
+      n.addEventListener('input', () => {
+        mstate[k] = n.value;
+        try {
+          localStorage.setItem(MKEY, JSON.stringify(mstate));
+        } catch (e) {
+          /* ignora */
+        }
+        renderFlow();
+      });
+    });
+
+    // ─── Abas ────────────────────────────────────────────────────────────────
+    function route() {
+      const view = location.hash === '#mensagens' ? 'mensagens' : 'criar';
+      $('view-criar').hidden = view !== 'criar';
+      $('view-mensagens').hidden = view !== 'mensagens';
+      $('tab-criar').toggleAttribute('aria-current', false);
+      $('tab-mensagens').toggleAttribute('aria-current', false);
+      $('tab-' + view).setAttribute('aria-current', 'page');
+      if (view === 'criar') draw();
+    }
+    window.addEventListener('hashchange', route);
+
+    // ─── Início ──────────────────────────────────────────────────────────────
+    fillInputs();
+    renderFlow();
+    route();
+    Promise.all([
+      document.fonts.load(`600 80px "Space Grotesk"`),
+      document.fonts.load(`400 36px Inter`),
+      document.fonts.load(`500 36px Inter`),
+      document.fonts.load(`600 36px Inter`),
+      document.fonts.load(`700 36px Inter`),
+    ])
+      .catch(() => {})
+      .then(() => draw());
+    void mark;
+  })();
+</script>
