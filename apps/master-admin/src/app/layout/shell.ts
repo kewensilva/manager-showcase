@@ -48,8 +48,15 @@ const NAV = [
       border-right: 1px solid var(--mat-sys-outline-variant);
     }
     .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 20px 16px 12px;
       font: var(--mat-sys-title-medium);
+      font-weight: 700;
+    }
+    .brand .gestor {
+      color: var(--brand-orange);
     }
     .brand small {
       display: block;
@@ -85,7 +92,14 @@ const NAV = [
         [mode]="mobile() ? 'over' : 'side'"
         [opened]="!mobile()"
       >
-        <div class="brand">GESTORMOOV<small>Master Admin</small></div>
+        <div class="brand">
+          <img src="brand/mark.png" alt="" width="40" height="24" />
+          <span
+            ><span class="gestor">GESTOR</span>MOOV<small
+              >Master Admin</small
+            ></span
+          >
+        </div>
         <mat-nav-list>
           @for (item of navItems; track item.path) {
             <a

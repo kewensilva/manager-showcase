@@ -84,17 +84,9 @@ button[type='submit'] {
   overflow: hidden;
   padding: 40px 48px;
   background:
-    radial-gradient(
-      circle at 85% 15%,
-      color-mix(in srgb, var(--mat-sys-primary) 45%, transparent),
-      transparent 45%
-    ),
-    radial-gradient(
-      circle at 10% 90%,
-      color-mix(in srgb, var(--mat-sys-tertiary) 35%, transparent),
-      transparent 40%
-    ),
-    #0c131e;
+    radial-gradient(circle at 85% 15%, rgb(0 119 225 / 0.55), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgb(255 102 0 / 0.35), transparent 40%),
+    #2b303b;
   color: #e6ebf2;
 
   .logo {
@@ -108,15 +100,19 @@ button[type='submit'] {
   .mark {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: linear-gradient(
-      135deg,
-      var(--mat-sys-primary-fixed-dim, #4ade80),
-      var(--mat-sys-tertiary-fixed-dim, #22d3ee)
-    );
-    color: #04130a;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .mark img {
+    width: 44px;
+    height: auto;
+  }
+
+  .gestor {
+    color: #ff7a26;
   }
 
   .headline {
@@ -131,7 +127,7 @@ button[type='submit'] {
   .lead {
     max-width: 440px;
     margin: 0;
-    color: #a8b3c2;
+    color: #c3cad5;
     font-size: 17px;
     line-height: 1.6;
   }
@@ -152,11 +148,11 @@ button[type='submit'] {
   }
 
   li mat-icon {
-    color: var(--mat-sys-primary-fixed-dim, #4ade80);
+    color: #ff8a3d;
   }
 
   small {
-    color: #6b7788;
+    color: #9aa3b1;
   }
 }
 

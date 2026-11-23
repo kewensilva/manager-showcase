@@ -45,9 +45,9 @@ export interface LoginPageData {
     <aside class="brand" aria-hidden="true">
       <div class="logo">
         <span class="mark"
-          ><mat-icon fontSet="material-symbols-outlined">bolt</mat-icon></span
-        >
-        GESTORMOOV
+          ><img src="brand/mark.png" alt="" width="44" height="26"
+        /></span>
+        <span><span class="gestor">GESTOR</span>MOOV</span>
       </div>
       <div>
         <p class="headline">{{ data.title }}</p>

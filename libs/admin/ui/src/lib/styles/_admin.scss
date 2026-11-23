@@ -5,16 +5,37 @@
 //   @include admin.theme(mat.$azure-palette);
 @use '@angular/material' as mat;
 
+/**
+ * Identidade GESTORMOOV: azul tecnológico (primária), laranja energia
+ * (destaques) e cinza chumbo (barra lateral). Sobrescreve a cor primária do
+ * Material com o azul exato da marca, nos dois modos.
+ */
+@mixin brand-tokens {
+  --brand-blue: #0077e1;
+  --brand-orange: #ff6600;
+  --brand-graphite: #2b303b;
+
+  --mat-sys-primary: light-dark(#0077e1, #5aa9ff);
+  --mat-sys-on-primary: light-dark(#ffffff, #002a52);
+  --mat-sys-primary-container: light-dark(#d6e9ff, #00427f);
+  --mat-sys-on-primary-container: light-dark(#002a52, #d6e9ff);
+  --mat-sys-tertiary: light-dark(#d45500, #ffa060);
+}
+
 @mixin theme($palette) {
   html {
     color-scheme: light dark;
     @include mat.theme(
       (
-        color: $palette,
+        color: (
+          primary: $palette,
+          tertiary: mat.$orange-palette,
+        ),
         typography: Roboto,
         density: 0,
       )
     );
+    @include brand-tokens;
   }
 }
 

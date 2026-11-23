@@ -103,7 +103,7 @@ import { StoreApi } from '../../core/store-api';
       background:
         radial-gradient(
           circle at 100% 0%,
-          light-dark(#d9f7e3, #133322),
+          light-dark(#d9eaff, #13304f),
           transparent 45%
         ),
         var(--sa-card);
@@ -204,7 +204,11 @@ import { StoreApi } from '../../core/store-api';
     .meter div {
       height: 100%;
       border-radius: 4px;
-      background: linear-gradient(90deg, #22c55e, #06b6d4);
+      background: linear-gradient(
+        90deg,
+        var(--brand-blue),
+        var(--brand-orange)
+      );
     }
   `,
   template: `

@@ -15,10 +15,8 @@
       property="og:image"
       content="https://showcase-vitrines.pages.dev/img/layout-aurora-home.jpg"
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%230b7d5f%27/%3E%3Cpath d=%27M13.5 4 7 12.6h4.3L10.4 20 17 11.3h-4.3L13.5 4z%27 fill=%27white%27/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" href="img/icon-64.png" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <title>GESTORMOOV</title>
     <meta
       name="description"
@@ -34,16 +32,17 @@
       /* Layout: página de produto editorial; capturas reais em molduras de navegador
    com o endereço de cada loja, intercaladas com blocos de texto curtos. */
       :root {
-        --bg: #f3f5f4;
+        /* Identidade GESTORMOOV: azul tecnológico, laranja energia e cinza chumbo. */
+        --bg: #f4f6f9;
         --surface: #ffffff;
-        --ink: #0f1c1d;
-        --soft: #4c5b5c;
-        --line: #d9e0de;
-        --accent: #0b7d5f; /* verde de carga */
+        --ink: #2b303b; /* cinza chumbo */
+        --soft: #5b6372;
+        --line: #dde2ea;
+        --accent: #0077e1; /* azul tecnológico */
         --accent-ink: #ffffff;
-        --signal: #c97a00; /* âmbar de painel */
-        --tint: #e2f1ec;
-        --chrome: #e6ebe9;
+        --signal: #e85d00; /* laranja energia (versão legível no claro) */
+        --tint: #e3f0ff;
+        --chrome: #e8ecf2;
         --shadow:
           0 1px 2px rgb(15 28 29 / 0.06), 0 12px 32px -12px rgb(15 28 29 / 0.22);
         --display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
@@ -55,32 +54,32 @@
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme='light']) {
-          --bg: #0c1415;
-          --surface: #131e20;
-          --ink: #e8efed;
-          --soft: #9fb0ae;
-          --line: #253436;
-          --accent: #3fd1a4;
-          --accent-ink: #062018;
-          --signal: #f2b143;
-          --tint: #12302a;
-          --chrome: #1b2729;
+          --bg: #1c2028;
+          --surface: #2b303b;
+          --ink: #eef1f5;
+          --soft: #a9b1be;
+          --line: #3b4250;
+          --accent: #4da3ff;
+          --accent-ink: #00213f;
+          --signal: #ff8a3d;
+          --tint: #13304f;
+          --chrome: #343a46;
           --shadow:
             0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.7);
           color-scheme: dark;
         }
       }
       :root[data-theme='dark'] {
-        --bg: #0c1415;
-        --surface: #131e20;
-        --ink: #e8efed;
-        --soft: #9fb0ae;
-        --line: #253436;
-        --accent: #3fd1a4;
-        --accent-ink: #062018;
-        --signal: #f2b143;
-        --tint: #12302a;
-        --chrome: #1b2729;
+        --bg: #1c2028;
+        --surface: #2b303b;
+        --ink: #eef1f5;
+        --soft: #a9b1be;
+        --line: #3b4250;
+        --accent: #4da3ff;
+        --accent-ink: #00213f;
+        --signal: #ff8a3d;
+        --tint: #13304f;
+        --chrome: #343a46;
         --shadow:
           0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.7);
         color-scheme: dark;
@@ -198,18 +197,22 @@
         color: var(--ink);
         text-decoration: none;
       }
+      /* Símbolo sobre fundo branco: funciona nos dois temas. */
       .mark {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
-        background: var(--accent);
-        color: var(--accent-ink);
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 0 0 1px var(--line);
         display: grid;
         place-items: center;
       }
-      .mark svg {
-        width: 18px;
-        height: 18px;
+      .mark img {
+        width: 40px;
+        height: auto;
+      }
+      .brand .gestor {
+        color: var(--signal);
       }
       .top nav {
         display: flex;
@@ -402,7 +405,7 @@
         margin-top: 4px;
         border-radius: 50%;
         background: var(--tint)
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b7d5f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230077e1' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
           center/12px no-repeat;
       }
 
@@ -881,10 +884,9 @@
       <div class="wrap">
         <a class="brand" href="#inicio">
           <span class="mark" aria-hidden="true"
-            ><svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M13.5 2 5 13.2h5.6L9.4 22 19 9.9h-5.7L13.5 2z" /></svg
-          ></span>
-          GESTORMOOV
+            ><img src="img/brand-mark.png" alt="" width="40" height="24"
+          /></span>
+          <span><span class="gestor">GESTOR</span>MOOV</span>
         </a>
         <nav aria-label="Seções">
           <a href="#como-funciona">Como funciona</a>

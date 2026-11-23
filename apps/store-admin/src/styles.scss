@@ -8,8 +8,8 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$green-palette,
-        tertiary: mat.$cyan-palette,
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
       ),
       typography: (
         plain-family: (
@@ -26,15 +26,17 @@ html {
       density: 0,
     )
   );
+  @include admin.brand-tokens;
 
   --sa-bg: light-dark(#f4f6f9, #0b0f15);
   --sa-card: light-dark(#ffffff, #121922);
   --sa-border: light-dark(#e5e8ee, #222c38);
   --sa-text-soft: light-dark(#5b6472, #9aa4b2);
-  --sa-sidebar: #0c131e;
-  --sa-sidebar-border: #1b2532;
-  --sa-accent: light-dark(#14833b, #4ade80);
-  --sa-accent-soft: light-dark(#e3f6e8, #12301d);
+  // Barra lateral em cinza chumbo; azul nos destaques, laranja nos detalhes.
+  --sa-sidebar: var(--brand-graphite);
+  --sa-sidebar-border: #3b4250;
+  --sa-accent: light-dark(#0077e1, #5aa9ff);
+  --sa-accent-soft: light-dark(#e3f0ff, #0f2a47);
   --sa-radius: 16px;
   --sa-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 8px rgb(16 24 40 / 0.04);
 

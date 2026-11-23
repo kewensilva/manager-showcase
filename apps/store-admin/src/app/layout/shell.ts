@@ -106,14 +106,22 @@ const NAV: { section: string; items: NavItem[] }[] = [
       color: #fff;
       text-decoration: none;
     }
+    /* Símbolo da marca sobre fundo claro: o cinza do "M" some no chumbo. */
     .mark {
       display: grid;
+      flex: none;
       place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #22c55e, #06b6d4);
-      color: #04130a;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .mark img {
+      width: 38px;
+      height: auto;
+    }
+    .logo strong .gestor {
+      color: #ff7a26;
     }
     .logo strong {
       display: block;
@@ -134,7 +142,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       padding: 12px;
       border: 1px solid var(--sa-sidebar-border);
       border-radius: 14px;
-      background: #111a27;
+      background: #242933;
     }
     .avatar {
       display: grid;
@@ -143,8 +151,8 @@ const NAV: { section: string; items: NavItem[] }[] = [
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: #1d2a3b;
-      color: #9ff0b8;
+      background: #3b4250;
+      color: #ffb27a;
       font-weight: 700;
       font-size: 14px;
     }
@@ -173,7 +181,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       padding: 0 10px;
       border: 1px solid var(--sa-sidebar-border);
       border-radius: 10px;
-      background: #111a27;
+      background: #242933;
       color: #e6ebf2;
       font: inherit;
       font-size: 14px;
@@ -215,12 +223,13 @@ const NAV: { section: string; items: NavItem[] }[] = [
     nav a:hover,
     .bottom a:hover,
     .bottom button:hover {
-      background: #152131;
+      background: #353c48;
       color: #fff;
     }
     nav a.active {
-      background: rgb(34 197 94 / 0.14);
-      color: #6ee7a0;
+      background: rgb(0 119 225 / 0.28);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--brand-orange);
       font-weight: 600;
     }
     nav a.active mat-icon {
@@ -322,10 +331,10 @@ const NAV: { section: string; items: NavItem[] }[] = [
         <div class="side">
           <a class="logo" routerLink="/dashboard">
             <span class="mark" aria-hidden="true">
-              <mat-icon fontSet="material-symbols-outlined">bolt</mat-icon>
+              <img src="brand/mark.png" alt="" width="38" height="23" />
             </span>
             <span>
-              <strong>GESTORMOOV</strong>
+              <strong><span class="gestor">GESTOR</span>MOOV</strong>
               <small>Painel da loja</small>
             </span>
           </a>
