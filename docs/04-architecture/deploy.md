@@ -25,7 +25,29 @@ Montada sem domínio próprio, só para demonstrar:
   marcado como domínio principal no banco. **Loja criada durante a demo:**
   depois de publicá-la, rode `deploy/vercel/add-store-domain.sh <slug>`.
 - `PLATFORM_BASE_DOMAIN=vitrine.demo` é só um marcador: os subdomínios gerados
-  não resolvem.
+  não resolvem (até a troca para o domínio próprio, abaixo).
+
+### Domínio próprio: gestormoov.com.br
+
+Os endereços já estão adicionados aos projetos na Vercel; falta só o DNS. No
+registro.br, troque os servidores DNS para `ns1.vercel-dns.com` e
+`ns2.vercel-dns.com` (a Vercel passa a cuidar da zona e do SSL, inclusive do
+curinga das lojas). Depois que propagar, rode `deploy/vercel/use-domain.sh`.
+
+| Endereço                  | Projeto na Vercel                     |
+| ------------------------- | ------------------------------------- |
+| gestormoov.com.br (e www) | `gestormoov-site` (pasta `portfolio`) |
+| painel.gestormoov.com.br  | `showcase-demo-painel`                |
+| admin.gestormoov.com.br   | `showcase-demo-admin`                 |
+| api.gestormoov.com.br     | `showcase-demo-api`                   |
+| <slug>.gestormoov.com.br  | `showcase-demo-vitrine` (curinga)     |
+
+O script troca as URLs da API, faz de `<slug>.gestormoov.com.br` o endereço
+principal de cada loja e publica a API de novo. Os `*.vercel.app` continuam
+funcionando. Com o curinga, loja nova já nasce no ar em `<slug>.gestormoov.com.br`
+e `add-store-domain.sh` deixa de ser necessário. E-mail no domínio (Resend) pede
+registros MX/TXT, que passam a ser criados na Vercel.
+
 - Sem SMTP: convites por e-mail não são enviados.
 - Deploy pelo CLI, a partir da raiz: `vercel link --yes --project <projeto>` e
   `vercel deploy --prod` (o `.vercelignore` deixa segredos e builds de fora).
