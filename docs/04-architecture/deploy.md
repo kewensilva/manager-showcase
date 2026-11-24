@@ -29,10 +29,19 @@ Montada sem domínio próprio, só para demonstrar:
 
 ### Domínio próprio: gestormoov.com.br
 
-Os endereços já estão adicionados aos projetos na Vercel; falta só o DNS. No
-registro.br, troque os servidores DNS para `ns1.vercel-dns.com` e
-`ns2.vercel-dns.com` (a Vercel passa a cuidar da zona e do SSL, inclusive do
-curinga das lojas). Depois que propagar, rode `deploy/vercel/use-domain.sh`.
+Os endereços já estão adicionados aos projetos na Vercel. O DNS fica no
+próprio registro.br: a troca para `ns1/ns2.vercel-dns.com` é recusada lá
+("Pesquisa recusada"), porque o registro.br exige que os servidores novos já
+respondam e a Vercel só cria a zona depois da delegação. Registros a criar na
+zona do registro.br:
+
+| Tipo  | Nome                                  | Valor                  |
+| ----- | ------------------------------------- | ---------------------- |
+| A     | (vazio, o próprio domínio)            | `216.198.79.1`         |
+| CNAME | `www`, `painel`, `admin`, `api`       | `cname.vercel-dns.com` |
+| CNAME | `*` (ou um por loja: `volt-motos`...) | `cname.vercel-dns.com` |
+
+Depois que resolverem, rode `deploy/vercel/use-domain.sh`.
 
 | Endereço                  | Projeto na Vercel                     |
 | ------------------------- | ------------------------------------- |
@@ -40,13 +49,14 @@ curinga das lojas). Depois que propagar, rode `deploy/vercel/use-domain.sh`.
 | painel.gestormoov.com.br  | `showcase-demo-painel`                |
 | admin.gestormoov.com.br   | `showcase-demo-admin`                 |
 | api.gestormoov.com.br     | `showcase-demo-api`                   |
-| <slug>.gestormoov.com.br  | `showcase-demo-vitrine` (curinga)     |
+| <slug>.gestormoov.com.br  | `showcase-demo-vitrine` (um por loja) |
 
 O script troca as URLs da API, faz de `<slug>.gestormoov.com.br` o endereço
 principal de cada loja e publica a API de novo. Os `*.vercel.app` continuam
-funcionando. Com o curinga, loja nova já nasce no ar em `<slug>.gestormoov.com.br`
-e `add-store-domain.sh` deixa de ser necessário. E-mail no domínio (Resend) pede
-registros MX/TXT, que passam a ser criados na Vercel.
+funcionando. Sem os servidores da Vercel não há certificado curinga: cada loja
+nova precisa entrar no projeto da vitrine com
+`deploy/vercel/add-store-domain.sh <slug>` (o CNAME `*` já cobre o DNS). E-mail no domínio (Resend) pede
+registros MX/TXT, criados na zona do registro.br.
 
 - Sem SMTP: convites por e-mail não são enviados.
 - Deploy pelo CLI, a partir da raiz: `vercel link --yes --project <projeto>` e

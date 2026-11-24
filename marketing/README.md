@@ -5,4 +5,4 @@
 - `posts/legendas.md`: a legenda de cada post, com hashtags.
 - `mensagens-direct.md`: a sequência de mensagens de venda para o Direct.
 
-Domínio comprado: gestormoov.com.br (ainda não apontado para nenhum serviço).
+Domínio: gestormoov.com.br (site), com uma loja de exemplo em volt-motos.gestormoov.com.br.

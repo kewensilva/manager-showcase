@@ -1,7 +1,7 @@
 #!/bin/sh
 # Demonstração na Vercel: troca os endereços *.vercel.app pelo domínio próprio.
-# Rode na raiz do repositório, com o login da Vercel feito, DEPOIS que o
-# registro.br estiver apontando para ns1/ns2.vercel-dns.com.
+# Rode na raiz do repositório, com o login da Vercel feito, DEPOIS que os
+# registros do DNS do registro.br estiverem no ar (docs/04-architecture/deploy.md).
 #   deploy/vercel/use-domain.sh [dominio]      (padrão: gestormoov.com.br)
 #
 # Mapa (domínios já adicionados aos projetos na Vercel):
@@ -9,7 +9,7 @@
 #   painel.         → showcase-demo-painel
 #   admin.          → showcase-demo-admin
 #   api.            → showcase-demo-api
-#   *.              → showcase-demo-vitrine (cada loja em <slug>.<dominio>)
+#   <slug>.         → showcase-demo-vitrine (uma entrada por loja: add-store-domain.sh)
 # Os endereços *.vercel.app continuam funcionando.
 set -eu
 
@@ -19,10 +19,12 @@ VERCEL="npx -y vercel@65.11.0 --non-interactive"
 API_PROJECT=showcase-demo-api
 
 [ -f "$ENV_FILE" ] || { echo "Falta $ENV_FILE" >&2; exit 1; }
-if ! dig +short NS "$DOMAIN" | grep -q vercel-dns; then
-  echo "O DNS de $DOMAIN ainda não aponta para a Vercel (ns1/ns2.vercel-dns.com)." >&2
-  exit 1
-fi
+for host in "$DOMAIN" "painel.$DOMAIN" "admin.$DOMAIN" "api.$DOMAIN"; do
+  if [ -z "$(dig +short "$host")" ]; then
+    echo "$host ainda não resolve: confira os registros no DNS do registro.br." >&2
+    exit 1
+  fi
+done
 
 set_env() {
   $VERCEL env update "$1" --project "$API_PROJECT" --environment production \

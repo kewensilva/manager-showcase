@@ -1,7 +1,6 @@
 /**
- * Demonstração na Vercel sem domínio próprio: torna `<host>` (um alias
- * *.vercel.app já adicionado ao projeto da vitrine) o domínio principal ativo
- * da loja `<slug>`. Chamado por add-store-domain.sh.
+ * Demonstração na Vercel: torna `<host>` (já adicionado ao projeto da
+ * vitrine) o domínio principal ativo da loja `<slug>`. Chamado por add-store-domain.sh.
  *
  *   tsx --tsconfig tsconfig.base.json deploy/vercel/store-domain.ts <slug> <host>
  */
@@ -13,8 +12,8 @@ import {
 } from '../../apps/api/src/generated/prisma/client';
 
 const [slug, host] = process.argv.slice(2);
-if (!slug || !host?.endsWith('.vercel.app')) {
-  throw new Error('Uso: store-domain.ts <slug> <alias>.vercel.app');
+if (!slug || !host) {
+  throw new Error('Uso: store-domain.ts <slug> <host>');
 }
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error('DATABASE_URL não definido.');

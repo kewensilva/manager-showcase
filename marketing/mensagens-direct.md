@@ -47,8 +47,8 @@ Que bom! Resumindo o que a GESTORMOOV faz pela [Loja]:
 • Painel com contatos, vendas, garantias, revisões com lembrete e ordens de serviço da oficina
 • Portal “Minha moto”, onde o cliente acompanha garantia e revisões pelo celular
 
-Aqui tem um resumo com as telas: https://showcase-vitrines.pages.dev
-E uma loja de exemplo funcionando: https://volt-motos-showcase.vercel.app
+Aqui tem um resumo com as telas: https://gestormoov.com.br
+E uma loja de exemplo funcionando: https://volt-motos.gestormoov.com.br
 ```
 
 ### Convite para demonstração (Logo depois da apresentação)
@@ -108,6 +108,6 @@ Sem problema, eu te ajudo no começo: você me manda as fotos e as fichas técni
 ### “Vou pensar” (Quando a pessoa adia)
 
 ```text
-Claro! Para ajudar na decisão, essa é uma loja de exemplo funcionando, se quiser mostrar para o sócio ou a equipe: https://volt-motos-showcase.vercel.app
+Claro! Para ajudar na decisão, essa é uma loja de exemplo funcionando, se quiser mostrar para o sócio ou a equipe: https://volt-motos.gestormoov.com.br
 Qualquer dúvida, é só me chamar aqui.
 ```
