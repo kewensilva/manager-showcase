@@ -98,6 +98,9 @@ import { AdminApi, ManagedDomain } from '../core/admin-api';
       word-break: break-all;
       font-size: 12px;
     }
+    .copy {
+      justify-self: start;
+    }
     .reason {
       color: var(--mat-sys-error);
       font: var(--mat-sys-body-small);
@@ -113,6 +116,7 @@ import { AdminApi, ManagedDomain } from '../core/admin-api';
           [(ngModel)]="hostname"
           placeholder="www.minhaloja.com.br"
         />
+        <mat-hint>Cadastre o endereço com www e, se quiser, sem.</mat-hint>
       </mat-form-field>
       <button
         mat-flat-button
@@ -184,29 +188,34 @@ import { AdminApi, ManagedDomain } from '../core/admin-api';
         @if (d.dns && d.status !== 'ACTIVE') {
           <div class="dns">
             <span
-              >No provedor de DNS do domínio, crie os registros abaixo. A
-              verificação automática roda a cada 10 minutos.</span
+              >No DNS de <strong>{{ d.dns.zone }}</strong> (Registro.br,
+              Cloudflare, Hostinger…), o dono do domínio cria os dois registros
+              abaixo. Depois, clique em <strong>Verificar agora</strong>; a
+              propagação pode levar algumas horas.</span
             >
-            <div class="record">
-              <strong>TXT</strong
-              ><span
-                ><code>{{ d.dns.txt.name }}</code>
-                <mat-icon class="to" fontSet="material-symbols-outlined"
-                  >arrow_forward</mat-icon
+            @for (r of [d.dns.txt, d.dns.target]; track r.type) {
+              <div class="record">
+                <strong>{{ r.type }}</strong
+                ><span
+                  ><code>{{ r.host || '@' }}</code>
+                  <mat-icon class="to" fontSet="material-symbols-outlined"
+                    >arrow_forward</mat-icon
+                  >
+                  <code>{{ r.value }}</code></span
                 >
-                <code>{{ d.dns.txt.value }}</code></span
+              </div>
+            }
+            <span class="muted"
+              >Se o provedor pedir o nome completo, use {{ d.dns.txt.name }} e
+              {{ d.dns.target.name }}. O <code>&#64;</code> é o próprio domínio
+              (no Registro.br, deixe o nome em branco).</span
+            >
+            <button mat-button type="button" class="copy" (click)="copy(d)">
+              <mat-icon fontSet="material-symbols-outlined"
+                >content_copy</mat-icon
               >
-            </div>
-            <div class="record">
-              <strong>CNAME</strong
-              ><span
-                ><code>{{ d.dns.cname.name }}</code>
-                <mat-icon class="to" fontSet="material-symbols-outlined"
-                  >arrow_forward</mat-icon
-                >
-                <code>{{ d.dns.cname.value }}</code></span
-              >
-            </div>
+              Copiar instruções para o cliente
+            </button>
           </div>
         }
       </div>
@@ -273,6 +282,22 @@ export class DomainsPanel {
       this.busy.set(false);
       this.domains.reload();
       this.changed.emit();
+    }
+  }
+
+  /** Texto pronto para mandar ao dono do domínio (WhatsApp ou e-mail). */
+  protected async copy(domain: ManagedDomain): Promise<void> {
+    if (!domain.dns) return;
+    const { zone, txt, target } = domain.dns;
+    const line = (r: typeof txt) =>
+      `Tipo: ${r.type}\nNome: ${r.host || '(em branco ou @)'}\nValor: ${r.value}`;
+    try {
+      await navigator.clipboard.writeText(
+        `Para o seu site abrir em ${domain.hostname}, crie estes dois registros no DNS de ${zone} (onde o domínio foi registrado):\n\n${line(txt)}\n\n${line(target)}\n\nSe já houver outro registro com o mesmo nome do segundo, apague o antigo. Me avise quando terminar.`,
+      );
+      this.notify.success('Instruções copiadas');
+    } catch {
+      this.notify.error(null, 'Não foi possível copiar; selecione o texto');
     }
   }
 

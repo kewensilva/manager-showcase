@@ -69,6 +69,8 @@ export const envSchema = z.object({
   STOREFRONT_ORIGIN_PORT: z.coerce.number().int().positive().optional(),
   // Destino do CNAME que lojas configuram para domínio próprio.
   STOREFRONT_CNAME_TARGET: optional(z.string().min(1)),
+  // IP para o registro A do domínio raiz (loja.com.br), que não aceita CNAME.
+  STOREFRONT_APEX_IP: optional(z.ipv4()),
   // Vercel: domínios próprios são adicionados ao projeto da vitrine, que
   // emite o SSL. Sem token, nada é enviado (só log).
   VERCEL_TOKEN: optional(z.string()),

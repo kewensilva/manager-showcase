@@ -7,10 +7,17 @@ import {
   InternalDomainsController,
 } from './domains.controller';
 import { DomainsService } from './domains.service';
-import { NoopSslProvisioner, SslProvisioner } from './ssl-provisioner';
+import {
+  NoopSslProvisioner,
+  SslProvisioner,
+  UnconfiguredSslProvisioner,
+} from './ssl-provisioner';
 import { VercelSslProvisioner } from './vercel-ssl-provisioner';
 
-/** Vercel quando configurada; senão, só registra no log. */
+/**
+ * Vercel quando configurada. Sem credencial: recusa se as lojas apontam para a
+ * Vercel; senão (desenvolvimento, VPS com Caddy) só registra no log.
+ */
 function sslProvisionerFactory(
   config: ConfigService<Env, true>,
 ): SslProvisioner {
@@ -23,10 +30,12 @@ function sslProvisionerFactory(
       teamId: config.get('VERCEL_TEAM_ID', { infer: true }),
     });
   }
-  if (config.get('NODE_ENV', { infer: true }) === 'production') {
+  const target = config.get('STOREFRONT_CNAME_TARGET', { infer: true });
+  if (target?.endsWith('vercel-dns.com')) {
     new Logger('DomainsModule').warn(
-      'VERCEL_TOKEN/VERCEL_STOREFRONT_PROJECT_ID ausentes: domínios próprios não terão SSL',
+      'VERCEL_TOKEN/VERCEL_STOREFRONT_PROJECT_ID ausentes: domínios próprios não serão ativados',
     );
+    return new UnconfiguredSslProvisioner();
   }
   return new NoopSslProvisioner();
 }

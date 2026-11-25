@@ -119,7 +119,7 @@ describe('Domínios e publicação (e2e)', () => {
             name: `_showcase-verify.${host}`,
             value: expect.stringMatching(/^showcase-verify=[0-9a-f]{32}$/),
           },
-          cname: { name: host, value: 'vitrines.localhost' },
+          target: { type: 'CNAME', name: host, value: 'vitrines.localhost' },
         },
       });
     });

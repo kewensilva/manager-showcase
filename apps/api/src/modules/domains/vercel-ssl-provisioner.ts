@@ -1,5 +1,9 @@
-import { Logger } from '@nestjs/common';
 import { SslProvisioner } from './ssl-provisioner';
+
+interface ProjectDomain {
+  verified?: boolean;
+  verification?: { type: string; domain: string; value: string }[];
+}
 
 export interface VercelOptions {
   token: string;
@@ -18,7 +22,6 @@ const API = 'https://api.vercel.com';
  * Docs: https://vercel.com/docs/rest-api/endpoints/projects#add-a-domain-to-a-project
  */
 export class VercelSslProvisioner extends SslProvisioner {
-  private readonly logger = new Logger('VercelSslProvisioner');
   private readonly http: typeof fetch;
 
   constructor(private readonly options: VercelOptions) {
@@ -26,23 +29,23 @@ export class VercelSslProvisioner extends SslProvisioner {
     this.http = options.fetch ?? fetch;
   }
 
+  /**
+   * Só retorna quando o endereço de fato abre: está no projeto, a Vercel o
+   * aceitou e o DNS aponta para ela. Senão lança o que falta.
+   */
   async provision(hostname: string): Promise<void> {
+    await this.addToProject(hostname);
+    await this.ensureVerified(hostname);
+    await this.ensurePointing(hostname);
+  }
+
+  private async addToProject(hostname: string): Promise<void> {
     const response = await this.call(
       'POST',
-      `/v10/projects/${encodeURIComponent(this.options.projectId)}/domains`,
+      `/v10/projects/${this.project}/domains`,
       { name: hostname },
     );
-    if (response.ok) {
-      const body = (await response.json()) as { verified?: boolean };
-      if (body.verified === false) {
-        // A Vercel pede verificação própria quando o domínio já é usado em
-        // outra conta; o certificado sai depois que o dono resolver.
-        this.logger.warn(
-          `${hostname} adicionado à Vercel, aguardando verificação dela`,
-        );
-      }
-      return;
-    }
+    if (response.ok) return;
     const error = await this.error(response);
     // Já está no projeto: nada a fazer (ex.: nova tentativa após falha).
     if (
@@ -53,10 +56,50 @@ export class VercelSslProvisioner extends SslProvisioner {
     throw new Error(error.message);
   }
 
+  /** Domínio já usado em outra conta: a Vercel pede um TXT próprio dela. */
+  private async ensureVerified(hostname: string): Promise<void> {
+    const path = `/v9/projects/${this.project}/domains/${encodeURIComponent(hostname)}`;
+    const domain = await this.json<ProjectDomain>(await this.call('GET', path));
+    if (domain.verified !== false) return;
+
+    const retry = await this.call('POST', `${path}/verify`);
+    if (retry.ok && ((await retry.json()) as ProjectDomain).verified) return;
+
+    const record = domain.verification?.[0];
+    throw new Error(
+      record
+        ? `a Vercel pede mais um registro: ${record.type} ${record.domain} com o valor ${record.value}`
+        : 'a Vercel ainda não verificou o domínio',
+    );
+  }
+
+  private async ensurePointing(hostname: string): Promise<void> {
+    const config = await this.json<{ misconfigured?: boolean }>(
+      await this.call(
+        'GET',
+        `/v6/domains/${encodeURIComponent(hostname)}/config?projectIdOrName=${this.project}`,
+      ),
+    );
+    if (config.misconfigured) {
+      throw new Error(
+        'o endereço ainda não aponta para a plataforma (confira o registro CNAME ou A e aguarde a propagação)',
+      );
+    }
+  }
+
+  private async json<T>(response: Response): Promise<T> {
+    if (!response.ok) throw new Error((await this.error(response)).message);
+    return (await response.json()) as T;
+  }
+
+  private get project(): string {
+    return encodeURIComponent(this.options.projectId);
+  }
+
   async release(hostname: string): Promise<void> {
     const response = await this.call(
       'DELETE',
-      `/v9/projects/${encodeURIComponent(this.options.projectId)}/domains/${encodeURIComponent(hostname)}`,
+      `/v9/projects/${this.project}/domains/${encodeURIComponent(hostname)}`,
     );
     if (response.ok || response.status === 404) return;
     throw new Error((await this.error(response)).message);

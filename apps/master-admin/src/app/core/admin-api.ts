@@ -84,12 +84,18 @@ export interface Domain {
   lastCheckedAt?: string | null;
 }
 
+export interface DnsRecord {
+  type: 'TXT' | 'CNAME' | 'A';
+  /** Nome completo do registro. */
+  name: string;
+  /** Parte antes da zona; vazia no domínio raiz. */
+  host: string;
+  value: string;
+}
+
 /** Domínio com instruções de DNS (só domínios próprios têm `dns`). */
 export interface ManagedDomain extends Domain {
-  dns: {
-    txt: { name: string; value: string };
-    cname: { name: string; value: string };
-  } | null;
+  dns: { zone: string; txt: DnsRecord; target: DnsRecord } | null;
 }
 
 export interface Publication {

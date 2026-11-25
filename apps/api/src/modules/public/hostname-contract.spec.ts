@@ -1,4 +1,7 @@
-import { normalizeHostname } from '@manager-showcase/shared/contracts';
+import {
+  normalizeHostname,
+  registrableDomain,
+} from '@manager-showcase/shared/contracts';
 
 describe('normalizeHostname', () => {
   it.each([
@@ -21,5 +24,18 @@ describe('normalizeHostname', () => {
     ['a'.repeat(64) + '.com'],
   ])('rejeita %s', (input) => {
     expect(normalizeHostname(input)).toBeNull();
+  });
+});
+
+describe('registrableDomain', () => {
+  it.each([
+    ['loja.com.br', 'loja.com.br'],
+    ['www.loja.com.br', 'loja.com.br'],
+    ['loja.com', 'loja.com'],
+    ['vitrine.loja.com', 'loja.com'],
+    ['www.loja.app.br', 'loja.app.br'],
+    ['motos.br', 'motos.br'],
+  ])('%s → %s', (input, expected) => {
+    expect(registrableDomain(input)).toBe(expected);
   });
 });

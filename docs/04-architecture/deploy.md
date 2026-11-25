@@ -58,6 +58,23 @@ nova precisa entrar no projeto da vitrine com
 `deploy/vercel/add-store-domain.sh <slug>` (o CNAME `*` já cobre o DNS). E-mail no domínio (Resend) pede
 registros MX/TXT, criados na zona do registro.br.
 
+### Domínios próprios dos clientes
+
+A API da demo já tem `VERCEL_STOREFRONT_PROJECT_ID`, `VERCEL_TEAM_ID` e
+`STOREFRONT_APEX_IP`. Falta a credencial, criada em
+https://vercel.com/account/tokens (escopo: o time dos projetos). Grave sem
+deixar o valor em arquivo ou histórico, e publique a API de novo:
+
+```bash
+npx -y vercel@65.11.0 env add VERCEL_TOKEN production --sensitive --project showcase-demo-api
+```
+
+O token dá acesso ao time inteiro na Vercel; ponha validade e renove antes de
+vencer. O passo a passo do cliente está em
+[`multi-domain.md`](multi-domain.md#domínio-próprio). Para uso comercial, o
+plano Hobby não serve: passe o time para o Pro ou use a VPS
+([`deploy-vps.md`](deploy-vps.md)).
+
 - Sem SMTP: convites por e-mail não são enviados.
 - Deploy pelo CLI, a partir da raiz: `vercel link --yes --project <projeto>` e
   `vercel deploy --prod` (o `.vercelignore` deixa segredos e builds de fora).

@@ -7,7 +7,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { normalizeHostname } from '@manager-showcase/shared/contracts';
+import {
+  normalizeHostname,
+  registrableDomain,
+} from '@manager-showcase/shared/contracts';
 import type { Env } from '../../config/env.schema';
 import { PrismaService } from '../../database/prisma.service';
 import {
@@ -24,9 +27,21 @@ import { SslProvisioner } from './ssl-provisioner';
 export const VERIFY_RECORD_PREFIX = '_showcase-verify';
 const TOKEN_PREFIX = 'showcase-verify=';
 
+/** Um registro a criar: `name` completo e `host` (parte antes da zona). */
+export interface DnsRecord {
+  type: 'TXT' | 'CNAME' | 'A';
+  name: string;
+  host: string;
+  value: string;
+}
+
 export interface DnsInstructions {
-  txt: { name: string; value: string };
-  cname: { name: string; value: string };
+  /** Zona de DNS onde os registros são criados (ex.: `loja.com.br`). */
+  zone: string;
+  /** Prova de posse. */
+  txt: DnsRecord;
+  /** Aponta o endereço para a plataforma: CNAME, ou A no domínio raiz. */
+  target: DnsRecord;
 }
 
 /**
@@ -264,7 +279,7 @@ export class DomainsService {
         this.logger.warn(
           `Provisionamento de ${domain.hostname} falhou: ${String(error)}`,
         );
-        failureReason = `Domínio verificado, mas a hospedagem não o ativou: ${(error as Error).message}`;
+        failureReason = `Posse confirmada (TXT ok), mas o endereço ainda não foi ativado: ${(error as Error).message}`;
       }
     }
 
@@ -303,18 +318,36 @@ export class DomainsService {
     hostname: string;
     verificationToken: string | null;
   }): DnsInstructions {
-    const base = this.config.get('PLATFORM_BASE_DOMAIN', { infer: true });
+    const { hostname } = domain;
+    const zone = registrableDomain(hostname);
+    const record = (
+      type: DnsRecord['type'],
+      name: string,
+      value: string,
+    ): DnsRecord => ({
+      type,
+      name,
+      host: name === zone ? '' : name.slice(0, -(zone.length + 1)),
+      value,
+    });
+
+    // O domínio raiz não aceita CNAME na maioria dos provedores: usa A.
+    const apexIp = this.config.get('STOREFRONT_APEX_IP', { infer: true });
+    const cname =
+      this.config.get('STOREFRONT_CNAME_TARGET', { infer: true }) ??
+      `vitrines.${this.config.get('PLATFORM_BASE_DOMAIN', { infer: true })}`;
+
     return {
-      txt: {
-        name: `${VERIFY_RECORD_PREFIX}.${domain.hostname}`,
-        value: domain.verificationToken ?? '',
-      },
-      cname: {
-        name: domain.hostname,
-        value:
-          this.config.get('STOREFRONT_CNAME_TARGET', { infer: true }) ??
-          `vitrines.${base}`,
-      },
+      zone,
+      txt: record(
+        'TXT',
+        `${VERIFY_RECORD_PREFIX}.${hostname}`,
+        domain.verificationToken ?? '',
+      ),
+      target:
+        hostname === zone && apexIp
+          ? record('A', hostname, apexIp)
+          : record('CNAME', hostname, cname),
     };
   }
 }

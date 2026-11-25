@@ -77,20 +77,26 @@ todas as instâncias (ex.: Redis pub/sub) — fica para quando houver Redis.
 
 ## Domínio próprio
 
-1. O Super Admin cadastra o domínio (ex.: `www.voltmotos.com.br`). Ele entra
-   como `PENDING` com um token aleatório.
-2. A loja cria no seu provedor de DNS:
+1. No Master Admin, em **Lojas → a loja → Domínio próprio**, o Super Admin
+   cadastra o endereço (ex.: `www.voltmotos.com.br`). Ele entra como `PENDING`
+   com um token aleatório. Para atender com e sem `www`, cadastre os dois.
+2. O dono do domínio cria dois registros no DNS dele. A tela mostra os valores
+   prontos e tem o botão **Copiar instruções para o cliente**:
 
-   | Tipo  | Nome                                    | Valor                                                         |
-   | ----- | --------------------------------------- | ------------------------------------------------------------- |
-   | TXT   | `_showcase-verify.www.voltmotos.com.br` | `showcase-verify=<token>`                                     |
-   | CNAME | `www.voltmotos.com.br`                  | `STOREFRONT_CNAME_TARGET` (ex.: `vitrines.plataforma.com.br`) |
+   | Endereço               | Tipo  | Nome (na zona `voltmotos.com.br`) | Valor                     |
+   | ---------------------- | ----- | --------------------------------- | ------------------------- |
+   | `www.voltmotos.com.br` | TXT   | `_showcase-verify.www`            | `showcase-verify=<token>` |
+   | `www.voltmotos.com.br` | CNAME | `www`                             | `STOREFRONT_CNAME_TARGET` |
+   | `voltmotos.com.br`     | TXT   | `_showcase-verify`                | `showcase-verify=<token>` |
+   | `voltmotos.com.br`     | A     | `@` (em branco)                   | `STOREFRONT_APEX_IP`      |
 
-3. A API confere o TXT quando o Super Admin clica em "Verificar agora" e, de
-   forma automática, a cada 10 minutos (`JOBS_CRON` no processo ou Vercel Cron em `/api/internal/jobs/run`) durante
-   72 horas (`DOMAIN_VERIFICATION_WINDOW_HOURS`) após o cadastro.
-4. TXT correto → `ACTIVE` e pedido de SSL; ausente, diferente ou DNS
-   indisponível → `FAILED` com o motivo, e as tentativas continuam.
+3. **Verificar agora** confere o TXT e ativa o endereço na hospedagem. Há
+   também a verificação automática (`JOBS_CRON` no processo ou Vercel Cron em
+   `/api/internal/jobs/run`, uma vez por dia no plano Hobby) durante 72 horas
+   (`DOMAIN_VERIFICATION_WINDOW_HOURS`) após o cadastro.
+4. Tudo certo → `ACTIVE`. Senão → `FAILED` com o que falta: TXT ausente ou
+   diferente, DNS ainda não apontando, verificação extra pedida pela Vercel ou
+   hospedagem sem credencial.
 5. Domínio ativo pode virar o **principal** (URL canônica, sitemap). Só um por
    loja (índice parcial no banco). O principal não pode ser removido; o
    subdomínio da plataforma não pode ser removido nem verificado.
@@ -110,13 +116,15 @@ domínio ao projeto da vitrine, a Vercel emite e renova o certificado.
 
 - `SslProvisioner` (`apps/api/src/modules/domains/ssl-provisioner.ts`) é a
   interface. Com `VERCEL_TOKEN` e `VERCEL_STOREFRONT_PROJECT_ID`, a API usa o
-  `VercelSslProvisioner`: adiciona o domínio ao projeto quando o TXT confere e
-  remove quando o domínio é excluído. Sem essas variáveis, usa o
-  `NoopSslProvisioner` (só log), como em desenvolvimento.
-- Se a Vercel recusar (ex.: domínio usado em outra conta), o domínio fica
-  `FAILED` com a mensagem dela e o job tenta de novo.
+  `VercelSslProvisioner`: adiciona o domínio ao projeto quando o TXT confere,
+  só o marca `ACTIVE` quando a Vercel o aceitou **e** o DNS já aponta para ela,
+  e o remove quando o domínio é excluído.
+- Sem essas variáveis: se `STOREFRONT_CNAME_TARGET` é da Vercel, a ativação é
+  recusada (o endereço não abriria); senão (desenvolvimento, VPS) usa o
+  `NoopSslProvisioner`, que só registra no log.
 - O CNAME dos domínios próprios aponta para `cname.vercel-dns.com`
-  (`STOREFRONT_CNAME_TARGET`).
+  (`STOREFRONT_CNAME_TARGET`) e o domínio raiz usa A `216.198.79.1`
+  (`STOREFRONT_APEX_IP`).
 - Na VPS ([`deploy-vps.md`](deploy-vps.md)) o SSL é do Caddy, sob demanda: antes
   de emitir, ele consulta `GET /api/internal/domains/allowed?domain=…` (200 só
   para vitrines publicadas). Lá não há `VERCEL_TOKEN`, então a API usa o
@@ -157,5 +165,7 @@ canônicas usam `STOREFRONT_ORIGIN_SCHEME`/`STOREFRONT_ORIGIN_PORT`
 | API        | `STOREFRONT_ORIGIN_SCHEME` / `STOREFRONT_ORIGIN_PORT` | URL canônica das vitrines                                |
 | API        | `PLATFORM_BASE_DOMAIN`                                | Sufixo dos subdomínios de loja                           |
 | API        | `STOREFRONT_CNAME_TARGET`                             | Destino do CNAME de domínios próprios                    |
+| API        | `STOREFRONT_APEX_IP`                                  | IP do registro A para domínio raiz                       |
+| API        | `VERCEL_TOKEN` / `VERCEL_STOREFRONT_PROJECT_ID`       | Adiciona o domínio próprio à vitrine na Vercel           |
 | API        | `JOBS_CRON`                                           | Agenda dos jobs no processo (`off` em serverless)        |
 | API        | `DOMAIN_VERIFICATION_WINDOW_HOURS`                    | Por quanto tempo um domínio pendente é reverificado      |

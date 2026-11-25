@@ -30,3 +30,19 @@ export class NoopSslProvisioner extends SslProvisioner {
     this.logger.log(`SSL não configurado: nada a liberar para ${hostname}`);
   }
 }
+
+/**
+ * A hospedagem exige que o domínio seja registrado nela, mas falta a
+ * credencial. Recusa, para não marcar como ativo um endereço que não abriria.
+ */
+export class UnconfiguredSslProvisioner extends SslProvisioner {
+  async provision(): Promise<void> {
+    throw new Error(
+      'a plataforma ainda não está configurada para domínios próprios (falta o VERCEL_TOKEN na API)',
+    );
+  }
+
+  async release(): Promise<void> {
+    // Nada foi registrado na hospedagem.
+  }
+}
