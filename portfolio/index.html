@@ -35,12 +35,15 @@
         /* Identidade GESTORMOOV: azul tecnológico, laranja energia e cinza chumbo. */
         --bg: #f4f6f9;
         --surface: #ffffff;
-        --ink: #2b303b; /* cinza chumbo */
+        --ink: #2b303b;
+        /* cinza chumbo */
         --soft: #5b6372;
         --line: #dde2ea;
-        --accent: #0077e1; /* azul tecnológico */
+        --accent: #0077e1;
+        /* azul tecnológico */
         --accent-ink: #ffffff;
-        --signal: #e85d00; /* laranja energia (versão legível no claro) */
+        --signal: #e85d00;
+        /* laranja energia (versão legível no claro) */
         --tint: #e3f0ff;
         --chrome: #e8ecf2;
         --shadow:
@@ -52,6 +55,7 @@
           'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
         --wrap: 1180px;
       }
+
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme='light']) {
           --bg: #1c2028;
@@ -69,6 +73,7 @@
           color-scheme: dark;
         }
       }
+
       :root[data-theme='dark'] {
         --bg: #1c2028;
         --surface: #2b303b;
@@ -88,31 +93,38 @@
       * {
         box-sizing: border-box;
       }
+
       html {
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
         scroll-behavior: smooth;
       }
+
       body {
         margin: 0;
       }
+
       [hidden] {
         display: none !important;
       }
+
       body {
         background: var(--bg);
         color: var(--ink);
         font: 400 17px/1.6 var(--body);
         -webkit-font-smoothing: antialiased;
       }
+
       a {
         color: var(--accent);
       }
+
       a:focus-visible,
       .btn:focus-visible {
         outline: 3px solid var(--signal);
         outline-offset: 3px;
       }
+
       img {
         display: block;
         max-width: 100%;
@@ -125,9 +137,11 @@
         padding-left: max(16px, env(safe-area-inset-left, 0px));
         padding-right: max(16px, env(safe-area-inset-right, 0px));
       }
+
       section {
         padding-block: clamp(56px, 8vw, 104px);
       }
+
       section + section {
         border-top: 1px solid var(--line);
       }
@@ -141,35 +155,42 @@
         margin: 0;
         letter-spacing: -0.015em;
       }
+
       h1 {
         font-size: clamp(2.3rem, 5.4vw, 4.2rem);
         line-height: 1.02;
         font-weight: 800;
       }
+
       h2 {
         font-size: clamp(1.8rem, 3.4vw, 2.7rem);
         line-height: 1.08;
         font-weight: 750;
       }
+
       h3 {
         font-size: 1.2rem;
         line-height: 1.25;
         font-weight: 700;
       }
+
       p {
         margin: 0;
       }
+
       .lead {
         font-size: clamp(1.05rem, 1.6vw, 1.22rem);
         color: var(--soft);
         max-width: 60ch;
       }
+
       .eyebrow {
         font: 600 0.78rem/1 var(--mono);
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--accent);
       }
+
       .stack {
         display: grid;
         gap: 18px;
@@ -181,6 +202,7 @@
       .top {
         padding-block: 18px;
       }
+
       .top .wrap {
         display: flex;
         align-items: center;
@@ -188,6 +210,7 @@
         gap: 16px;
         flex-wrap: wrap;
       }
+
       .brand {
         display: flex;
         align-items: center;
@@ -197,6 +220,7 @@
         color: var(--ink);
         text-decoration: none;
       }
+
       /* Símbolo sobre fundo branco: funciona nos dois temas. */
       .mark {
         width: 46px;
@@ -207,23 +231,28 @@
         display: grid;
         place-items: center;
       }
+
       .mark img {
         width: 40px;
         height: auto;
       }
+
       .brand .gestor {
         color: var(--signal);
       }
+
       .top nav {
         display: flex;
         gap: 22px;
         flex-wrap: wrap;
         font-size: 0.95rem;
       }
+
       .top nav a {
         color: var(--soft);
         text-decoration: none;
       }
+
       .top nav a:hover {
         color: var(--ink);
       }
@@ -241,18 +270,22 @@
           transform 0.15s,
           background 0.15s;
       }
+
       .btn.primary {
         background: var(--accent);
         color: var(--accent-ink);
       }
+
       .btn.ghost {
         border-color: var(--line);
         color: var(--ink);
         background: var(--surface);
       }
+
       .btn:hover {
         transform: translateY(-1px);
       }
+
       .actions {
         display: flex;
         gap: 12px;
@@ -263,21 +296,25 @@
       .hero {
         padding-block: clamp(28px, 5vw, 64px) clamp(56px, 8vw, 96px);
       }
+
       .hero .wrap:first-child {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
         gap: clamp(32px, 5vw, 64px);
         align-items: center;
       }
+
       .hero h1 em {
         font-style: normal;
         color: var(--accent);
       }
+
       .stage {
         position: relative;
         padding-bottom: 40px;
         padding-right: 48px;
       }
+
       .stage .phone {
         position: absolute;
         right: 0;
@@ -293,6 +330,7 @@
         overflow: hidden;
         box-shadow: var(--shadow);
       }
+
       .browser .bar {
         display: flex;
         align-items: center;
@@ -301,17 +339,20 @@
         background: var(--chrome);
         border-bottom: 1px solid var(--line);
       }
+
       .dots {
         display: flex;
         gap: 6px;
         flex: none;
       }
+
       .dots i {
         width: 9px;
         height: 9px;
         border-radius: 50%;
         background: var(--line);
       }
+
       .url {
         flex: 1;
         min-width: 0;
@@ -324,23 +365,28 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+
       .url b {
         color: var(--ink);
         font-weight: 600;
       }
+
       .phone {
         background: #0b0f10;
         border-radius: 26px;
         padding: 7px;
         box-shadow: var(--shadow);
       }
+
       .phone img {
         border-radius: 20px;
       }
+
       figure {
         margin: 0;
         min-width: 0;
       }
+
       figcaption {
         margin-top: 10px;
         font-size: 0.86rem;
@@ -353,24 +399,29 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         border-block: 1px solid var(--line);
       }
+
       .fact {
         padding: 22px 20px;
         display: grid;
         gap: 6px;
         min-width: 0;
       }
+
       .fact + .fact {
         border-left: 1px solid var(--line);
       }
+
       .fact strong {
         font: 600 clamp(1.7rem, 3vw, 2.3rem)/1 var(--mono);
         font-variant-numeric: tabular-nums;
       }
+
       .fact strong small {
         font-size: 0.5em;
         color: var(--soft);
         margin-left: 2px;
       }
+
       .fact span {
         font-size: 0.92rem;
         color: var(--soft);
@@ -383,9 +434,11 @@
         gap: clamp(28px, 5vw, 64px);
         align-items: center;
       }
+
       .split.flip > :first-child {
         order: 2;
       }
+
       .ticks {
         list-style: none;
         padding: 0;
@@ -393,11 +446,13 @@
         display: grid;
         gap: 12px;
       }
+
       .ticks li {
         display: grid;
         grid-template-columns: 22px minmax(0, 1fr);
         gap: 10px;
       }
+
       .ticks li::before {
         content: '';
         width: 18px;
@@ -409,6 +464,31 @@
           center/12px no-repeat;
       }
 
+      .tickss {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 12px;
+      }
+
+      .tickss li {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .tickss li::before {
+        content: '';
+        width: 18px;
+        height: 18px;
+        margin-top: 4px;
+        border-radius: 50%;
+        background: var(--tint)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a3d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+          center/12px no-repeat;
+      }
+
       /* Passos (sequência real) */
       .steps {
         display: grid;
@@ -417,6 +497,7 @@
         counter-reset: step;
         margin-top: 40px;
       }
+
       .step {
         padding: 22px 22px 22px 0;
         display: grid;
@@ -425,12 +506,14 @@
         border-top: 3px solid var(--line);
         position: relative;
       }
+
       .step::before {
         counter-increment: step;
         content: counter(step, decimal-leading-zero);
         font: 600 0.85rem/1 var(--mono);
         color: var(--accent);
       }
+
       .step::after {
         content: '';
         position: absolute;
@@ -440,16 +523,20 @@
         height: 3px;
         background: var(--accent);
       }
+
       .step + .step {
         padding-left: 22px;
       }
+
       .step + .step::after {
         left: 22px;
       }
+
       .step p {
         color: var(--soft);
         font-size: 0.96rem;
       }
+
       .step .who {
         font: 600 0.72rem/1 var(--mono);
         letter-spacing: 0.1em;
@@ -464,20 +551,24 @@
         gap: 24px;
         margin-top: 40px;
       }
+
       .templates figure {
         display: grid;
         gap: 12px;
         align-content: start;
       }
+
       .templates h3 {
         display: flex;
         align-items: baseline;
         gap: 10px;
       }
+
       .templates h3 span {
         font: 500 0.78rem/1 var(--mono);
         color: var(--soft);
       }
+
       .templates p {
         font-size: 0.95rem;
         color: var(--soft);
@@ -499,12 +590,14 @@
         border-radius: 12px;
         background: var(--surface);
       }
+
       .classes table {
         width: 100%;
         min-width: 620px;
         border-collapse: collapse;
         font-size: 0.92rem;
       }
+
       .classes th,
       .classes td {
         padding: 12px 14px;
@@ -512,9 +605,11 @@
         border-bottom: 1px solid var(--line);
         vertical-align: top;
       }
+
       .classes tr:last-child td {
         border-bottom: 0;
       }
+
       .classes th {
         font: 600 0.72rem/1.2 var(--mono);
         letter-spacing: 0.08em;
@@ -522,15 +617,18 @@
         color: var(--soft);
         background: var(--chrome);
       }
+
       .classes td:first-child {
         font-weight: 600;
         white-space: nowrap;
       }
+
       .classes .num {
         font-family: var(--mono);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
+
       .pill {
         display: inline-block;
         padding: 3px 9px;
@@ -538,14 +636,17 @@
         font: 600 0.76rem/1.4 var(--body);
         white-space: nowrap;
       }
+
       .pill.free {
         background: var(--tint);
         color: var(--accent);
       }
+
       .pill.lic {
         background: color-mix(in srgb, var(--signal) 16%, transparent);
         color: var(--signal);
       }
+
       .note {
         font-size: 0.82rem;
         color: var(--soft);
@@ -559,17 +660,20 @@
         gap: 24px;
         margin-top: 40px;
       }
+
       .feature-list {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 28px 32px;
         margin-top: 48px;
       }
+
       .feature-list div {
         display: grid;
         gap: 6px;
         align-content: start;
       }
+
       .feature-list p {
         color: var(--soft);
         font-size: 0.95rem;
@@ -581,9 +685,11 @@
         gap: 20px;
         justify-content: center;
       }
+
       .mobile .phone {
         width: min(260px, 46%);
       }
+
       .mobile .phone:nth-child(2) {
         margin-top: 48px;
       }
@@ -593,22 +699,27 @@
         background: var(--ink);
         color: var(--bg);
       }
+
       .demo h2,
       .demo h3 {
         color: var(--bg);
       }
+
       .demo .lead {
         color: color-mix(in srgb, var(--bg) 72%, transparent);
       }
+
       .demo .eyebrow {
         color: var(--signal);
       }
+
       .links {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
         margin-top: 36px;
       }
+
       .links a {
         display: grid;
         gap: 4px;
@@ -621,14 +732,17 @@
           border-color 0.15s,
           background 0.15s;
       }
+
       .links a:hover {
         border-color: var(--signal);
         background: color-mix(in srgb, var(--bg) 6%, transparent);
       }
+
       .links strong {
         font: 700 1.05rem/1.3 var(--display);
         font-stretch: 108%;
       }
+
       .links span {
         font: 500 0.8rem/1.4 var(--mono);
         color: color-mix(in srgb, var(--bg) 64%, transparent);
@@ -645,19 +759,32 @@
         gap: 24px;
         flex-wrap: wrap;
       }
+
       .contact p {
         color: color-mix(in srgb, var(--bg) 72%, transparent);
       }
+
       .contact-items {
         display: flex;
         align-items: center;
         gap: 16px;
         flex-wrap: wrap;
       }
+
       .btn.wa {
         background: var(--signal);
         color: var(--ink);
       }
+      .btn-plan.wa {
+        background: var(--signal);
+        color: var(--ink);
+        margin: 1rem;
+        padding: 0.8rem;
+        border-radius: 12px;
+        width: 50%;
+        text-decoration: none;
+      }
+
       .mail {
         display: flex;
         align-items: center;
@@ -666,9 +793,11 @@
         font: 500 0.95rem/1.4 var(--mono);
         user-select: all;
       }
+
       .mail span {
         overflow-wrap: anywhere;
       }
+
       .copy {
         font: 600 0.82rem/1 var(--body);
         padding: 9px 12px;
@@ -678,15 +807,18 @@
         color: var(--bg);
         border: 1px solid color-mix(in srgb, var(--bg) 30%, transparent);
       }
+
       .copy:focus-visible {
         outline: 3px solid var(--signal);
         outline-offset: 2px;
       }
+
       footer {
         padding-block: 28px;
         font-size: 0.85rem;
         color: var(--soft);
       }
+
       footer .wrap {
         display: flex;
         justify-content: space-between;
@@ -699,68 +831,86 @@
         .split {
           grid-template-columns: minmax(0, 1fr);
         }
+
         .split.flip > :first-child {
           order: 0;
         }
+
         .templates {
           grid-template-columns: minmax(0, 1fr);
         }
+
         .steps {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           row-gap: 8px;
         }
+
         .step:nth-child(3) {
           padding-left: 0;
         }
+
         .step:nth-child(3)::after {
           left: 0;
         }
+
         .feature-list {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+
         .facts {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+
         .fact:nth-child(3) {
           border-left: 0;
         }
+
         .fact:nth-child(n + 3) {
           border-top: 1px solid var(--line);
         }
       }
+
       @media (max-width: 640px) {
         body {
           font-size: 16px;
         }
+
         .top nav {
           display: none;
         }
+
         .pair,
         .panel-grid,
         .links,
         .feature-list {
           grid-template-columns: minmax(0, 1fr);
         }
+
         .steps {
           grid-template-columns: minmax(0, 1fr);
         }
+
         .step,
         .step + .step {
           padding-left: 0;
         }
+
         .step + .step::after {
           left: 0;
         }
+
         .stage {
           padding-right: 28px;
           padding-bottom: 28px;
         }
       }
+
       @media (prefers-reduced-motion: reduce) {
         .btn,
         .links a {
           transition: none;
         }
+
         .btn:hover {
           transform: none;
         }
@@ -773,6 +923,7 @@
         gap: 8px;
         margin-top: 36px;
       }
+
       .layout-tabs button {
         display: grid;
         gap: 2px;
@@ -788,28 +939,82 @@
           border-color 0.15s,
           background 0.15s;
       }
+
       .layout-tabs button strong {
         font: 700 1.05rem/1.2 var(--display);
         font-stretch: 108%;
       }
+
       .layout-tabs button span {
         font-size: 0.82rem;
         color: var(--soft);
       }
+
       .layout-tabs button:hover {
         border-color: var(--accent);
       }
+
       .layout-tabs button[aria-selected='true'] {
         border-color: var(--accent);
         background: var(--tint);
       }
+
       .layout-tabs button:focus-visible {
         outline: 3px solid var(--signal);
         outline-offset: 2px;
       }
+
+      .layout-tabss {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-top: 36px;
+      }
+
+      .layout-tabss button {
+        display: grid;
+        gap: 2px;
+        padding: 12px 14px;
+        border: 1px solid var(--accent);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+
+      .layout-tabss button strong {
+        font: 700 1.05rem/1.2 var(--display);
+        font-stretch: 108%;
+      }
+
+      .layout-tabss button span {
+        font-size: 0.82rem;
+        color: var(--soft);
+      }
+
+      .layout-tabss button:hover {
+        border-color: var(--signal);
+      }
+
+      .layout-tabss button[aria-selected='true'] {
+        border-color: var(--accent);
+        background: var(--tint);
+      }
+
+      .layout-tabss button:focus-visible {
+        outline: 3px solid var(--signal);
+        outline-offset: 2px;
+      }
+
       .layout-panel {
         margin-top: 24px;
       }
+
       .layout-shots {
         display: grid;
         grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.5fr) minmax(0, 1fr);
@@ -819,17 +1024,21 @@
         gap: 20px;
         align-items: start;
       }
+
       .layout-home {
         grid-area: home;
       }
+
       .layout-phone {
         grid-area: phone;
         max-width: 300px;
         justify-self: center;
       }
+
       .layout-catalog {
         grid-area: catalog;
       }
+
       .layout-text {
         grid-area: text;
         display: grid;
@@ -837,26 +1046,32 @@
         align-content: start;
         min-width: 0;
       }
+
       .layout-text h3 {
         font-size: 1.5rem;
       }
+
       .layout-text h3 span {
         display: block;
         font: 500 0.85rem/1.4 var(--mono);
         color: var(--soft);
         margin-top: 4px;
       }
+
       .layout-text p {
         color: var(--soft);
       }
+
       .layout-text .fit {
         color: var(--ink);
         font-size: 0.95rem;
       }
+
       @media (max-width: 1100px) {
         .layout-tabs {
           grid-template-columns: repeat(3, minmax(0, 1fr));
         }
+
         .layout-shots {
           grid-template-columns: minmax(0, 1fr) minmax(0, 0.45fr);
           grid-template-areas:
@@ -865,20 +1080,24 @@
             'text phone';
         }
       }
+
       @media (max-width: 640px) {
         .layout-tabs {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+
         .layout-shots {
           grid-template-columns: minmax(0, 1fr);
           grid-template-areas: 'home' 'text' 'phone' 'catalog';
         }
+
         .layout-phone {
           max-width: 240px;
         }
       }
     </style>
   </head>
+
   <body>
     <header class="top">
       <div class="wrap">
@@ -895,6 +1114,7 @@
           <a href="#contran">CONTRAN 996</a>
           <a href="#pos-venda">Pós-venda</a>
           <a href="#demonstracao">Demonstração</a>
+          <a class="pill lic" href="#planos">Planos</a>
         </nav>
       </div>
     </header>
@@ -2126,6 +2346,136 @@
         </div>
       </section>
 
+      <section id="planos">
+        <div class="wrap">
+          <div class="stack">
+            <span class="eyebrow">Planos</span>
+            <h2>Planos simples, sem taxa de adesão</h2>
+            <a class="lead"
+              >Comece testando por 14 dias grátis. Nós cadastramos os seus 10
+              primeiros veículos para você já sair vendendo.</a
+            >
+            <div class="layout-tabss">
+              <button
+                type="button"
+                role="tab"
+                id="tab-aurora"
+                aria-controls="painel-aurora"
+                data-layout="aurora"
+                aria-selected="true"
+              >
+                <strong
+                  >Plano Vitrine -
+                  <span class="pill lic">R$ 97/mês</span></strong
+                >
+                <ul class="tickss">
+                  <li>
+                    <span
+                      >Vitrine personalizada com seu logo e cores (6
+                      modelos)</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Domínio próprio (sualoja.com.br) com certificado
+                      SSL.</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Enquadramento automático na Resolução CONTRAN 996</span
+                    >
+                  </li>
+                  <li><span>Comparador lado a lado (até 4 veículos)</span></li>
+                  <li>
+                    <span
+                      >Personalizador de cores e acessórios com orçamento na
+                      hora</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Painel de contatos (leads) e equipe de vendedores</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Bônus: Cadastro gratuito de até 10 veículos pela nossa
+                      equipe</span
+                    >
+                  </li>
+                </ul>
+                <a
+                  class="btn-plan wa"
+                  href="https://wa.me/5542988447372?text=Ol%C3%A1!%20Vi%20o%20portf%C3%B3lio%20da%20GESTORMOOV%20e%20quero%20contratar%20o%20plano%20Vitrine%20R$97,00."
+                  target="_blank"
+                  rel="noopener"
+                  >Contratar Plano</a
+                >
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                id="tab-aurora"
+                aria-controls="panel-aurora"
+                aria-selected="true"
+                tabindex="0"
+                data-layout="aurora"
+              >
+                <strong
+                  >Plano Completo (Vitrine + Pós-Venda) -
+                  <span class="pill lic">
+                    R$ 179/mês (Mais escolhido)</span
+                  ></strong
+                >
+                <ul class="tickss">
+                  <li><span>Tudo do Plano Vitrine</span></li>
+                  <li>
+                    <span>Controle automático de prazos de garantia</span>
+                  </li>
+                  <li>
+                    <span
+                      >Fila diária de lembretes de revisão (1 clique para
+                      WhatsApp)</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Ordem de serviço completa da oficina (peças + mão de
+                      obra)</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Portal exclusivo "Minha Moto" para o seu cliente
+                      acompanhar revisões</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Painel de contatos (leads) e equipe de vendedores</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      >Bônus: Cadastro gratuito de até 25 veículos pela nossa
+                      equipe</span
+                    >
+                  </li>
+                </ul>
+                <a
+                  class="btn-plan wa"
+                  href="https://wa.me/5542988447372?text=Ol%C3%A1!%20Vi%20o%20portf%C3%B3lio%20da%20GESTORMOOV%20e%20quero%20contratar%20o%20plano%20Completo%20R$179,00."
+                  rel="noopener"
+                  >Contratar Plano</a
+                >
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="demo" id="demonstracao">
         <div class="wrap">
           <div class="stack">
@@ -2164,7 +2514,7 @@
               target="_blank"
               rel="noopener"
               ><strong>Comparador pronto</strong
-              ><span>bicicleta × patinete, lado a lado</span></a
+              ><span>Scooters × Scooters, lado a lado</span></a
             >
             <a
               href="https://volt-motos.gestormoov.com.br/veiculos/volt-street-2000/personalizar"
@@ -2184,7 +2534,7 @@
           <div class="contact">
             <div class="stack">
               <h3>Quer ver com os veículos da sua loja?</h3>
-              <p>Fale comigo e montamos uma demonstração com a sua marca.</p>
+              <p>Fale conosco e montamos uma demonstração com a sua marca.</p>
             </div>
             <div class="contact-items">
               <a
